@@ -296,11 +296,58 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 
 		return -1
 	end
+    local function destination(name)
+        local display = v25(name)
+        if display then return display.Position, "Loaded display", name end
+        local point = v18(name)
+        if point then return point, "Saved display", name end
+        return locations.ShopGuide(name)
+    end
     local function locationText(name)
-        local part = v25(name)
-        local point = part and part.Position or v18(name)
-        if not point then return "No verified coordinates. Check again near the vendor." end
-        return string.format("%s  •  %.1f, %.1f, %.1f", part and "Loaded display" or "Saved display", point.X, point.Y, point.Z)
+        local point, kind, label = destination(name)
+        if not point then return label .. ". Check again near a display." end
+        return string.format("%s • %s  (%.1f, %.1f, %.1f)",kind,label,point.X,point.Y,point.Z)
+    end
+    local travelling = false
+    local function travelButton(section, title, selection, refresh)
+        section:AddButton({Title=title,Content="Travel only. Use the normal prompt on arrival.",Callback=function()
+            local function notify(message)
+                if Speed_Library then
+                    Speed_Library:SetNotification({Title="Shop travel",Content=message,Delay=6})
+                else warn(message) end
+            end
+            if travelling then notify("Already travelling."); return end
+            local name = selection()
+            if not name then notify("Choose an item first."); return end
+            travelling = true
+            local ok, message = pcall(function()
+                local point, kind, label = destination(name)
+                if not point then return label .. ". No move made." end
+                local character = LocalPlayer.Character
+                local root = character and character:FindFirstChild("HumanoidRootPart")
+                if not root or root.Anchored then return "Wait until your character can move." end
+                if workspace.StreamingEnabled then
+                    LocalPlayer:RequestStreamAroundAsync(point, 6)
+                end
+                if LocalPlayer.Character ~= character or character:FindFirstChild("HumanoidRootPart") ~= root
+                    or root.Anchored or selection() ~= name then return "Travel cancelled. Character or selection changed." end
+                local loaded = v25(name)
+                if loaded then
+                    point,kind,label = loaded.Position,"Loaded display",name
+                elseif kind == "Loaded display" then
+                    return "That display is no longer available."
+                end
+                local floor = locations.ShopLanding(workspace, character, point)
+                if not floor then return "No clear landing near "..label..". No move made." end
+                character:PivotTo(CFrame.new(floor) * root.CFrame.Rotation)
+                root.AssemblyLinearVelocity = Vector3.zero
+                root.AssemblyAngularVelocity = Vector3.zero
+                if refresh then refresh(name) end
+                return kind.." • "..label
+            end)
+            travelling = false
+            notify(ok and message or "Could not complete travel. Check the location and try again.")
+        end})
     end
     local function purchaseCategory(name, fallback)
         local ok,library=pcall(function()
@@ -466,6 +513,9 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 	})
 	baitLocation = p2:AddParagraph({Title="Bait location",Content="Choose a crate to check its location."})
+    travelButton(p2,"Travel to bait vendor",function()return u15 end,function(name)
+        baitLocation:SetContent(locationText(name))
+    end)
 	p2:AddInput({
 		Title = "Buy Amount",
 		Content = "Amount To Buy Bait",
@@ -674,6 +724,9 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 	})
     itemLocation = p3:AddParagraph({Title="Item location",Content=locationText(s2)})
+    travelButton(p3,"Travel to item location",function()return s2 end,function(name)
+        itemLocation:SetContent(locationText(name))
+    end)
     p3:AddButton({Title="Refresh location",Callback=function()
         itemLocation:SetContent(locationText(s2))
     end})
@@ -784,8 +837,15 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			end
 		end
 	})
-	local List = LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("hud"):WaitForChild("safezone"):WaitForChild("BlackMarket"):WaitForChild("List")
-	local REBlackMarketPurchase = ReplicatedStorage:WaitForChild("packages"):WaitForChild("Net"):WaitForChild("RE/BlackMarket/Purchase")
+    -- The market GUI is seasonal and may only be created when opened.
+    local function marketChild(parent, path)
+        for _, name in ipairs(path) do
+            parent = parent and parent:FindFirstChild(name)
+            if not parent then return nil end
+        end
+        return parent
+    end
+    local REBlackMarketPurchase
 	local t3 = {
 		Enabled = false,
 		TargetItem = nil,
@@ -798,7 +858,9 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		t3.Items = {}
 		t3.ItemIDs = {}
 
-		for _, child in ipairs(List:GetChildren()) do
+		local List = marketChild(LocalPlayer, {"PlayerGui","hud","safezone","BlackMarket","List"})
+        REBlackMarketPurchase = marketChild(ReplicatedStorage, {"packages","Net","RE/BlackMarket/Purchase"})
+        for _, child in ipairs(List and List:GetChildren() or {}) do
 			if child:IsA("Frame") and child:FindFirstChild("ItemPreview") then
 				local ItemTitle = child.ItemPreview:FindFirstChild("ItemHeader") and child.ItemPreview.ItemHeader:FindFirstChild("ItemTitle")
 
@@ -811,8 +873,9 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			end
 		end
 
-		if #t3.Items == 0 then
-			table.insert(t3.Items, "No items found")
+		if t3.TargetItem and not t3.ItemIDs[t3.TargetItem] then t3.TargetItem = nil end
+        if #t3.Items == 0 then
+			table.insert(t3.Items, List and "No items found" or "Open the market, then refresh")
 		end
 
 		if t3.DropdownUI then
@@ -839,6 +902,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			end
 		end
 	})
+	v139()
 	marketSection:AddButton({
 		Title = "Refresh market items",
 		Callback = function()
@@ -855,7 +919,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			if p31 then
 				task.spawn(function()
 					while t3.Enabled do
-						if t3.TargetItem and t3.ItemIDs[t3.TargetItem] then
+						if REBlackMarketPurchase and t3.TargetItem and t3.ItemIDs[t3.TargetItem] then
 							local v144 = t3.ItemIDs[t3.TargetItem]
 
 							pcall(function()
@@ -1025,6 +1089,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			v159(p34)
 		end
 	})
+    travelButton(p4,"Travel to rod location",function()return u157 end,v159)
 	p4:AddButton({
 		Title = "Buy Selected Rod (TP Method)",
 		Content = "Automatically purchase the selected rod and return.",
@@ -1381,6 +1446,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	}
 	local n10 = 1
 
+    travelButton(p5,"Travel to Merlin",function()return "Enchant Relic" end)
 	p5:AddDropdown({
 		Title = "Relic Buy Amount",
 		Options = t7,

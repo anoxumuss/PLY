@@ -131,4 +131,112 @@ function Utils.ShopDisplay(world, player, name)
     end
     return best, prompt
 end
+-- Published locations are navigation hints only. Do not feed them into
+-- ShopAnchor: an island entrance is not proof that an item is on sale.
+local guideLocations = {
+    ["Advanced Diving Gear"] = {-787,133,-3104, "Vendor", "Desolate Deep buoy"},
+    ["Advanced Glider"] = {19939,1142,5544, "Vendor", "Northern Summit tent"},
+    ["Aurora Rod"] = {-110,-515,1040, "Area", "Vertigo • Synth during aurora"},
+    ["Aurora Totem"] = {-1808,-135,-3285, "Vendor", "Brine Pool cave"},
+    ["Avalanche Rod"] = {19771,415,5415, "Vendor", "Overgrowth camp"},
+    ["Avalanche Totem"] = {19708,467,6058, "Vendor", "Northern Summit ledge"},
+    ["Blizzard Totem"] = {20147,743,5805, "Vendor", "Northern Summit ledge"},
+    ["Challenger's Rod"] = {740,-3350,-1530, "Area", "Challenger's Deep • follow tunnel to Ice Fishing Cave"},
+    ["Champions Rod"] = {-4277,-606,1838, "Vendor", "Atlantis lobby"},
+    ["Conception Conch"] = {-110,-515,1040, "Area", "Vertigo • Synth"},
+    ["Coral Geode"] = {-1645,-210,-2855, "Vendor", "Desolate Deep"},
+    ["Daybreaker Rod"] = {-4781,138,-1378, "Area", "Scoria Reach • continue to Ashbrook Town"},
+    ["Depthseeker Rod"] = {-4224,-606,1821, "Vendor", "Atlantis innkeeper"},
+    ["Destiny Rod"] = {980,130,-1230, "Vendor", "The Arch • Caleia"},
+    ["Eclipse Totem"] = {5967,274,839, "Vendor", "Ancient Isle cave"},
+    ["Enchant Relic"] = {-931,223,-987, "Vendor", "Sunstone Island • Merlin"},
+    ["Firefly Rod"] = {657,133.6,-1623, "Area", "Castaway Cliffs dock"},
+    ["Flippers"] = {-990,-245,-2695, "Vendor", "Desolate Deep merchant"},
+    ["Fortune Rod"] = {-1515,140,765, "Vendor", "Roslit blacksmith"},
+    ["Frog Rod"] = {2540,129,-763, "Vendor", "Mushgrove lily pad"},
+    ["Fungal Rod"] = {2601,132,-730, "Quest", "Mushgrove • Agaric"},
+    ["Glider"] = {-1710,150,728, "Vendor", "Roslit campfire near Ashe"},
+    ["Great Rod of Oscar"] = {499,-70,4107, "Area", "Oscar's Locker chamber • quest required"},
+    ["Heaven's Rod"] = {19984,914,5403, "Area", "Summit cave entrance • puzzle required"},
+    ["Kings Rod"] = {1375,-805,-300, "Vendor", "Keepers Altar ledge"},
+    ["Magma Rod"] = {-1850,165,160, "Quest", "Roslit volcano • Orc"},
+    ["Magnet Rod"] = {-195,130,1930, "Vendor", "Terrapin shipwright"},
+    ["Meteor Totem"] = {-1945,275,230, "Vendor", "Roslit volcano summit"},
+    ["Nocturnal Rod"] = {-110,-515,1040, "Area", "Vertigo • Synth"},
+    ["Phoenix Rod"] = {5970.6,272.8,852.3, "Vendor", "Ancient Isle cave"},
+    ["Poseidon Rod"] = {-4086,-559,895, "Vendor", "Poseidon temple • trial required"},
+    ["Quality Bait Crate"] = {-177,144,1933, "Vendor", "Terrapin Island"},
+    ["Rapid Rod"] = {-1515,140,765, "Vendor", "Roslit blacksmith"},
+    ["Reinforced Rod"] = {-990,-245,-2695, "Vendor", "Desolate Deep merchant"},
+    ["Rod of the Depths"] = {1689.9,-902.4,1437.7, "Vendor", "Depths maze platform • puzzle required"},
+    ["Rod of the Zenith"] = {-13625,-11035,355, "Vendor", "Abyssal Zenith"},
+    ["Ruinous Oath"] = {-1040,-330,-4895, "Vendor", "Crimson Cavern"},
+    ["Scurvy Rod"] = {-2825,215,1517, "Vendor", "Forsaken Shores • Jack Marrow"},
+    ["Shady Rod"] = {693,134,320, "Area", "Shady Bazaar entrance • unlock required"},
+    ["Smokescreen Totem"] = {2790,140,-626, "Vendor", "Mushgrove"},
+    ["Steady Rod"] = {-1515,140,765, "Vendor", "Roslit blacksmith"},
+    ["Stone Rod"] = {5500,143,-316, "Vendor", "Ancient Isle crates"},
+    ["Sundial Totem"] = {-1215,195,-1041, "Vendor", "Sunstone cave"},
+    ["Super Flippers"] = {-990,-245,-2695, "Vendor", "Desolate Deep merchant"},
+    ["Tempest Totem"] = {36,135,1946, "Vendor", "Terrapin cave"},
+    ["Tidebreaker"] = {-1301,-232,-3007, "Vendor", "Desolate Pocket merchant"},
+    ["Trident Rod"] = {-1475,-225,-2389, "Vendor", "Trident Temple • puzzle required"},
+    ["Tropical Bait Crate"] = {-932,131,-1109, "Area", "Sunstone Island dock"},
+    ["Volcanic Rod"] = {-3343,-2028,4076, "Area", "Volcanic Vents • main cavern"},
+    ["Wildflower Rod"] = {-200,130,1925, "Area", "Terrapin Island dock"},
+    ["Windset Totem"] = {2845,180,2700, "Vendor", "Snowcap cave"},
+    ["Zeus Rod"] = {-4272,-629,2665, "Vendor", "Zeus trial room • trial required"},
+}
+local otherLocations = {
+    ["Bloop Cosmetic Crate"] = "Fishing or loot",
+    ["Brick Rod"] = "Puzzle reward",
+    ["Carbon Crate"] = "Fishing or loot",
+    ["Carrot"] = "No fixed vendor verified",
+    ["Common Crate"] = "Fishing or loot",
+    ["Cosmic Relic"] = "Fishing or loot",
+    ["Exalted Relic"] = "Fishing or loot",
+    ["Festive Bait Crate"] = "Event availability",
+    ["Firework"] = "Travelling merchant",
+    ["Fish Barrel"] = "Fishing or loot",
+    ["Haunted Rod"] = "Event availability",
+    ["Kraken Hunt Totem"] = "Rotating stock",
+    ["Lucid Rod"] = "Crafting",
+    ["Megalodon Hunt Totem"] = "Rotating stock",
+    ["Midas Rod"] = "Travelling merchant",
+    ["Mythical Rod"] = "Travelling merchant",
+    ["Precision Rod"] = "Crafting",
+    ["Relic Rod"] = "Event availability",
+    ["Scylla Hunt Totem"] = "Rotating stock",
+    ["Shiny Totem"] = "No fixed vendor verified",
+    ["Sparkling Totem"] = "No fixed vendor verified",
+    ["Starfall Totem"] = "No fixed vendor verified",
+    ["Sunken Rod"] = "Treasure chests",
+    ["The Depths Key"] = "Fishing or loot",
+    ["The Lost Rod"] = "Crafting",
+    ["Volcanic Geode"] = "Travelling merchant",
+    ["Voyager Rod"] = "Crafting",
+    ["Wisdom Rod"] = "Crafting",
+}
+function Utils.ShopGuide(name)
+    local p = guideLocations[name]
+    if not p then return nil, nil, otherLocations[name] or "No fixed vendor verified" end
+    return Vector3.new(p[1],p[2],p[3]), p[4], p[5]
+end
+
+function Utils.ShopLanding(scene, character, point)
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = {character}
+    params.RespectCanCollide = true
+    for _, offset in ipairs({{3,0},{-3,0},{0,3},{0,-3},{0,0}}) do
+        local origin = point + Vector3.new(offset[1], 5, offset[2])
+        local ground = scene:Raycast(origin, Vector3.new(0,-16,0), params)
+        if ground and ground.Normal.Y >= .72 and ground.Material ~= Enum.Material.Water then
+            local start = ground.Position + Vector3.new(0,.25,0)
+            if not scene:Raycast(start, Vector3.new(0,6,0), params) then
+                return ground.Position + Vector3.new(0,3.5,0)
+            end
+        end
+    end
+end
 return Utils
