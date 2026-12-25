@@ -459,211 +459,106 @@ local function v13(p2, p3, p4, p5)
 
 		return -1
 	end
-	local function v87(p14, p15, p16)
-		local v88 = p15 or "Item"
-		local v89 = tonumber(p16) or 1
-
-		if v89 <= 0 then
-			v89 = 1
-		end
-
-		local Character = LocalPlayer.Character
-		local HumanoidRootPart = Character and Character:FindFirstChild("HumanoidRootPart")
-
-		if not HumanoidRootPart then
-			return
-		end
-
-		local PlayerGui = LocalPlayer:FindFirstChild("PlayerGui")
-		local over = PlayerGui and PlayerGui:FindFirstChild("over")
-
-		if over and (over:FindFirstChild("prompt") or over:FindFirstChild("rodprompt")) then
-			local v94 = v89
-			local n2 = 0
-
-			while v94 > 0 do
-				local v96 = math.min(v94, 50)
-				local v97 = v78()
-
-				pcall(function()
-					purchase:FireServer(p14, v88, nil, v96)
-				end)
-				task.wait(0.25)
-
-				local v98 = v78()
-
-				if v97 == -1 or v98 == -1 then
-					v94 -= v96
-				elseif v98 < v97 then
-					v94 -= v96
-					n2 = 0
-				else
-					n2 += 1
-
-					if n2 >= 2 then
-						break
-					else
-					end
-				end
-			end
-
-			task.wait(0.1)
-			v66()
-
-			return
-		end
-
-		local v99 = v78()
-		local v100 = math.min(v89, 50)
-
-		pcall(function()
-			purchase:FireServer(p14, v88, nil, v100)
-		end)
-		task.wait(0.3)
-
-		local v101 = v78()
-
-		if v99 ~= -1 and v101 ~= -1 and v101 < v99 then
-			local v102 = v89 - v100
-			local n3 = 0
-
-			while v102 > 0 do
-				local v104 = math.min(v102, 50)
-				local v105 = v78()
-
-				pcall(function()
-					purchase:FireServer(p14, v88, nil, v104)
-				end)
-				task.wait(0.25)
-
-				local v106 = v78()
-
-				if v105 == -1 or v106 == -1 then
-					v102 -= v104
-				elseif v106 < v105 then
-					v102 -= v104
-					n3 = 0
-				else
-					n3 += 1
-
-					if n3 >= 2 then
-						break
-					else
-					end
-				end
-			end
-
-			v66()
-
-			return
-		end
-
-		local v107 = v25(p14)
-		local Position
-
-		if v107 then
-			Position = v107:IsA("BasePart") and v107.Position or v107:GetPivot().Position
-		else
-			Position = v18(p14)
-		end
-
-		if Position and (HumanoidRootPart.Position - Position).Magnitude > 15 then
-			pcall(function()
-				LocalPlayer:RequestStreamAroundAsync(Position)
-			end)
-			v22(Character, CFrame.new(Position + Vector3.new(0, 2.5, 0)))
-			HumanoidRootPart.Anchored = true
-
-			local n4 = 0
-
-			while n4 < 4 do
-				task.wait(0.15)
-				n4 += 0.15
-
-				local v111
-
-				v107, v111 = v25(p14)
-
-				if v111 and v107 then
-					break
-				end
-			end
-
-			if v107 then
-				v22(Character, CFrame.new((v107:IsA("BasePart") and v107.Position or v107:GetPivot().Position) + Vector3.new(0, 2.5, 0)))
-				task.wait(0.2)
-			end
-		end
-
-		v56(p14, v88, 75)
-
-		local n5 = 0
-
-		while n5 < 2.5 do
-			task.wait(0.1)
-			n5 += 0.1
-
-			local over2 = LocalPlayer:FindFirstChild("PlayerGui") and LocalPlayer.PlayerGui:FindFirstChild("over")
-
-			if over2 and (over2:FindFirstChild("prompt") or over2:FindFirstChild("rodprompt")) then
-				break
-			end
-		end
-
-		task.wait(0.2)
-
-		local v114 = v89
-		local n6 = 0
-
-		while v114 > 0 do
-			local v116 = math.min(v114, 50)
-			local v117 = v78()
-
-			pcall(function()
-				purchase:FireServer(p14, v88, nil, v116)
-			end)
-			task.wait(0.25)
-
-			local v118 = v78()
-
-			if v117 == -1 or v118 == -1 then
-				v114 -= v116
-
-				continue
-			end
-
-			if v118 < v117 then
-				v114 -= v116
-				n6 = 0
-
-				continue
-			end
-
-			n6 += 1
-
-			if n6 >= 2 then
-				break
-			end
-		end
-
-		v66()
-		task.wait(0.2)
-
-		local HumanoidRootPart2 = Character and Character:FindFirstChild("HumanoidRootPart")
-
-		if HumanoidRootPart2 then
-			HumanoidRootPart2.Anchored = false
-		else
-			HumanoidRootPart.Anchored = false
-		end
-	end
+    local function purchaseCategory(name, fallback)
+        local ok,library=pcall(function()
+            return require(ReplicatedStorage.shared.modules.library)
+        end)
+        if ok and type(library)=="table" then
+            for _,entry in ipairs({
+                {"Item","items"},{"Fish","fish"},{"Utility","utilities"},
+                {"Rod","rods"},{"Bait","bait"},{"Spear","spears"},{"Lantern","lanterns"},
+            }) do
+                local catalogue=library[entry[2]]
+                if type(catalogue)=="table" and type(catalogue[name])=="table" then return entry[1]end
+            end
+        end
+        return fallback
+    end
+    local purchaseBusy=false
+    local function v87(name, category, quantity)
+        if purchaseBusy then return false,"A purchase is already in progress." end
+        quantity=tonumber(quantity)
+        if type(name)~="string" or name=="" or type(category)~="string"
+            or not quantity or quantity~=quantity or quantity==math.huge or quantity==-math.huge
+            or quantity<1 or quantity>1000 or quantity%1~=0 then
+            warn("[PLY Shop] Select an item and a whole-number quantity from 1 to 1000.")
+            return false,"Invalid purchase."
+        end
+        category=purchaseCategory(name,category)
+        purchaseBusy=true
+        local completed=0
+        local ok,reason=xpcall(function()
+            local utils=require(ReplicatedStorage.shared.utils.FischUtils)
+            local data=require(ReplicatedStorage.client.legacyControllers.DataController)
+            local function count()
+                local replicator=data.InventoryReplicator
+                if not replicator or type(replicator.TryIndex)~="function" then return nil end
+                local entries=replicator:TryIndex({"Inventory"})
+                if type(entries)~="table" then return nil end
+                local total=0
+                for _,entry in pairs(entries)do
+                    if type(entry)=="table" and entry.name==name then
+                        local stack=type(entry.sub)=="table" and entry.sub.Stack or 1
+                        total=total+(type(stack)=="number" and stack or 1)
+                    end
+                end
+                return total
+            end
+            -- Check the game's own current requirements, not guessed price/type rules.
+            local allowed,message,metadata=utils.CanPurchase(LocalPlayer,category,name)
+            if not allowed then error(message or "The game does not allow this purchase.",0)end
+            if type(metadata)~="table" then error("Purchase metadata unavailable.",0)end
+            if name=="Aurora Totem" or name=="Northstar Nuke" or metadata.LocalCurrency then
+                error("This item uses a separate purchase route. Use its standard game purchase control.",0)
+            end
+            local char=LocalPlayer.Character
+            local hrp=char and char:FindFirstChild("HumanoidRootPart")
+            if not hrp then error("Character is not ready.",0)end
+            local display=v25(name)
+            local position
+            if display then
+                position=display:IsA("BasePart") and display.Position or display:GetPivot().Position
+            else
+                position=v18(name)
+            end
+            if position and (hrp.Position-position).Magnitude>15 then
+                pcall(function()LocalPlayer:RequestStreamAroundAsync(position)end)
+                v22(char,CFrame.new(position+Vector3.new(0,2.5,0)))
+                task.wait(.4)
+            end
+            while completed<quantity do
+                if LocalPlayer.Character~=char then error("Character changed; purchase stopped.",0)end
+                local canBuy,why=utils.CanPurchase(LocalPlayer,category,name)
+                if not canBuy then error(why or "Purchase requirements changed.",0)end
+                local before=count()
+                if before==nil then error("Inventory is not loaded; no purchase sent.",0)end
+                local batch=math.min(quantity-completed,50)
+                purchase:FireServer(name,category,nil,batch)
+                local deadline=os.clock()+5
+                local after
+                repeat
+                    task.wait(.1)
+                    after=count()
+                until (after and after>before) or os.clock()>=deadline or LocalPlayer.Character~=char
+                if not after or after<=before then
+                    error("No inventory confirmation for "..name..". The server may have rejected it; no blind retry was sent.",0)
+                end
+                local received=math.min(after-before,batch)
+                completed=completed+received
+                if received<batch then error("Partial purchase confirmed; stopped to avoid overbuying.",0)end
+            end
+        end,function(err)return tostring(err)end)
+        purchaseBusy=false
+        local message=ok and ("Confirmed "..completed.." × "..name..".") or ("Confirmed "..completed.."/"..quantity..". "..tostring(reason))
+        if Speed_Library and Speed_Library.SetNotification then
+            Speed_Library:SetNotification({Title="Shop",Content=message,Delay=8})
+        else warn("[PLY Shop] "..message)end
+        return ok,message
+    end
 
 	p2:AddParagraph({
 		Title = "Purchase System",
-		Content = [[• Max 50 per transaction
-• Auto-loops for larger amounts
-• Auto ProximityPrompt activation
-• 0.25s delay between purchases]]
+		Content = "Validated standard purchases; up to 50 per transaction. Each batch waits for inventory confirmation. Special purchase routes remain subject to game requirements."
 	})
 	p2:AddDropdown({
 		Title = "Select Bait",
@@ -799,21 +694,9 @@ local function v13(p2, p3, p4, p5)
 		end
 	})
 
-	local function v122(p24)
-		if not p24 then
-			return "Item"
-		end
-
-		if p24:find("Crate") or p24:find("Geode") then
-			return "Fish"
-		end
-
-		if p24:find("Rod") then
-			return "Rod"
-		end
-
-		return "Item"
-	end
+    local function v122(name)
+        return purchaseCategory(name,"Item")
+    end
 
 	local t2 = {}
 	local ok, result = pcall(function()
@@ -899,9 +782,7 @@ local function v13(p2, p3, p4, p5)
 		Callback = function(p25)
 			local v133 = tonumber(p25)
 
-			if v133 and v133 > 0 then
-				n7 = v133
-			end
+			n7 = v133
 		end
 	})
 	p3:AddDropdown({
@@ -916,7 +797,7 @@ local function v13(p2, p3, p4, p5)
 	})
 	p3:AddButton({
 		Title = "Buy Selected Item",
-		Content = "Purchase selected items with prompt bypass",
+		Content = "Purchase and confirm the selected standard item automatically",
 		Callback = function()
 			if not s2 then
 				return
@@ -949,7 +830,11 @@ local function v13(p2, p3, p4, p5)
 				task.spawn(function()
 					while _G.Config.AutoBuySelectedItem do
 						if s2 then
-							v87(s2, v122(s2), n7)
+	                        local bought=v87(s2,v122(s2),n7)
+                        if not bought then
+                            _G.Config.AutoBuySelectedItem=false
+                            break
+                        end
 						end
 
 						task.wait(2)
@@ -971,9 +856,7 @@ local function v13(p2, p3, p4, p5)
 		Callback = function(p28)
 			local v135 = tonumber(p28)
 
-			if v135 and v135 > 0 then
-				n8 = v135
-			end
+			n8 = v135
 		end
 	})
 	p3:AddButton({
@@ -1002,7 +885,11 @@ local function v13(p2, p3, p4, p5)
 			if p29 then
 				task.spawn(function()
 					while _G.Config.AutoBuyCrabCage do
-						v87("Crab Cage", "Item", n8)
+                        local bought=v87("Crab Cage","Item",n8)
+                        if not bought then
+                            _G.Config.AutoBuyCrabCage=false
+                            break
+                        end
 						task.wait(2)
 					end
 				end)
