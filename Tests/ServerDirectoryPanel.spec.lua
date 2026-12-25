@@ -51,7 +51,7 @@ panel.Refresh()
 check(list==1 and section.status:match("wait"),"request cooldown")
 now=3;section.buttons["Join selected server"]()
 check(join==1 and section.status=="Transfer requested.","join")
-now=6;section.buttons["Find a server for me"]()
+now=6;section.buttons["Join another server"]()
 check(choose==1,"automatic choice is one user action")
 endpoint.Parent=nil
 now=9;panel.Refresh()

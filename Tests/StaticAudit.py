@@ -16,7 +16,9 @@ loader = main.split("local ModulePaths = {", 1)[1].split("}", 1)[0]
 names = set(re.findall(r"^\s*(\w+)\s*=", loader, re.M))
 inactive = {"AutoMinigames"}
 inventory = {p.stem for p in files[3:]}
-assert len(inventory) == 31
+assert len(inventory) == 29
+assert len(names) == 28
+assert not {"AutoCosmic", "AutoHop"} & inventory
 assert names.isdisjoint(inactive)
 assert names | inactive == inventory
 assert not any(not f.read_bytes().strip() or b"\0" in f.read_bytes() for f in files)

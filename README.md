@@ -1,6 +1,6 @@
 # PLY
 
-PLY contains the original GUI library, 30 active feature module registrations, a modular GitHub bootstrapper, and a game-owned server directory.
+PLY contains the original GUI library, 28 active feature module registrations, a modular GitHub bootstrapper, and a game-owned server directory.
 
 ## Running the client
 
@@ -10,7 +10,7 @@ Bootstrap.lua pins a specific source commit so all files come from one version. 
 
 Home → Servers provides refresh, selection, join, and automatic destination selection for a single player-requested move. The server-owned MemoryStore directory requires deployment of Server/ServerDirectory.lua and Server/ServerDirectoryService.server.lua in the game. No third-party backend is used. A client loader cannot install those server scripts.
 
-AutoCosmic and the legacy AutoHop module remain unavailable placeholders. The server-panel action is separate from those legacy modules. No automatic background teleport loop or cosmic-event registry is included.
+AutoCosmic, automatic cosmic collection, legacy event-specific hopping, and uptime-target controls have been removed. Home → Servers retains manual server selection and a normal Join another server action. No event/uptime criteria or automatic background teleport loop is included.
 
 ## Validation
 

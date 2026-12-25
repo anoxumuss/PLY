@@ -66,11 +66,12 @@ function Panel.Attach(section)
     end
     section:AddButton({Title = "Refresh servers", Callback = function() request("list") end})
     section:AddButton({Title = "Join selected server", Callback = function()
+        if destroyed then return end
         local id = selected and destinations[selected]
         if not id then status:SetContent("Refresh and select a server first."); return end
         request("join", id)
     end})
-    section:AddButton({Title = "Find a server for me", Callback = function() request("choose") end})
+    section:AddButton({Title = "Join another server", Callback = function() request("choose") end})
     return {
         Refresh = function() request("list") end,
         Destroy = function()

@@ -244,28 +244,7 @@ local function createFishNotification(fishName, mutation, fishWeight, estimatedP
     end)
 end
 local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSection, EspEventSection, EspNpcSection)
-    local AutoCosmic = getMod("AutoCosmic")
     local AutoStorage = getMod("AutoStorage")
-    ExclusiveSection:AddParagraph({Title = "Server discovery disabled", Content = "Use the normal Roblox server browser to choose a server manually."})
-    local _tCollectCosmic = ExclusiveSection:AddToggle({
-        Title = "Collect Cosmic",
-        Description = "Claim Lunar Thread, Starfall Totem, Cosmic Relic, Meteoric",
-        Default = _G.Config.AutoClaimMulti or false,
-        Callback = function(state)
-            _G.Config.AutoClaimMulti = state
-            if state and getgenv().startAutoClaimMulti then
-                getgenv().startAutoClaimMulti()
-            end
-        end
-    })
-    if getgenv().regUIElement then
-        getgenv().regUIElement(_tCollectCosmic, "AutoClaimMulti", function(state)
-            _G.Config.AutoClaimMulti = state
-            if state and getgenv().startAutoClaimMulti then
-                getgenv().startAutoClaimMulti()
-            end
-        end)
-    end
     ExclusiveSection:AddSeperator({
         Title = 'Auto Potion'
     })
@@ -530,13 +509,6 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
     if _G.Config.DeleteAnimation then
         task.spawn(function() FreazeChar(true) end)
     end
-    ExclusiveSection:AddSeperator({
-        Title = 'Server Hop Uptime'
-    })
-    local StatusUptimeParagraph = ExclusiveSection:AddParagraph({
-        Title = "Server Uptime Status",
-        Content = "Checking realtime status..."
-    })
     ExclusiveSection:AddToggle({
         Title = "Enable Fish Notification UI",
         Description = "Show on-screen notification when catching a fish",
@@ -552,56 +524,6 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
             end
         end
     })
-    task.spawn(function()
-        local lastUptimeContent = ""
-        while task.wait(10) do
-            pcall(function()
-                local uptimeText = "0D 0H 0M"
-                local foundUptime = false
-                pcall(function()
-                    local gui = Players.LocalPlayer.PlayerGui:FindFirstChild("serverInfo")
-                    if gui and gui:FindFirstChild("serverInfo") and gui.serverInfo:FindFirstChild("uptime") then
-                        uptimeText = string.gsub(gui.serverInfo.uptime.Text, "Uptime: ", "")
-                        foundUptime = true
-                    end
-                end)
-                local currentMinutes = 0
-                if foundUptime then
-                    local d = tonumber(string.match(uptimeText, "(%d+)D")) or 0
-                    local h = tonumber(string.match(uptimeText, "(%d+)H")) or 0
-                    local m = tonumber(string.match(uptimeText, "(%d+)M")) or 0
-                    currentMinutes = (d * 1440) + (h * 60) + m
-                else
-                    currentMinutes = math.floor(workspace.DistributedGameTime / 60)
-                    local d = math.floor(currentMinutes / 1440)
-                    local h = math.floor((currentMinutes % 1440) / 60)
-                    local m = currentMinutes % 60
-                    uptimeText = tostring(d) .. "D " .. tostring(h) .. "H " .. tostring(m) .. "M"
-                end
-                local n = math.floor((currentMinutes + 10) / 70)
-                local nextTarget = 60 + (70 * n)
-                local minsTogo = nextTarget - currentMinutes
-                local tHari = math.floor(nextTarget / 1440)
-                local tJam = math.floor((nextTarget % 1440) / 60)
-                local tMenit = nextTarget % 60
-                local targetUptimeStr = tostring(tHari) .. "D " .. tostring(tJam) .. "H " .. tostring(tMenit) .. "M"
-                local sJam = math.floor(minsTogo / 60)
-                local sMenit = minsTogo % 60
-                local sisaWaktuStr = (sJam > 0 and tostring(sJam) .. "H " or "") .. tostring(sMenit) .. "M"
-                if StatusUptimeParagraph then
-                    local contentText = "Uptime Server: " .. uptimeText .. "\nNext Drop Uptime: " .. targetUptimeStr .. " (In: " .. sisaWaktuStr .. ")"
-                    if contentText ~= lastUptimeContent then
-                        lastUptimeContent = contentText
-                        if StatusUptimeParagraph.SetDesc then
-                            StatusUptimeParagraph:SetDesc(contentText)
-                        elseif StatusUptimeParagraph.Set then
-                            StatusUptimeParagraph:Set({ Title = "Server Uptime Status", Content = contentText })
-                        end
-                    end
-                end
-            end)
-        end
-    end)
     local filterCache = nil
     local function clearSnapCache()
         filterCache = nil

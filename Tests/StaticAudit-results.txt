@@ -1,15 +1,12 @@
-Module inventory: 31 source files, 30 active registrations, 1 archived module
+Module inventory: 29 source files, 28 active registrations, 1 archived module
 Literal local module references: all declared
 Bootstrap: standard Lua parser accepted; remote execution not tested
-Executable source: 35 files checked; 23 Lua 5.3 parses, 12 approximated Luau structural checks
+Executable source: 33 files checked; 21 Lua 5.3 parses, 12 approximated Luau structural checks
 Explicit external request/remote execution/forced shutdown pattern scan: no matches
 Alternate explicit transport, disk code execution, and literal remote/module-ID requires: no matches
-70 offline reference GUI assertions passed
-76 offline integration assertions passed
-25 offline profile adapter assertions passed
-24 pure utility assertions passed
-195 offline assertions total.
-30 active modules individually checked; see Active-module-review.md.
-The newer supplied export passed ZIP CRC verification.
-12 approximated checks are not a native Luau compiler test.
-No live game behavior, remote execution or server-side compatibility tested.
+70 GUI, 76 integration, 25 profile, 24 utility, 16 directory, 18 panel assertions passed: 229 total.
+Four bootstrap scenarios passed with 33 runtime files.
+28 active registrations match bootstrap module names.
+Source integrity: no empty files, embedded NUL bytes, merge markers or invalid UTF-8 in Lua files.
+See Normal-hop-review.md for current removals and known limitations.
+No live gameplay, teleport or performance testing performed.

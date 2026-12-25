@@ -15,7 +15,7 @@ local revision = "0753a0302477cb37638a8ca0ebffd6917d60cf06"
 local base = "https://raw.githubusercontent.com/anoxumuss/PLY/" .. revision .. "/"
 local names = {
     "AntiAFK", "AreaTP", "AutoBuyBait", "AutoBuyRod", "AutoCast", "AutoConfig",
-    "AutoCosmic", "AutoHop", "AutoPotion", "AutoQuest",
+    "AutoPotion", "AutoQuest",
     "AutoQuestShady", "AutoReel", "AutoSell", "AutoShake", "AutoStorage", "Autos",
     "Config", "DisableOxygen", "ESP", "Exclusive", "InstantBobber", "MiscFeatures",
     "MiscFishing", "PerfectCatch", "Shop", "TeleportArea", "TeleportNPC",
