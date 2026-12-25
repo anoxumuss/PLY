@@ -475,8 +475,34 @@ local function v13(p2, p3, p4, p5)
         return fallback
     end
     local purchaseBusy=false
+    local uncertainSpecial={}
+    local specialRoutes={
+        ["Aurora Totem"]="AuroraTotem/Purchase",
+        ["Northstar Nuke"]="NorthstarNuke/Purchase",
+    }
+    local function invokeSpecial(route,context)
+        local net=require(ReplicatedStorage.packages.Net)
+        local remote=net:RemoteFunction(route)
+        local reply={done=false}
+        task.spawn(function()
+            local ok,accepted,message=pcall(function()return remote:InvokeServer(context)end)
+            reply.ok,reply.accepted,reply.message=ok,accepted,message
+            reply.done=true
+        end)
+        local deadline=os.clock()+15
+        while not reply.done and os.clock()<deadline do task.wait(.05)end
+        if not reply.done then return false,"Purchase response timed out; outcome is unknown.",true end
+        if not reply.ok then return false,"Purchase request failed; outcome is unknown.",true end
+        if reply.accepted~=true then
+            return false,type(reply.message)=="string" and reply.message or "The game rejected this purchase.",false
+        end
+        return true
+    end
     local function v87(name, category, quantity)
         if purchaseBusy then return false,"A purchase is already in progress." end
+        if uncertainSpecial[name] then
+            return false,"A previous special purchase has an unknown outcome. Rejoin and check inventory before buying again."
+        end
         quantity=tonumber(quantity)
         if type(name)~="string" or name=="" or type(category)~="string"
             or not quantity or quantity~=quantity or quantity==math.huge or quantity==-math.huge
@@ -508,9 +534,7 @@ local function v13(p2, p3, p4, p5)
             local allowed,message,metadata=utils.CanPurchase(LocalPlayer,category,name)
             if not allowed then error(message or "The game does not allow this purchase.",0)end
             if type(metadata)~="table" then error("Purchase metadata unavailable.",0)end
-            if name=="Aurora Totem" or name=="Northstar Nuke" or metadata.LocalCurrency then
-                error("This item uses a separate purchase route. Use its standard game purchase control.",0)
-            end
+            local specialRoute=specialRoutes[name]
             local char=LocalPlayer.Character
             local hrp=char and char:FindFirstChild("HumanoidRootPart")
             if not hrp then error("Character is not ready.",0)end
@@ -526,14 +550,26 @@ local function v13(p2, p3, p4, p5)
                 v22(char,CFrame.new(position+Vector3.new(0,2.5,0)))
                 task.wait(.4)
             end
+            if specialRoute then
+                display=v25(name)
+                if not display then
+                    error("The special purchase display is not loaded. Visit the vendor and retry.",0)
+                end
+            end
             while completed<quantity do
                 if LocalPlayer.Character~=char then error("Character changed; purchase stopped.",0)end
                 local canBuy,why=utils.CanPurchase(LocalPlayer,category,name)
                 if not canBuy then error(why or "Purchase requirements changed.",0)end
                 local before=count()
                 if before==nil then error("Inventory is not loaded; no purchase sent.",0)end
-                local batch=math.min(quantity-completed,50)
-                purchase:FireServer(name,category,nil,batch)
+                local batch=specialRoute and 1 or math.min(quantity-completed,50)
+                if specialRoute then
+                    local accepted,why,uncertain=invokeSpecial(specialRoute,display)
+                    if uncertain then uncertainSpecial[name]=true end
+                    if not accepted then error(why,0)end
+                    completed=completed+1
+                else
+                    purchase:FireServer(name,category,nil,batch)
                 local deadline=os.clock()+5
                 local after
                 repeat
@@ -546,6 +582,7 @@ local function v13(p2, p3, p4, p5)
                 local received=math.min(after-before,batch)
                 completed=completed+received
                 if received<batch then error("Partial purchase confirmed; stopped to avoid overbuying.",0)end
+                end
             end
         end,function(err)return tostring(err)end)
         purchaseBusy=false
