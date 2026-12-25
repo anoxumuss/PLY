@@ -6,6 +6,7 @@ local shop=f:read("*a");f:close()
 local source=shop:sub(assert(shop:find("    local function destination",1,true)),assert(shop:find("    local function purchaseCategory",1,true))-1)
 local function fixture(mode)
     local now,confirmed,window,arrival=0,false,nil,false
+    local activated=0
     local moves,logs={},{}
     local calls=0
     local mt={__sub=function(a,b)return {Magnitude=math.abs(a.x-b.x)}end}
@@ -23,7 +24,11 @@ local function fixture(mode)
     local player={Character=character,FindFirstChild=function()return gui end}
     local amount={Visible=true,IsA=function()return true end}
     local question={Text=mode=="wrong" and "[Other]" or "Buy [Test]?"}
-    local dialog={FindFirstChild=function(_,key)return key=="question" and question or amount end}
+    local confirm={Visible=true,Active=true,Activated={},IsA=function()return true end}
+    local dialog={FindFirstChild=function(_,key)
+        if key=="confirm" then return confirm end
+        return key=="question" and question or amount
+    end}
     local display={Position=pos(100)}
     local prompt={MaxActivationDistance=8,Enabled=true,HoldDuration=.1}
     function prompt:InputHoldBegin()calls=calls+1 end
@@ -37,7 +42,7 @@ local function fixture(mode)
     local function wait(seconds)
         now=now+seconds
         if mode=="respawn" then player.Character={} end
-        if window and mode~="stalled" then
+        if activated>0 and window and mode~="stalled" then
             window=nil
             confirmed=mode=="success"
         end
@@ -45,12 +50,18 @@ local function fixture(mode)
     local function newFrame(p)
         return setmetatable({Position=p},{__mul=function(t,r)t.Rotation=r;return t end})
     end
+    local function activate()
+        activated=activated+1
+        if mode=="activationError" then error("failed after activation") end
+    end
     local env=setmetatable({
+        firesignal=mode~="fallback" and mode~="unsupported" and activate or nil,
+        getconnections=mode=="fallback" and function()return {{Enabled=true,Function=activate}}end or nil,
         LocalPlayer=player,v25=lookup,v18=function()end,workspace={StreamingEnabled=true},
         locations={ShopGuide=function()return pos(99),mode=="quest" and "Quest" or "Vendor","Test" end,
             ShopLanding=function(_,_,p)if mode~="unsafe" then return p end end},
         Speed_Library={SetNotification=function(_,c)logs[#logs+1]=c.Content end},
-        CFrame={new=newFrame},Vector3={zero=pos(0)},task={wait=wait},os={clock=function()return now end},
+        CFrame={new=newFrame},Vector3={zero=pos(0)},task={wait=wait,spawn=function(fn)fn()end},os={clock=function()return now end},
         ReplicatedStorage={client={legacyControllers={DataController=true}}},
         require=function()return {InventoryReplicator={TryIndex=function()
             return confirmed and {{name="Test",sub={Stack=3}}} or {} end}}end
@@ -60,10 +71,11 @@ local function fixture(mode)
         if mode=="duplicate" and point.x>0 then buy("Test",3) end
     end
     buy("Test",3)
-    return moves,logs,calls,original,amount.Text
+    return moves,logs,calls,original,amount.Text,activated
 end
-for _,mode in ipairs({"success","deny","missing","silent","stalled","throw","duplicate","wrong"}) do
-    local moves,logs,calls,original,text=fixture(mode)
+for _,mode in ipairs({"success","deny","missing","silent","stalled","throw","duplicate","wrong","fallback","unsupported","activationError"}) do
+    local moves,logs,calls,original,text,activated=fixture(mode)
+    check(activated==((mode=="wrong" or mode=="missing" or mode=="silent" or mode=="throw" or mode=="unsupported") and 0 or 1),mode.." confirmation at most once")
     check(#moves==2 and moves[2]==original and moves[1].Rotation==77,mode.." original pivot restored")
     check(calls==(mode=="missing" and 0 or 1),mode.." no second attempt")
     check((logs[#logs]:find("Received",1,true)~=nil)==(mode=="success"),mode.." accurate outcome")

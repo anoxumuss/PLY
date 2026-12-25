@@ -456,7 +456,35 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
             if quantity and quantity:IsA("TextBox") and quantity.Visible then
                 quantity.Text=tostring(amount)
             end
-            deadline=os.clock()+60
+            -- The game attaches Activated after parenting the dialog.
+            task.wait(.15)
+            local confirm=window:FindFirstChild("confirm")
+            if not same() or dialog()~=window then return "Purchase dialog changed." end
+            if not confirm or not confirm:IsA("GuiButton") or not confirm.Visible or not confirm.Active then
+                return "Purchase confirmation is unavailable."
+            end
+            local signal=confirm.Activated
+            local trigger
+            if type(firesignal)=="function" then
+                trigger=function() firesignal(signal) end
+            elseif type(getconnections)=="function" then
+                local handlers={}
+                for _,connection in ipairs(getconnections(signal)) do
+                    if connection.Enabled~=false and type(connection.Function)=="function" then
+                        handlers[#handlers+1]=connection.Function
+                    end
+                end
+                if #handlers==1 then trigger=handlers[1] end
+            end
+            if not trigger then return "Runtime cannot activate the game confirmation." end
+            -- Dispatch only once. An unknown result must never cause a retry.
+            task.spawn(function()
+                if same() and dialog()==window then
+                    local ok,err=pcall(trigger)
+                    if not ok then warn("[PLY Shop] Confirmation failed: "..tostring(err)) end
+                end
+            end)
+            deadline=os.clock()+15
             while same() and dialog()==window and os.clock()<deadline do task.wait(.15) end
             if not same() then return "Character changed." end
             if dialog()==window then return "Dialog timed out. Purchase unconfirmed." end
@@ -667,7 +695,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	})
 	p2:AddButton({
 		Title = "Buy Bait Crate",
-		Content = "Visit the vendor, confirm in the game dialog, then return.",
+		Content = "Visit the vendor, automatically confirm once, then return.",
         Callback = function() buyTrip(u15,n1) end
 	})
 	p2:AddButton({
@@ -871,7 +899,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	})
 	p3:AddButton({
 		Title = "Buy Selected Item",
-		Content = "Visit the vendor, confirm in the game dialog, then return.",
+		Content = "Visit the vendor, automatically confirm once, then return.",
         Callback = function() buyTrip(s2,n7) end
 	})
 	p3:AddButton({
@@ -923,7 +951,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	})
 	cageSection:AddButton({
 		Title = "Buy Crab Cage",
-		Content = "Visit the vendor, confirm in the game dialog, then return.",
+		Content = "Visit the vendor, automatically confirm once, then return.",
         Callback = function() buyTrip("Crab Cage",n8) end
 	})
 	cageSection:AddButton({
@@ -1209,7 +1237,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
     travelButton(p4,"Travel to rod location",function()return u157 end,v159)
 	p4:AddButton({
 		Title = "Buy Selected Rod (TP Method)",
-		Content = "Visit the vendor, confirm in the game dialog, then return.",
+		Content = "Visit the vendor, automatically confirm once, then return.",
         Callback = function() buyTrip(u157,1) end
 	})
 	p4:AddButton({
