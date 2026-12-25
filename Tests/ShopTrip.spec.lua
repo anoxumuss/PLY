@@ -44,7 +44,7 @@ local function fixture(mode)
         if mode=="respawn" then player.Character={} end
         if activated>0 and window and mode~="stalled" then
             window=nil
-            confirmed=mode=="success"
+            confirmed=mode=="success" or mode=="partial"
         end
     end
     local function newFrame(p)
@@ -68,10 +68,10 @@ local function fixture(mode)
     },{__index=_G})
     local buy=assert(load(source.."return buyTrip","trip","t",env))()
     function player:RequestStreamAroundAsync(point)
-        if mode=="duplicate" and point.x>0 then buy("Test",3) end
+        if mode=="duplicate" and point.x>0 then local busy,why=buy("Test",3);check(busy==nil and why=="busy","busy transaction deferred") end
     end
-    buy("Test",3)
-    return moves,logs,calls,original,amount.Text,activated
+    local bought=buy("Test",mode=="partial" and 5 or 3)
+    return moves,logs,calls,original,amount.Text,activated,bought
 end
 for _,mode in ipairs({"success","deny","missing","silent","stalled","throw","duplicate","wrong","fallback","unsupported","activationError"}) do
     local moves,logs,calls,original,text,activated=fixture(mode)
@@ -81,7 +81,7 @@ for _,mode in ipairs({"success","deny","missing","silent","stalled","throw","dup
     check((logs[#logs]:find("Received",1,true)~=nil)==(mode=="success"),mode.." accurate outcome")
     if mode=="success" then check(text=="3","prefill requested quantity") end
     if mode=="wrong" then check(not text,"unrelated dialog untouched") end
-    if mode=="duplicate" then check(logs[1]:find("already"),"busy lock") end
+
 end
 local moved,_,calls=fixture("respawn")
 check(#moved==1 and calls==0,"respawn not moved")
@@ -92,4 +92,8 @@ end
 for _,call in ipairs({"u15,n1","s2,n7",'"Crab Cage",n8',"u157,1"})do
     check(shop:find("buyTrip("..call..")",1,true),"button binding "..call)
 end
+local moves,logs,attempts,origin,text,activated,bought=fixture("partial")
+check(bought==false and text=="5","partial quantity cannot authorize repeated buys")
+check(activated==1 and attempts==1,"partial purchase confirmed once")
+check(moves[#moves]==origin and logs[#logs]:find("3 / 5",1,true),"partial order returns and reports actual amount")
 print(n.." shop trip assertions passed")

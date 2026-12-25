@@ -357,17 +357,17 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
                 Speed_Library:SetNotification({Title="Shop",Content=message,Delay=6})
             else warn(message) end
         end
-        if travelling or purchaseBusy then notify("A shop trip is already in progress."); return end
-        if type(name)~="string" or name=="" then notify("Select an item first."); return end
+        if travelling or purchaseBusy then return nil,"busy" end
+        if type(name)~="string" or name=="" then notify("Select an item first."); return false end
         amount=tonumber(amount)
         if not amount or amount%1~=0 or amount<1 or amount>1000 then
-            notify("Choose a whole number from 1 to 1000."); return
+            notify("Choose a whole number from 1 to 1000."); return false
         end
         local char=LocalPlayer.Character
         local root=char and char:FindFirstChild("HumanoidRootPart")
-        if not root or root.Anchored then notify("Wait until your character can move."); return end
+        if not root or root.Anchored then notify("Wait until your character can move."); return false end
         local origin=char:GetPivot()
-        local moved=false
+        local moved,confirmed=false,false
         local function same()
             return LocalPlayer.Character==char and char:FindFirstChild("HumanoidRootPart")==root
         end
@@ -398,7 +398,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
                 for _,item in pairs(inventory) do
                     if type(item)=="table" and item.name==name then
                         local n=type(item.sub)=="table" and item.sub.Stack or 1
-                        if type(n)~="number" or n<0 or n%1~=0 then return nil end
+                        if type(n)~="number" or n<0 or n==math.huge or n%1~=0 then return nil end
                         total=total+n
                     end
                 end
@@ -488,11 +488,14 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
             while same() and dialog()==window and os.clock()<deadline do task.wait(.15) end
             if not same() then return "Character changed." end
             if dialog()==window then return "Dialog timed out. Purchase unconfirmed." end
-            if before then
+            if before~=nil then
                 deadline=os.clock()+3
                 repeat
                     local after=observedCount()
-                    if after and after>before then return "Received "..(after-before).." × "..name.."." end
+                    if after and after>before then
+                        confirmed=after-before>=amount
+                        return "Received "..(after-before).." / "..amount.." × "..name.."."
+                    end
                     task.wait(.15)
                 until not same() or os.clock()>=deadline
             end
@@ -514,6 +517,62 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
         end
         travelling,purchaseBusy=false,false
         notify(message)
+        return ok and confirmed,message
+    end
+    local shopWorkers={}
+    local function worker(key, enabled, action)
+        if not enabled or shopWorkers[key] then return end
+        shopWorkers[key]=true
+        task.spawn(function()
+            local ok,err=pcall(action)
+            shopWorkers[key]=nil
+            if not ok then warn("[PLY Shop] "..tostring(err)) end
+        end)
+    end
+    -- NPC checkouts use their existing game-specific remote contracts.
+    local function vendorAction(point, action)
+        if travelling or purchaseBusy then return nil,"busy" end
+        local char=LocalPlayer.Character
+        local root=char and char:FindFirstChild("HumanoidRootPart")
+        if not point or not root or root.Anchored then return false,"Vendor location unavailable." end
+        local origin=char:GetPivot()
+        local moved=false
+        travelling,purchaseBusy=true,true
+        local ok,result=pcall(function()
+            if workspace.StreamingEnabled then LocalPlayer:RequestStreamAroundAsync(point,6) end
+            if LocalPlayer.Character~=char then return false end
+            local floor=locations.ShopLanding(workspace,char,point)
+            if not floor then return false end
+            char:PivotTo(CFrame.new(floor)*origin.Rotation)
+            moved=true
+            root.AssemblyLinearVelocity=Vector3.zero
+            root.AssemblyAngularVelocity=Vector3.zero
+            local reply={}
+            task.spawn(function()
+                reply.ok,reply.result=pcall(action)
+                reply.done=true
+            end)
+            local deadline=os.clock()+15
+            while not reply.done and os.clock()<deadline do task.wait(.1) end
+            if not reply.done then
+                warn("[PLY Shop] Checkout timed out. Check inventory before retrying.")
+                return false
+            end
+            return reply.ok and reply.result
+        end)
+        if moved and LocalPlayer.Character==char and char:FindFirstChild("HumanoidRootPart")==root then
+            pcall(function()
+                if workspace.StreamingEnabled then LocalPlayer:RequestStreamAroundAsync(origin.Position,6) end
+                if LocalPlayer.Character==char then
+                    char:PivotTo(origin)
+                    root.AssemblyLinearVelocity=Vector3.zero
+                    root.AssemblyAngularVelocity=Vector3.zero
+                end
+            end)
+        end
+        travelling,purchaseBusy=false,false
+        if not ok then warn("[PLY Shop] Vendor checkout failed: "..tostring(result));return false end
+        return result
     end
     local function purchaseCategory(name, fallback)
         local ok,library=pcall(function()
@@ -866,6 +925,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	table.sort(t2)
 
 	local n7 = 1
+    local AutoBuySelectedItemWorker=false
 	local s2 = "Crab Cage"
     local itemLocation
 
@@ -919,13 +979,16 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		Default = _G.Config.AutoBuySelectedItem or false,
 		Callback = function(p27)
 			_G.Config.AutoBuySelectedItem = p27
+            if AutoBuySelectedItemWorker then return end
 
 			if p27 then
-				task.spawn(function()
-					while _G.Config.AutoBuySelectedItem do
+				AutoBuySelectedItemWorker=true
+                task.spawn(function()
+					local ok,err=pcall(function()
+                    while _G.Config.AutoBuySelectedItem do
 						if s2 then
-	                        local bought=v87(s2,v122(s2),n7)
-                        if not bought then
+	                        local bought=buyTrip(s2,n7)
+                        if bought==false then
                             _G.Config.AutoBuySelectedItem=false
                             break
                         end
@@ -933,11 +996,15 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 
 						task.wait(2)
 					end
+                    end)
+                    AutoBuySelectedItemWorker=false
+                    if not ok then _G.Config.AutoBuySelectedItem=false; warn(tostring(err)) end
 				end)
 			end
 		end
 	})
 	local n8 = 1
+    local AutoBuyCrabCageWorker=false
 
 	cageSection:AddInput({
 		Title = "Crab Cage Amount",
@@ -967,17 +1034,23 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		Default = _G.Config.AutoBuyCrabCage or false,
 		Callback = function(p29)
 			_G.Config.AutoBuyCrabCage = p29
+            if AutoBuyCrabCageWorker then return end
 
 			if p29 then
-				task.spawn(function()
-					while _G.Config.AutoBuyCrabCage do
-                        local bought=v87("Crab Cage","Item",n8)
-                        if not bought then
+				AutoBuyCrabCageWorker=true
+                task.spawn(function()
+					local ok,err=pcall(function()
+                    while _G.Config.AutoBuyCrabCage do
+                        local bought=buyTrip("Crab Cage",n8)
+                        if bought==false then
                             _G.Config.AutoBuyCrabCage=false
                             break
                         end
 						task.wait(2)
 					end
+                    end)
+                    AutoBuyCrabCageWorker=false
+                    if not ok then _G.Config.AutoBuyCrabCage=false; warn(tostring(err)) end
 				end)
 			end
 		end
@@ -1062,14 +1135,20 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			t3.Enabled = p31
 
 			if p31 then
-				task.spawn(function()
+				worker("market", true, function()
 					while t3.Enabled do
 						if REBlackMarketPurchase and t3.TargetItem and t3.ItemIDs[t3.TargetItem] then
 							local v144 = t3.ItemIDs[t3.TargetItem]
 
-							pcall(function()
-								REBlackMarketPurchase:FireServer(v144)
-							end)
+                            local display=v25(t3.TargetItem)
+                            local root=LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                            local point=display and display.Position or root and root.Position
+                            local result=vendorAction(point,function()
+                                if not t3.Enabled or t3.ItemIDs[t3.TargetItem]~=v144 then return false end
+                                REBlackMarketPurchase:FireServer(v144)
+                                return true
+                            end)
+                            if result==false then t3.Enabled=false;break end
 							task.wait(1)
 						else
 							task.wait(0.5)
@@ -1079,31 +1158,26 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			end
 		end
 	})
-	p3:AddToggle({
-		Title = "Auto Buy Carrot",
-		Default = _G.Config.AutoBuyCarrot or false,
-		Callback = function(p32)
-			_G.Config.AutoBuyCarrot = p32
-
-			if p32 then
-				task.spawn(function()
-					while _G.Config.AutoBuyCarrot do
-						pcall(function()
-                            if not v25("Carrot") then
-                                _G.Config.AutoBuyCarrot = false
-                                warn("[PLY Shop] Carrot display unavailable. No move made.")
-                                return
-                            end
-							local t4 = { buffer.fromstring("h\0\6Carrot") }
-
-							ReplicatedStorage:WaitForChild("SharedModules"):WaitForChild("Packet"):WaitForChild("RemoteEvent"):FireServer(unpack(t4))
-						end)
-						task.wait(0.5)
-					end
-				end)
-			end
-		end
-	})
+    local carrotWorker=false
+    p3:AddToggle({
+        Title="Auto Buy Carrot",
+        Default=_G.Config.AutoBuyCarrot or false,
+        Callback=function(value)
+            _G.Config.AutoBuyCarrot=value
+            if not value or carrotWorker then return end
+            carrotWorker=true
+            task.spawn(function()
+                local ok,err=pcall(function()
+                    while _G.Config.AutoBuyCarrot do
+                        if buyTrip("Carrot",1)==false then _G.Config.AutoBuyCarrot=false;break end
+                        task.wait(1)
+                    end
+                end)
+                carrotWorker=false
+                if not ok then _G.Config.AutoBuyCarrot=false;warn(tostring(err))end
+            end)
+        end
+    })
 
 	local t5 = {}
 	local ok2, result2 = pcall(function()
@@ -1257,35 +1331,11 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			end
 		end
 	})
-	p4:AddButton({
-		Title = "Buy Selected Rod (Direct)",
-		Content = "Directly purchase rod via purchase:FireServer without teleport",
-		Callback = function()
-			if not u157 then
-				return
-			end
-
-			task.spawn(function()
-				local v172 = v152()
-
-				if v172 then
-					if v172.BuyRod then
-						v172.BuyRod(u157)
-					else
-						pcall(function()
-							purchase:FireServer(u157, "Rod", nil, 1)
-						end)
-					end
-				else
-					pcall(function()
-						purchase:FireServer(u157, "Rod", nil, 1)
-					end)
-
-					return
-				end
-			end)
-		end
-	})
+    p4:AddButton({
+        Title="Buy Selected Rod (Direct)",
+        Content="Uses the same confirmed vendor trip.",
+        Callback=function() buyTrip(u157,1) end
+    })
 	p4:AddToggle({
 		Title = "Auto Buy All Rods (TP Method)",
 		Content = "Automatically teleports to buy all available rods",
@@ -1304,36 +1354,16 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			end
 		end
 	})
-	p4:AddToggle({
-		Title = "Auto Buy All Rods (Direct Remote)",
-		Content = "Buys all rods directly via purchase:FireServer without teleporting",
-		Default = _G.Config.AutoBuyAllRodsDirect or false,
-		Callback = function(p36)
-			_G.Config.AutoBuyAllRodsDirect = p36
-
-			if p36 then
-				task.spawn(function()
-					local v174 = v152()
-
-					for _, v in ipairs(t5) do
-						if _G.Config.AutoBuyAllRodsDirect then
-							if v174 and v174.BuyRod then
-								v174.BuyRod(v)
-							else
-								pcall(function()
-									purchase:FireServer(v, "Rod", nil, 1)
-								end)
-							end
-
-							task.wait(0.5)
-						else
-							break
-						end
-					end
-				end)
-			end
-		end
-	})
+    p4:AddToggle({
+        Title="Auto Buy All Rods (Direct Remote)",
+        Content="Uses the same confirmed vendor trips.",
+        Default=_G.Config.AutoBuyAllRodsDirect or false,
+        Callback=function(value)
+            _G.Config.AutoBuyAllRodsDirect=value
+            local rods=v152()
+            if value and rods and rods.StartLoop then rods.StartLoop() end
+        end
+    })
 
 	local function v177(p37)
 		if p37:IsA("ProximityPrompt") then
@@ -1510,12 +1540,10 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 
         return true
     end
-	local function v201(p41, p42)
+	local function merlinCheckout(p41, p42)
 		local v202 = t6[p41]
 
-		if not v202 then
-			return
-		end
+        if not v202 then return false end
 
 		local DialogInteract
 
@@ -1528,18 +1556,33 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 
 		if not DialogInteract then
-			return
+			return false
 		end
 
-		pcall(function()
+        local ok,result=pcall(function()
 			if v202.startNode and v202.startChoice then
 				DialogInteract:InvokeServer(v202.startNode, v202.startChoice)
 				task.wait(0.08)
 			end
 
-			DialogInteract:InvokeServer(v202.buyNode, p42 or v202.buyChoice or 1)
-		end)
-	end
+			return DialogInteract:InvokeServer(v202.buyNode, p42 or v202.buyChoice or 1)
+        end)
+        return ok and result~=false
+    end
+    local function v201(key,amount,flag)
+        while travelling or purchaseBusy do
+            if flag and not _G.Config[flag] then return false end
+            task.wait(.2)
+        end
+        if flag and not _G.Config[flag] then return false end
+        local point=select(1,locations.ShopGuide("Enchant Relic"))
+        return vendorAction(point,function()
+            if not clone or not clone.Parent then
+                if not v196() then return false end
+            end
+            return merlinCheckout(key,amount)
+        end)
+    end
 
 	local t7 = {
 		"1",
@@ -1559,7 +1602,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		Callback = function(p43)
 			for i, v in ipairs(t7) do
 				if v == p43 then
-					n10 = i
+					n10 = tonumber(v)
 
 					break
 				end
@@ -1573,13 +1616,9 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			_G.Config.AutoBuyMerlin = p44
 
 			if p44 then
-				task.spawn(function()
-					if not clone or not clone.Parent then
-						if not v196() then _G.Config.AutoBuyMerlin = false; return end
-					end
-
+				worker("merlinRelic", true, function()
 					while _G.Config.AutoBuyMerlin do
-						v201("relic", n10)
+						if v201("relic", n10,"AutoBuyMerlin")==false then _G.Config.AutoBuyMerlin=false; break end
 						task.wait(0.5)
 					end
 
@@ -1621,18 +1660,14 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 				_G.Config[v211] = p45
 
 				if p45 then
-					task.spawn(function()
-						if not clone or not clone.Parent then
-							if not v196() then _G.Config[v211] = false; return end
-						end
-
-						v201(v.Key, 1)
+					worker(v211, true, function()
+						if v201(v.Key, 1,v211)==false then _G.Config[v211]=false; return end
 
 						while _G.Config[v211] do
 							task.wait(1800)
 
 							if _G.Config[v211] then
-								v201(v.Key, 1)
+								if v201(v.Key, 1,v211)==false then _G.Config[v211]=false; return end
 							else
 								break
 							end
@@ -1657,6 +1692,13 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			end
 		})
 	end
+    local function installBuyer(moduleName)
+        local module=v3(moduleName)
+        if module and module.SetBuyer then module.SetBuyer(buyTrip) end
+    end
+    installBuyer("AutoBuyBait")
+    installBuyer("AutoBuyRod")
+
 end
 
 return v13

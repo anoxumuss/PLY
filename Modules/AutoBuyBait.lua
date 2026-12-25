@@ -364,14 +364,23 @@ local function v75(p10)
 		end)
 	end
 end
+local configuredBuyer
+local function purchaseBait(name,amount)
+    if configuredBuyer then return configuredBuyer(name,amount) end
+    return nil,"Shop is not initialized."
+end
 local function v78()
 	task.spawn(function()
 		while task.wait(1.5) do
 			if _G.Config and _G.Config.AutoBuyBait then
-				pcall(function()
+				local ok,err=pcall(function()
 					local SelectedBait = _G.Config.SelectedBait or "Bait Crate"
 
-					if not v56(SelectedBait, _G.Config.BuyBaitAmount or 1) then return end
+					local bought=purchaseBait(SelectedBait, _G.Config.BuyBaitAmount or 1)
+                    if bought~=true then
+                        if bought==false then _G.Config.AutoBuyBait=false end
+                        return
+                    end
 
 					if _G.Config.AutoOpenBaitCrate or SelectedBait:find("Crate") or SelectedBait:find("Geode") then
 						task.wait(0.3)
@@ -382,8 +391,9 @@ local function v78()
 						task.wait(0.3)
 						v75(SelectedBait)
 					end
-				end)
-			end
+                end)
+                if not ok then _G.Config.AutoBuyBait=false;warn("[PLY Bait] "..tostring(err)) end
+            end
 		end
 	end)
 end
@@ -399,7 +409,8 @@ return {
 	GetCrateList = function()
 		return t1
 	end,
-	BuyBait = v56,
+	BuyBait = purchaseBait,
+    SetBuyer=function(callback) assert(type(callback)=="function"); configuredBuyer=callback end,
 	EquipBait = v75,
 	OpenCrates = v5,
 	BaitList = t2,

@@ -332,69 +332,23 @@ local function v13()
 
 	return -1
 end
-local function v22(p1)
-	if not p1 then
-		return false
-	end
-
-	local v23 = p1:gsub("%s*Rod%s*$", ""):lower()
-	local v24 = p1:lower()
-	local Backpack = LocalPlayer:FindFirstChild("Backpack")
-	local Character = LocalPlayer.Character
-
-	if Backpack then
-		for _, child in ipairs(Backpack:GetChildren()) do
-			local v29 = child.Name:lower()
-
-			if v29 == v24 or v29:find(v23, 1, true) then
-				return true
-			end
-		end
-	end
-
-	if Character then
-		for _, child in ipairs(Character:GetChildren()) do
-			if child:IsA("Tool") then
-				local v32 = child.Name:lower()
-
-				if v32 == v24 then
-					return true
-				end
-
-				if not v32:find(v23, 1, true) then
-					continue
-				end
-
-				return true
-			end
-		end
-	end
-
-	local ok2, result2 = pcall(function()
-		return require(ReplicatedStorage.client.legacyControllers.DataController)
-	end)
-
-	if ok2 and result2 and result2.InventoryReplicator then
-		pcall(function()
-			local v35 = result2.InventoryReplicator:TryIndex({ "Inventory" })
-
-			if typeof(v35) == "table" then
-				for _, v in pairs(v35) do
-					if v and v.name then
-						if v.name:lower() == v24 then
-							return true
-						end
-
-						if v.name:lower():find(v23, 1, true) then
-							return true
-						end
-					end
-				end
-			end
-		end)
-	end
-
-	return false
+local function v22(name)
+    if type(name)~="string" then return false end
+    local key=name:lower()
+    for _,folder in pairs({LocalPlayer:FindFirstChild("Backpack"),LocalPlayer.Character}) do
+        for _,tool in ipairs(folder:GetChildren()) do
+            if tool:IsA("Tool") and tool.Name:lower()==key then return true end
+        end
+    end
+    local ok,owned=pcall(function()
+        local controller=require(ReplicatedStorage.client.legacyControllers.DataController)
+        local inventory=controller.InventoryReplicator:TryIndex({"Inventory"})
+        for _,entry in pairs(type(inventory)=="table" and inventory or {}) do
+            if type(entry)=="table" and type(entry.name)=="string" and entry.name:lower()==key then return true end
+        end
+        return false
+    end)
+    return ok and owned==true
 end
 local function v38(name)
     return locations.ShopDisplay(workspace:FindFirstChild("world"), LocalPlayer, name)
@@ -1051,31 +1005,42 @@ local function v70(name)
     return result, message
 end
 
+local configuredBuyer
+local function purchaseRod(name)
+    if configuredBuyer then return configuredBuyer(name,1) end
+    return false,"Shop is not initialized."
+end
 local rodWorkerRunning=false
 return {
-	BuyRod = v65,
-	BuyRodTP = v70,
+	BuyRod = purchaseRod,
+	BuyRodTP = purchaseRod,
+    SetBuyer=function(callback) assert(type(callback)=="function"); configuredBuyer=callback end,
 	OpenPrompt = v59,
     StartLoop = function()
         if rodWorkerRunning then return end
-        if not _G.Config or not _G.Config.AutoBuyAllRods then return end
+        if not _G.Config or not (_G.Config.AutoBuyAllRods or _G.Config.AutoBuyAllRodsDirect) then return end
         rodWorkerRunning=true
         task.spawn(function()
             local ok,err=xpcall(function()
 			while _G.Config do
-				if not _G.Config.AutoBuyAllRods then
+				if not (_G.Config.AutoBuyAllRods or _G.Config.AutoBuyAllRodsDirect) then
 					break
 				end
 
 				pcall(function()
 					for _, v in ipairs(t3) do
-						if not _G.Config or not _G.Config.AutoBuyAllRods then
+						if not _G.Config or not (_G.Config.AutoBuyAllRods or _G.Config.AutoBuyAllRodsDirect) then
 							break
 						end
 
 						if not v22(v) then
-							v70(v)
-							task.wait(1.5)
+                            local bought=purchaseRod(v)
+                            if bought==false then
+                                _G.Config.AutoBuyAllRods=false
+                                _G.Config.AutoBuyAllRodsDirect=false
+                                break
+                            end
+                            task.wait(1.5)
 						end
 					end
 				end)
