@@ -308,7 +308,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
         if not point then return label .. ". Check again near a display." end
         return string.format("%s • %s  (%.1f, %.1f, %.1f)",kind,label,point.X,point.Y,point.Z)
     end
-    local travelling = false
+    local travelling, purchaseBusy = false, false
     local function travelButton(section, title, selection, refresh)
         section:AddButton({Title=title,Content="Travel only. Use the normal prompt on arrival.",Callback=function()
             local function notify(message)
@@ -316,7 +316,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
                     Speed_Library:SetNotification({Title="Shop travel",Content=message,Delay=6})
                 else warn(message) end
             end
-            if travelling then notify("Already travelling."); return end
+            if travelling or purchaseBusy then notify("Already travelling."); return end
             local name = selection()
             if not name then notify("Choose an item first."); return end
             travelling = true
@@ -349,6 +349,144 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
             notify(ok and message or "Could not complete travel. Check the location and try again.")
         end})
     end
+    -- Single-click trips use the live vendor's native dialog. Navigation
+    -- coordinates are never a substitute for an actual matching display.
+    local function buyTrip(name, amount)
+        local function notify(message)
+            if Speed_Library then
+                Speed_Library:SetNotification({Title="Shop",Content=message,Delay=6})
+            else warn(message) end
+        end
+        if travelling or purchaseBusy then notify("A shop trip is already in progress."); return end
+        if type(name)~="string" or name=="" then notify("Select an item first."); return end
+        amount=tonumber(amount)
+        if not amount or amount%1~=0 or amount<1 or amount>1000 then
+            notify("Choose a whole number from 1 to 1000."); return
+        end
+        local char=LocalPlayer.Character
+        local root=char and char:FindFirstChild("HumanoidRootPart")
+        if not root or root.Anchored then notify("Wait until your character can move."); return end
+        local origin=char:GetPivot()
+        local moved=false
+        local function same()
+            return LocalPlayer.Character==char and char:FindFirstChild("HumanoidRootPart")==root
+        end
+        local function dialog()
+            local gui=LocalPlayer:FindFirstChild("PlayerGui")
+            local over=gui and gui:FindFirstChild("over")
+            return over and (over:FindFirstChild("prompt") or over:FindFirstChild("rodprompt"))
+        end
+        local function stream(point)
+            if workspace.StreamingEnabled then LocalPlayer:RequestStreamAroundAsync(point,6) end
+        end
+        local function move(point)
+            if not same() or root.Anchored then return false end
+            local floor=locations.ShopLanding(workspace,char,point)
+            if not floor then return false end
+            char:PivotTo(CFrame.new(floor)*origin.Rotation)
+            moved=true
+            root.AssemblyLinearVelocity=Vector3.zero
+            root.AssemblyAngularVelocity=Vector3.zero
+            return true
+        end
+        local function observedCount()
+            local ok,value=pcall(function()
+                local controller=require(ReplicatedStorage.client.legacyControllers.DataController)
+                local inventory=controller.InventoryReplicator:TryIndex({"Inventory"})
+                if type(inventory)~="table" then return nil end
+                local total=0
+                for _,item in pairs(inventory) do
+                    if type(item)=="table" and item.name==name then
+                        local n=type(item.sub)=="table" and item.sub.Stack or 1
+                        if type(n)~="number" or n<0 or n%1~=0 then return nil end
+                        total=total+n
+                    end
+                end
+                return total
+            end)
+            if ok then return value end
+        end
+        local function visit()
+            if dialog() then return "Close the current dialog first." end
+            local point,kind,label=destination(name)
+            if not point then return label..". No move made." end
+            if kind=="Quest" then return "This is a quest reward. Use Travel to visit the NPC." end
+            stream(point)
+            if not same() then return "Character changed." end
+            local display,prompt=v25(name)
+            if not display and kind=="Loaded display" then return "The display disappeared." end
+            if not display then
+                if not move(point) then return "No clear landing near "..label.."." end
+                local deadline=os.clock()+5
+                repeat
+                    task.wait(.2)
+                    if not same() then return "Character changed." end
+                    display,prompt=v25(name)
+                until display or os.clock()>=deadline
+            end
+            if not display or not prompt then return "No matching vendor for "..name.."." end
+            if (root.Position-display.Position).Magnitude>prompt.MaxActivationDistance then
+                if (display.Position-point).Magnitude>100 then return "Display is too far from the listed location." end
+                if not move(display.Position) then return "No clear landing beside the vendor." end
+                task.wait(.2)
+            end
+            local before=observedCount()
+            local current,livePrompt=v25(name)
+            if not same() or current~=display or livePrompt~=prompt or not prompt.Enabled
+                or (root.Position-display.Position).Magnitude>prompt.MaxActivationDistance then
+                return "Vendor unavailable or out of range."
+            end
+            if dialog() then return "Another dialog is already open." end
+            prompt:InputHoldBegin()
+            task.wait(prompt.HoldDuration+.05)
+            prompt:InputHoldEnd()
+            local deadline=os.clock()+6
+            local window=dialog()
+            while not window and same() and os.clock()<deadline do
+                task.wait(.1)
+                window=dialog()
+            end
+            if not same() then return "Character changed." end
+            if not window then return "The vendor did not open a purchase dialog." end
+            local question=window:FindFirstChild("question")
+            if not question or not question.Text:find("["..name.."]",1,true) then
+                return "Could not verify the item in the dialog. No changes made."
+            end
+            local quantity=window:FindFirstChild("amount")
+            if quantity and quantity:IsA("TextBox") and quantity.Visible then
+                quantity.Text=tostring(amount)
+            end
+            deadline=os.clock()+60
+            while same() and dialog()==window and os.clock()<deadline do task.wait(.15) end
+            if not same() then return "Character changed." end
+            if dialog()==window then return "Dialog timed out. Purchase unconfirmed." end
+            if before then
+                deadline=os.clock()+3
+                repeat
+                    local after=observedCount()
+                    if after and after>before then return "Received "..(after-before).." × "..name.."." end
+                    task.wait(.15)
+                until not same() or os.clock()>=deadline
+            end
+            return "Dialog closed. No inventory increase confirmed."
+        end
+        travelling,purchaseBusy=true,true
+        local ok,result=pcall(visit)
+        local message=ok and result or "Trip interrupted. Check inventory before retrying."
+        if moved and same() then
+            pcall(stream,origin.Position)
+            if same() then
+                local restored=pcall(function()
+                    char:PivotTo(origin)
+                    root.AssemblyLinearVelocity=Vector3.zero
+                    root.AssemblyAngularVelocity=Vector3.zero
+                end)
+                message=message..(restored and " Returned." or " Return failed.")
+            end
+        end
+        travelling,purchaseBusy=false,false
+        notify(message)
+    end
     local function purchaseCategory(name, fallback)
         local ok,library=pcall(function()
             return require(ReplicatedStorage.shared.modules.library)
@@ -364,7 +502,6 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
         end
         return fallback
     end
-    local purchaseBusy=false
     local uncertainSpecial={}
     local specialRoutes={
         ["Aurora Totem"]="AuroraTotem/Purchase",
@@ -389,7 +526,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
         return true
     end
     local function v87(name, category, quantity)
-        if purchaseBusy then return false,"A purchase is already in progress." end
+        if travelling or purchaseBusy then return false,"A purchase is already in progress." end
         if uncertainSpecial[name] then
             return false,"A previous special purchase has an unknown outcome. Rejoin and check inventory before buying again."
         end
@@ -488,7 +625,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 
 	p2:AddParagraph({
 		Title = "Bait purchases",
-		Content = "Orders are split into batches of up to 50. Each batch waits for inventory confirmation."
+		Content = "Choose a crate and amount. Check the final amount in the vendor dialog."
 	})
 	local baitLocation
 	p2:AddDropdown({
@@ -530,16 +667,8 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	})
 	p2:AddButton({
 		Title = "Buy Bait Crate",
-		Content = "Purchase selected crate",
-		Callback = function()
-			if not u15 then
-				return
-			end
-
-			task.spawn(function()
-				v87(u15, "Fish", n1)
-			end)
-		end
+		Content = "Visit the vendor, confirm in the game dialog, then return.",
+        Callback = function() buyTrip(u15,n1) end
 	})
 	p2:AddButton({
 		Title = "Open Prompt (Dialog)",
@@ -742,16 +871,8 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	})
 	p3:AddButton({
 		Title = "Buy Selected Item",
-		Content = "Purchase and confirm the selected standard item automatically",
-		Callback = function()
-			if not s2 then
-				return
-			end
-
-			task.spawn(function()
-				v87(s2, v122(s2), n7)
-			end)
-		end
+		Content = "Visit the vendor, confirm in the game dialog, then return.",
+        Callback = function() buyTrip(s2,n7) end
 	})
 	p3:AddButton({
 		Title = "Open Prompt (Selected Item)",
@@ -802,12 +923,8 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	})
 	cageSection:AddButton({
 		Title = "Buy Crab Cage",
-		Content = "Regular cages only. For reinforced cages, use Choose item.",
-		Callback = function()
-			task.spawn(function()
-				v87("Crab Cage", "Item", n8)
-			end)
-		end
+		Content = "Visit the vendor, confirm in the game dialog, then return.",
+        Callback = function() buyTrip("Crab Cage",n8) end
 	})
 	cageSection:AddButton({
 		Title = "Open Prompt (Crab Cage)",
@@ -1092,48 +1209,8 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
     travelButton(p4,"Travel to rod location",function()return u157 end,v159)
 	p4:AddButton({
 		Title = "Buy Selected Rod (TP Method)",
-		Content = "Automatically purchase the selected rod and return.",
-		Callback = function()
-			if not u157 then
-				return
-			end
-
-			task.spawn(function()
-				local v164 = v152()
-
-				if v164 and v164.BuyRodTP then
-					local v165, v166 = v164.BuyRodTP(u157)
-
-					if Speed_Library and Speed_Library.SetNotification then
-						Speed_Library:SetNotification({
-							Title = "Buy Rod",
-							Content = v166 or v165 and "Purchased " .. u157 or "Could not purchase " .. u157,
-							Time = 0.5,
-							Delay = 3
-						})
-					end
-				else
-					local Character = LocalPlayer.Character
-					local HumanoidRootPart = Character and Character:FindFirstChild("HumanoidRootPart")
-					local v169 = v18(u157)
-
-					if HumanoidRootPart and v169 then
-						local CFrame_ = HumanoidRootPart.CFrame
-
-						pcall(function()
-							LocalPlayer:RequestStreamAroundAsync(v169)
-						end)
-						Character:PivotTo(CFrame.new(v169 + Vector3.new(0, 3, 0)))
-						task.wait(1.5)
-						pcall(function()
-							purchase:FireServer(u157, "Rod", nil, 1)
-						end)
-						task.wait(0.5)
-						Character:PivotTo(CFrame_)
-					end
-				end
-			end)
-		end
+		Content = "Visit the vendor, confirm in the game dialog, then return.",
+        Callback = function() buyTrip(u157,1) end
 	})
 	p4:AddButton({
 		Title = "Open Prompt (Selected Rod)",
