@@ -15,6 +15,7 @@ local function fixture(mode)
     local root={Position=original.Position,Anchored=false}
     local character={FindFirstChild=function()return root end,GetPivot=function()return original end}
     function character:PivotTo(target)
+        if mode=="returnFail" and target==original then error("return failed") end
         moves[#moves+1]=target
         root.Position=target.Position
         arrival=target~=original
@@ -41,10 +42,14 @@ local function fixture(mode)
     end
     local function wait(seconds)
         now=now+seconds
+        if window and amount.Text then
+            if mode=="clamp" then amount.Text="1" end
+            if mode=="swapped" then question.Text="Buy [Other]?" end
+        end
         if mode=="respawn" then player.Character={} end
         if activated>0 and window and mode~="stalled" then
             window=nil
-            confirmed=mode=="success" or mode=="partial"
+            confirmed=mode=="success" or mode=="partial" or mode=="returnFail"
         end
     end
     local function newFrame(p)
@@ -96,4 +101,11 @@ local moves,logs,attempts,origin,text,activated,bought=fixture("partial")
 check(bought==false and text=="5","partial quantity cannot authorize repeated buys")
 check(activated==1 and attempts==1,"partial purchase confirmed once")
 check(moves[#moves]==origin and logs[#logs]:find("3 / 5",1,true),"partial order returns and reports actual amount")
+for _,mode in ipairs({"clamp","swapped"}) do
+    local route,_,_,start,_,count,result=fixture(mode)
+    check(count==0 and result==false,mode.." changed order blocked")
+    check(route[#route]==start,mode.." restored original position")
+end
+local _,errors,_,_,_,_,result=fixture("returnFail")
+check(result==false and errors[#errors]:find("Return failed",1,true),"stop after failed return")
 print(n.." shop trip assertions passed")

@@ -397,7 +397,9 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
                 local total=0
                 for _,item in pairs(inventory) do
                     if type(item)=="table" and item.name==name then
-                        local n=type(item.sub)=="table" and item.sub.Stack or 1
+                        local n
+                        if type(item.sub)=="table" then n=item.sub.Stack end
+                        if n==nil then n=1 end
                         if type(n)~="number" or n<0 or n==math.huge or n%1~=0 then return nil end
                         total=total+n
                     end
@@ -458,8 +460,17 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
             end
             -- The game attaches Activated after parenting the dialog.
             task.wait(.15)
+            local function stillMatches()
+                if not same() or dialog()~=window or window:FindFirstChild("question")~=question
+                    or not question.Text:find("["..name.."]",1,true) then return false end
+                if window:FindFirstChild("amount")~=quantity then return false end
+                if quantity and quantity:IsA("TextBox") and quantity.Visible then
+                    return tonumber(quantity.Text)==amount
+                end
+                return amount==1
+            end
+            if not stillMatches() then return "Item or quantity changed. Purchase stopped." end
             local confirm=window:FindFirstChild("confirm")
-            if not same() or dialog()~=window then return "Purchase dialog changed." end
             if not confirm or not confirm:IsA("GuiButton") or not confirm.Visible or not confirm.Active then
                 return "Purchase confirmation is unavailable."
             end
@@ -479,7 +490,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
             if not trigger then return "Runtime cannot activate the game confirmation." end
             -- Dispatch only once. An unknown result must never cause a retry.
             task.spawn(function()
-                if same() and dialog()==window then
+                if stillMatches() and window:FindFirstChild("confirm")==confirm and confirm.Active and confirm.Visible then
                     local ok,err=pcall(trigger)
                     if not ok then warn("[PLY Shop] Confirmation failed: "..tostring(err)) end
                 end
@@ -512,12 +523,15 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
                     root.AssemblyLinearVelocity=Vector3.zero
                     root.AssemblyAngularVelocity=Vector3.zero
                 end)
+                if not restored then confirmed=false end
                 message=message..(restored and " Returned." or " Return failed.")
+            else
+                confirmed=false
             end
         end
         travelling,purchaseBusy=false,false
         notify(message)
-        return ok and confirmed,message
+        return ok and confirmed and same(),message
     end
     local shopWorkers={}
     local function worker(key, enabled, action)
@@ -540,7 +554,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
         travelling,purchaseBusy=true,true
         local ok,result=pcall(function()
             if workspace.StreamingEnabled then LocalPlayer:RequestStreamAroundAsync(point,6) end
-            if LocalPlayer.Character~=char then return false end
+            if LocalPlayer.Character~=char or char:FindFirstChild("HumanoidRootPart")~=root or root.Anchored then return false end
             local floor=locations.ShopLanding(workspace,char,point)
             if not floor then return false end
             char:PivotTo(CFrame.new(floor)*origin.Rotation)
@@ -561,14 +575,19 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
             return reply.ok and reply.result
         end)
         if moved and LocalPlayer.Character==char and char:FindFirstChild("HumanoidRootPart")==root then
-            pcall(function()
-                if workspace.StreamingEnabled then LocalPlayer:RequestStreamAroundAsync(origin.Position,6) end
-                if LocalPlayer.Character==char then
+            if workspace.StreamingEnabled then
+                pcall(function() LocalPlayer:RequestStreamAroundAsync(origin.Position,6) end)
+            end
+            if LocalPlayer.Character==char and char:FindFirstChild("HumanoidRootPart")==root then
+                local restored=pcall(function()
                     char:PivotTo(origin)
                     root.AssemblyLinearVelocity=Vector3.zero
                     root.AssemblyAngularVelocity=Vector3.zero
-                end
-            end)
+                end)
+                if not restored then result=false end
+            else
+                result=false
+            end
         end
         travelling,purchaseBusy=false,false
         if not ok then warn("[PLY Shop] Vendor checkout failed: "..tostring(result));return false end
@@ -747,9 +766,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		Callback = function(p18)
 			local v120 = tonumber(p18)
 
-			if v120 then
-				n1 = v120
-			end
+            n1 = v120
 		end
 	})
 	p2:AddButton({
@@ -840,9 +857,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		Callback = function(p23)
 			local buyBaitAmount = tonumber(p23)
 
-			if buyBaitAmount then
-				_G.Config.BuyBaitAmount = buyBaitAmount
-			end
+            _G.Config.BuyBaitAmount = buyBaitAmount or 0
 		end
 	})
 

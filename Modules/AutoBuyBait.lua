@@ -382,15 +382,19 @@ local function v78()
                         return
                     end
 
-					if _G.Config.AutoOpenBaitCrate or SelectedBait:find("Crate") or SelectedBait:find("Geode") then
-						task.wait(0.3)
-						v5()
-					end
-
-					if _G.Config.AutoEquipBait then
-						task.wait(0.3)
-						v75(SelectedBait)
-					end
+                    local function stillSelected()
+                        local cfg=_G.Config
+                        return cfg and cfg.AutoBuyBait and (cfg.SelectedBait or "Bait Crate")==SelectedBait
+                    end
+                    if stillSelected() and _G.Config.AutoOpenBaitCrate~=false
+                        and (SelectedBait:find("Crate",1,true) or SelectedBait:find("Geode",1,true)) then
+                        task.wait(.3)
+                        if stillSelected() and _G.Config.AutoOpenBaitCrate~=false then v5() end
+                    end
+                    if stillSelected() and _G.Config.AutoEquipBait then
+                        task.wait(.3)
+                        if stillSelected() and _G.Config.AutoEquipBait then v75(SelectedBait) end
+                    end
                 end)
                 if not ok then _G.Config.AutoBuyBait=false;warn("[PLY Bait] "..tostring(err)) end
             end

@@ -414,12 +414,12 @@ end
 
 local ScreenGui
 
-local function v48(p7, p8)
+local function v48(p7, p8, exit)
 	if not p7 then
-		if ScreenGui then
-			ScreenGui:Destroy()
-			ScreenGui = nil
-		end
+        if not ScreenGui then return end
+        local previous=ScreenGui
+        ScreenGui=nil
+        previous:Destroy()
 
 		pcall(function()
 			RunService:Set3dRenderingEnabled(true)
@@ -428,20 +428,35 @@ local function v48(p7, p8)
 		return
 	end
 
-	if ScreenGui then
-		ScreenGui:Destroy()
-	end
-
-	local hui = typeof(gethui) == "function" and gethui() or CoreGui
-
-	hui = hui or LocalPlayer:WaitForChild("PlayerGui")
+    if ScreenGui then v48(false) end
+    local hui
+    if type(gethui)=="function" then
+        local ok,parent=pcall(gethui)
+        if ok then hui=parent end
+    end
+    hui=hui or LocalPlayer:FindFirstChild("PlayerGui") or CoreGui
 	ScreenGui = Instance.new("ScreenGui")
-	ScreenGui.Name = "Shield_ScreenSaver"
+	ScreenGui.Name = "PLYScreenSaver"
+    ScreenGui.IgnoreGuiInset=true
+    local active=ScreenGui
+    active.Destroying:Connect(function()
+        if ScreenGui~=active then return end
+        ScreenGui=nil
+        pcall(function()RunService:Set3dRenderingEnabled(true)end)
+        if exit then exit() end
+    end)
 	ScreenGui.DisplayOrder = 999999
 	ScreenGui.ResetOnSpawn = false
 	ScreenGui.Parent = hui
 
-	local Frame = Instance.new("Frame")
+	local Frame = Instance.new("TextButton")
+    Frame.Text=""
+    Frame.AutoButtonColor=false
+    Frame.Activated:Connect(function()
+        if ScreenGui~=active then return end
+        v48(false)
+        if exit then exit() end
+    end)
 
 	Frame.Size = UDim2.new(1, 0, 1, 0)
 	Frame.BackgroundColor3 = p8 == "White" and Color3.new(1, 1, 1) or Color3.new(0, 0, 0)
@@ -453,7 +468,7 @@ local function v48(p7, p8)
 	TextLabel.Size = UDim2.new(1, 0, 0, 100)
 	TextLabel.Position = UDim2.new(0, 0, 0.45, 0)
 	TextLabel.BackgroundTransparency = 1
-	TextLabel.Text = "PLY AFK MODE ACTIVE\n(Toggle in GUI to Disable)"
+	TextLabel.Text = "PLY AFK MODE ACTIVE\nTap or click to exit"
 	TextLabel.TextColor3 = p8 == "White" and Color3.new(0, 0, 0) or Color3.new(0, 1, 0)
 	TextLabel.Font = Enum.Font.GothamBold
 	TextLabel.TextSize = 22

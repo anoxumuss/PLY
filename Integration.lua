@@ -119,7 +119,7 @@ end
 local transient = {
     AutoPotionRunning=true, AutoTotemRunning=true, InfSundialRunning=true,
     TotemLock=true, TotemSummoned=true, LastCycle=true, isFishing=true,
-    BreakStreakCurrent=true, PotionCooldowns=true,
+    BreakStreakCurrent=true, PotionCooldowns=true, BlackScreen=true, WhiteScreen=true,
 }
 function M.profileSettings(config)
     local settings = {}

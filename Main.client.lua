@@ -1447,28 +1447,37 @@ local function setupGUI()
             end
         end
     })
-    ScreenSection:AddToggle({
-        Title = "Black screen",
-        Default = _G.Config.BlackScreen or false,
-        Callback = function(value)
-            _G.Config.BlackScreen = value
-            local MiscFeatures = getMod("MiscFeatures")
-            if MiscFeatures and MiscFeatures.SetScreenSaver then
-                MiscFeatures.SetScreenSaver(value, "Black")
-            end
+    local screenControls = {}
+    local function setScreen(color)
+        for key,control in pairs(screenControls) do
+            local active = key == color
+            _G.Config[key.."Screen"] = active
+            control:Set(active)
         end
-    })
-    ScreenSection:AddToggle({
-        Title = "White screen",
-        Default = _G.Config.WhiteScreen or false,
-        Callback = function(value)
-            _G.Config.WhiteScreen = value
-            local MiscFeatures = getMod("MiscFeatures")
-            if MiscFeatures and MiscFeatures.SetScreenSaver then
-                MiscFeatures.SetScreenSaver(value, "White")
+    end
+    local function addScreen(color)
+        screenControls[color] = ScreenSection:AddToggle({
+            Title = color.." screen", Default = false,
+            Callback = function(enabled)
+                if not enabled and not _G.Config[color.."Screen"] then return end
+                local misc = getMod("MiscFeatures")
+                if not misc then setScreen(nil); return end
+                setScreen(enabled and color or nil)
+                local ok = pcall(misc.SetScreenSaver,enabled,color,function() setScreen(nil) end)
+                if not ok then
+                    pcall(misc.SetScreenSaver,false)
+                    setScreen(nil)
+                end
             end
-        end
-    })
+        })
+    end
+    addScreen("Black")
+    addScreen("White")
+    Window.Instance.Destroying:Connect(function()
+        local misc = getMod("MiscFeatures")
+        if misc then misc.SetScreenSaver(false) end
+        _G.Config.BlackScreen, _G.Config.WhiteScreen = false, false
+    end)
     GraphicsSection:AddToggle({
         Title = "Low graphics",
         Default = _G.Config.LowGraphics or false,
