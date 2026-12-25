@@ -21,10 +21,15 @@ function Panel.Attach(section)
         Title = "Available servers", Options = {}, Default = nil,
         Callback = function(value) selected = value end,
     })
+    local function clearList()
+        selected,destinations=nil,{}
+        dropdown:Refresh({},nil)
+    end
     local function request(action, id)
         if busy or destroyed then return end
         local endpoint = ReplicatedStorage:FindFirstChild(ENDPOINT)
         if not endpoint or not endpoint:IsA("RemoteFunction") then
+            clearList()
             status:SetContent("Server directory has not been deployed in this game.")
             return
         end
@@ -35,6 +40,7 @@ function Panel.Attach(section)
             if not destroyed and busy and token == requestId then
                 busy = false
                 requestId = requestId + 1
+                if action=="list" then clearList() end
                 status:SetContent("Request timed out. Try again.")
             end
         end)
@@ -51,23 +57,40 @@ function Panel.Attach(section)
             status:SetContent(type(result.message) == "string" and result.message or "Transfer requested.")
             return
         end
+        if type(result.servers)~="table" then
+            clearList()
+            status:SetContent("Invalid server list. Refresh and try again.")
+            return
+        end
+        local previousId=selected and destinations[selected]
+        local retained
         local options, nextDestinations, seen = {}, {}, {}
-        for index, row in ipairs(type(result.servers) == "table" and result.servers or {}) do
+        for index, row in ipairs(result.servers) do
             if index > 100 then break end
             if type(row) == "table" and type(row.id) == "string"
                 and #row.id > 0 and #row.id <= 128 and not seen[row.id]
                 and type(row.players) == "number" and type(row.capacity) == "number"
                 and row.players >= 0 and row.players % 1 == 0
-                and row.capacity > row.players and row.capacity % 1 == 0 then
+                and row.capacity <= 2147483647 and row.capacity > row.players and row.capacity % 1 == 0 then
                 seen[row.id] = true
                 local label = string.format("Server %d · %d/%d players", index, row.players, row.capacity)
                 options[#options + 1] = label
                 nextDestinations[label] = row.id
+                if row.id==previousId then retained=label end
             end
         end
-        destinations, selected = nextDestinations, options[1]
+        -- Row numbers and counts can change while refreshing. Never silently
+        -- substitute a different destination for one that disappeared.
+        destinations, selected = nextDestinations, retained
+        if not previousId then selected=options[1] end
         dropdown:Refresh(options, selected)
-        status:SetContent(#options == 0 and "No other available public servers." or tostring(#options) .. " available servers.")
+        if #options==0 then
+            status:SetContent("No other available public servers.")
+        elseif not selected then
+            status:SetContent("Selected server is no longer available. Choose another server.")
+        else
+            status:SetContent(#options==1 and "1 available server." or tostring(#options).." available servers.")
+        end
     end
     section:AddButton({Title = "Refresh servers", Callback = function() request("list") end})
     section:AddButton({Title = "Join selected server", Callback = function()

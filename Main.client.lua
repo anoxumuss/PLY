@@ -977,7 +977,8 @@ local function setupGUI()
     end
     getgenv().deepCopy = Integration.copyJSON
     getgenv().loadConfig = function(configName, autoTeleport)
-        configName = Integration.profileName(configName or getgenv().currentConfigFile)
+        if configName == nil then configName = getgenv().currentConfigFile end
+        configName = Integration.profileName(configName)
         if not configName then warn("[Config] Invalid profile name"); return false end
         -- Never infer a movement action from imported settings.
         autoTeleport = autoTeleport == true
@@ -1039,8 +1040,9 @@ local function setupGUI()
         warn("[Config] Load failed: " .. configName)
         return false
     end
-    getgenv().saveConfig = function(configName)
-        configName = Integration.profileName(configName or getgenv().currentConfigFile)
+    getgenv().saveConfig = function(configName, positionOverride)
+        if configName == nil then configName = getgenv().currentConfigFile end
+        configName = Integration.profileName(configName)
         if not configName then warn("[Config] Invalid profile name"); return false end
         if type(isfolder) ~= "function" or type(makefolder) ~= "function" or type(writefile) ~= "function" then
             warn("[Config] Local profile storage is unavailable")
@@ -1053,7 +1055,7 @@ local function setupGUI()
             if not made then warn("[Config] " .. tostring(err)); return false end
         end
         local configCopy = Integration.profileSettings(_G.Config)
-        local savedPosCF = _G.Config.SavedPosition
+        local savedPosCF = positionOverride or _G.Config.SavedPosition
         if savedPosCF then
             if typeof(savedPosCF) == "CFrame" then
                 configCopy.SavedPosition = { x = savedPosCF.X, y = savedPosCF.Y, z = savedPosCF.Z }
@@ -1085,6 +1087,7 @@ local function setupGUI()
         if success and type(result) == "string" and #result <= 1048576 then
             local written, err = Integration.tryStorage(writefile, profileFolder .. configName .. ".json", result)
             if written then
+                if positionOverride then _G.Config.SavedPosition = positionOverride end
                 getgenv().currentConfigFile = configName
                 getgenv().lastSaveTime = os.time()
                 getgenv().totalSaves = (getgenv().totalSaves or 0) + 1
@@ -1474,65 +1477,34 @@ local function setupGUI()
             if misc and misc.SetLowGraphics then misc.SetLowGraphics(value) end
         end
     })
-    EspCharacterSection:AddToggle({
-        Title = "ESP Player",
-        Default = false,
-        Callback = function(value)
-            local espMod = getMod("ESP") or ESP
-            if espMod then espMod("Players", value) end
-        end
-    })
-    EspCharacterSection:AddToggle({
-        Title = "ESP NPC",
-        Default = false,
-        Callback = function(value)
-            local espMod = getMod("ESP") or ESP
-            if espMod then espMod("NPCs", value) end
-        end
-    })
-    EspCharacterSection:AddToggle({
-        Title = "ESP Roaming Fish",
-        Default = false,
-        Callback = function(value)
-            local espMod = getMod("ESP") or ESP
-            if espMod then espMod("Roaming", value) end
-        end
-    })
-
-    EspEventSection:AddToggle({
-        Title = "ESP Hunt / Events (Megalodon, Kraken, etc.)",
-        Default = false,
-        Callback = function(value)
-            local espMod = getMod("ESP") or ESP
-            if espMod then espMod("Hunts", value) end
-        end
-    })
-    EspEventSection:AddToggle({
-        Title = "ESP Fishing Zones",
-        Default = false,
-        Callback = function(value)
-            local espMod = getMod("ESP") or ESP
-            if espMod then espMod("Zones", value) end
-        end
-    })
-    EspEventSection:AddToggle({
-        Title = "ESP All Fishing Zones",
-        Default = false,
-        Callback = function(value)
-            local espMod = getMod("ESP") or ESP
-            if espMod then espMod("ZonesAll", value) end
-        end
-    })
+    local espControls = {}
+    local function addEspToggle(section,title,category)
+        espControls[category] = section:AddToggle({
+            Title = title, Default = false,
+            Callback = function(value)
+                local espMod = getMod("ESP") or ESP
+                if not espMod then return end
+                espMod(category,value)
+                if value and (category=="Zones" or category=="ZonesAll") then
+                    local other = category=="Zones" and "ZonesAll" or "Zones"
+                    espControls[other]:Set(false)
+                end
+            end
+        })
+    end
+    addEspToggle(EspCharacterSection,"ESP Player","Players")
+    addEspToggle(EspCharacterSection,"ESP NPC","NPCs")
+    addEspToggle(EspCharacterSection,"ESP Roaming Fish","Roaming")
+    addEspToggle(EspEventSection,"ESP Hunt / Events (Megalodon, Kraken, etc.)","Hunts")
+    addEspToggle(EspEventSection,"ESP Fishing Zones","Zones")
+    addEspToggle(EspEventSection,"ESP All Fishing Zones","ZonesAll")
     EspEventSection:AddButton({
         Title = "Clear visual labels",
-        Description = "Clear all ESP labels from the screen.",
+        Description = "Turn off all ESP options and clear their labels.",
         Callback = function()
             local espMod = getMod("ESP") or ESP
-            if espMod and espMod.PurgeAll then
-                espMod.PurgeAll()
-            elseif espMod then
-                espMod("Clear", true)
-            end
+            if espMod then espMod.PurgeAll() end
+            for _,control in pairs(espControls) do control:Set(false) end
         end
     })
 

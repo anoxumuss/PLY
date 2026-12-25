@@ -77,6 +77,7 @@ _G.Config = {
     AutoClaimAquarium = false,
     AutoQuestShady = false,
     AutoOpenBait = false,
+    AutoOpenBaitCrate = true,
     NoActionSafe = false,
     AutoNukeEnabled = false,
     AutoEquipBait = false,

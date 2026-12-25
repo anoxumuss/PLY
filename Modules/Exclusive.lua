@@ -755,27 +755,29 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
     local function getConfigs()
         return AutoConfig and AutoConfig.GetConfigs() or {"Default"}
     end
-    local selectedConfig = "Default"
+    local selectedConfig = getgenv().currentConfigFile or "Default"
     local configDropdown
     local function refreshConfigs()
         if configDropdown then
             local list = getConfigs()
-            pcall(function() configDropdown:SetValues(list) end)
+            pcall(function() configDropdown:SetValues(list,selectedConfig) end)
         end
     end
-    AutoSaveSection:AddInput({
+    local nameField = AutoSaveSection:AddInput({
         Title = "Config Name",
-        Default = "Default",
+        Default = selectedConfig,
         Callback = function(val)
-            selectedConfig = val
+            selectedConfig = val or ""
+            if configDropdown then configDropdown:Set(selectedConfig) end
         end
     })
     configDropdown = AutoSaveSection:AddDropdown({
         Title = "Saved Configs",
         Options = getConfigs(),
-        Default = "Default",
+        Default = selectedConfig,
         Callback = function(val)
-            selectedConfig = val
+            selectedConfig = val or ""
+            nameField:Set(selectedConfig)
         end
     })
     AutoSaveSection:AddButton({
@@ -784,10 +786,8 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
             local player = game.Players.LocalPlayer
             local char = player and player.Character
             local hrp = char and char:FindFirstChild("HumanoidRootPart")
-            if hrp then
-                _G.Config.SavedPosition = hrp.CFrame
-            end
-            if getgenv().saveConfig and getgenv().saveConfig(selectedConfig) then
+            local save = getgenv().saveConfig
+            if save and save(selectedConfig,hrp and hrp.CFrame) then
                 refreshConfigs()
             else
                 warn("[Config] Save unavailable or failed")
@@ -827,7 +827,12 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
     AutoSaveSection:AddButton({
         Title = "Delete Config",
         Callback = function()
-            if AutoConfig and AutoConfig.DeleteConfig(selectedConfig) then
+            local deleting = selectedConfig
+            if AutoConfig and AutoConfig.DeleteConfig(deleting) then
+                if selectedConfig == deleting then
+                    selectedConfig = ""
+                    nameField:Set("")
+                end
                 refreshConfigs()
             else
                 warn("[Config] Delete unavailable or failed")

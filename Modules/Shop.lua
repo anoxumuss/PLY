@@ -795,13 +795,16 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			_G.Config.AutoBuyBait = p19
 		end
 	})
-	p2:AddToggle({
+	local openCrateToggle = p2:AddToggle({
 		Title = "Auto Open Bait Crate",
 		Default = _G.Config.AutoOpenBaitCrate ~= false,
 		Callback = function(p20)
 			_G.Config.AutoOpenBaitCrate = p20
 		end
 	})
+    if type(getgenv)=="function" and getgenv().regUIElement then
+        getgenv().regUIElement(openCrateToggle,"AutoOpenBaitCrate")
+    end
 	p2:AddToggle({
 		Title = "Auto Equip Purchased Bait",
 		Default = _G.Config.AutoEquipBait or false,

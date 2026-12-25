@@ -64,4 +64,56 @@ check(Config.SaveConfig("Sample")==true)
 getgenv=function()return true end
 check(Config.SaveConfig("Sample")==true)
 require=originalRequire
+local function fragment(path,a,b)
+    local f=assert(io.open(path))
+    local s=f:read("*a");f:close()
+    local start=assert(s:find(a,1,true))
+    return s:sub(start,assert(s:find(b,start,true))-1)
+end
+local settings=Integration.validateProfile({Config={AutoOpenBaitCrate=false}},_G.Config)
+check(settings.AutoOpenBaitCrate==false)
+local state={currentConfigFile="Default"}
+local previous={X=1,Y=2,Z=3}
+local candidate={X=4,Y=5,Z=6}
+local config={SavedPosition=previous}
+local accept=false
+local encoded
+local env=setmetatable({
+    getgenv=function()return state end,_G={Config=config},Integration=Integration,
+    profileFolder="profiles/",isfolder=function()return true end,makefolder=function()end,
+    writefile=function()return accept end,typeof=function()return "CFrame" end,
+    warn=function()end,print=function()end,
+    game={GetService=function()return {JSONEncode=function(_,data)encoded=data;return "{}"end}end}
+},{__index=_G})
+local body=fragment("Main.client.lua","    getgenv().saveConfig = function","    local listOK, files")
+assert(load(body,"save","t",env))()
+check(not state.saveConfig("Test",candidate) and config.SavedPosition==previous)
+check(state.currentConfigFile=="Default" and state.totalSaves==nil)
+accept=true
+check(not state.saveConfig(false,candidate) and config.SavedPosition==previous)
+check(state.saveConfig("Test",candidate) and config.SavedPosition==candidate)
+check(encoded.Config.SavedPosition.x==4 and state.currentConfigFile=="Test")
+local refs={}
+local section={}
+function section:AddInput(opt)
+    refs[opt.Title]=opt
+    function opt:Set(v) self.Value=v end
+    function opt:SetValues(_,v) self:Set(v) end
+    return opt
+end
+section.AddDropdown=section.AddInput
+section.AddButton=section.AddInput
+env.AutoSaveSection=section
+env.getMod=function() return {GetConfigs=function()return {"Test","Default"} end,
+    DeleteConfig=function(name)return name=="Test" end} end
+local panel=fragment("Modules/Exclusive.lua",'    local AutoConfig = getMod("AutoConfig")',"\nend\nreturn Init")
+assert(load(panel,"profiles","t",env))()
+local input,drop=refs["Config Name"],refs["Saved Configs"]
+check(input.Default=="Test" and drop.Default=="Test")
+input.Callback("Default")
+check(drop.Value=="Default")
+drop.Callback("Test")
+check(input.Value=="Test")
+refs["Delete Config"].Callback()
+check(input.Value=="" and drop.Value=="")
 print(tostring(checks) .. " offline profile adapter assertions passed")

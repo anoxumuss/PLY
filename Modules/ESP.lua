@@ -39,6 +39,16 @@ local function v13(p1)
 end
 -- Keep ownership by reference. Object names are shared with other overlays.
 local custom = {}
+-- A model can leave its folder while its root is still parented to it.
+-- Track which automatic labels were actually visited this refresh.
+local refresh = 0
+local function current(record)
+    if record and record.bill and record.bill.Parent then
+        record.seen = refresh
+        return true
+    end
+    return false
+end
 local function release(group, target)
     local record = group[target]
     if not record then return end
@@ -60,7 +70,7 @@ local function removeTarget(target)
     for _,group in pairs(t1) do release(group,target) end
     release(custom,target)
 end
-local function v35(p3, p4, p5, p6, p7, p8)
+local function createLabel(p3, p4, p5, p6, p7, p8, seen)
 	if p3 then
 		if p3.Parent then
             local group = t1[p6] or custom
@@ -120,11 +130,15 @@ local function v35(p3, p4, p5, p6, p7, p8)
 
 			local TextLabel = result:FindFirstChildWhichIsA("TextLabel")
 
-            group[p3] = {bill=result,highlight=Highlight,label=TextLabel}
+            group[p3] = {bill=result,highlight=Highlight,label=TextLabel,seen=seen}
 
 			return
 		end
 	end
+end
+
+local function v35(target,text,color,category,distance,offset)
+    return createLabel(target,text,color,category,distance,offset,refresh)
 end
 
 local t2 = {
@@ -239,6 +253,7 @@ task.spawn(function()
 		elseif state <= 16 then
 			if state == 13 then
 				task.wait(0.8)
+                refresh = refresh + 1
 				Character = LocalPlayer.Character
 
 				if Character then
@@ -593,7 +608,7 @@ task.spawn(function()
 					state = 60
 				end
 			elseif state == 60 then
-				if v148 and v148.Parent then
+				if v148 and v148.Parent and (v149.seen == nil or v149.seen == refresh) then
 					state = 59
 				else
 					state = 61
@@ -601,12 +616,7 @@ task.spawn(function()
 			end
 		elseif state <= 64 then
 			if state == 61 then
-				pcall(function()
-					if v149.bill then
-						v149.bill:Destroy()
-					end
-				end)
-				t1[v137][v148] = nil
+				release(t1[v137], v148)
 				state = 59
 			elseif state == 62 then
 				if not v144 or not v144.Parent or t5[v144.Name] then
@@ -696,7 +706,7 @@ task.spawn(function()
 				v153 = 0
 				state = 76
 			elseif state == 76 then
-				if v151 and v151.bill and v151.bill.Parent then
+				if current(v151) then
 					state = 78
 				else
 					state = 77
@@ -877,7 +887,7 @@ task.spawn(function()
 					state = 100
 				end
 			elseif state == 100 then
-				if v173 and v173.Parent then
+				if v173 and v173.Parent and (v174.seen == nil or v174.seen == refresh) then
 					state = 99
 				else
 					state = 101
@@ -885,12 +895,7 @@ task.spawn(function()
 			end
 		elseif state <= 104 then
 			if state == 101 then
-				pcall(function()
-					if v174.bill then
-						v174.bill:Destroy()
-					end
-				end)
-				t1.Roaming[v173] = nil
+				release(t1.Roaming, v173)
 				state = 99
 			elseif state == 102 then
 				if v169:IsA("Model") or v169:IsA("Folder") then
@@ -1069,7 +1074,7 @@ task.spawn(function()
 				v184 = 0
 				state = 131
 			elseif state == 131 then
-				if v183 and v183.bill and v183.bill.Parent then
+				if current(v183) then
 					state = 133
 				else
 					state = 132
@@ -1089,18 +1094,13 @@ task.spawn(function()
 				v183.label.Text = "🐟 " .. attribute .. " [" .. v184 .. "m]"
 				state = 105
 			elseif state == 135 then
-				if v162 and v162.Parent then
+				if v162 and v162.Parent and (v163.seen == nil or v163.seen == refresh) then
 					state = 89
 				else
 					state = 136
 				end
 			elseif state == 136 then
-				pcall(function()
-					if v163.bill then
-						v163.bill:Destroy()
-					end
-				end)
-				t1.NPCs[v162] = nil
+				release(t1.NPCs, v162)
 				state = 89
 			end
 		elseif state <= 140 then
@@ -1122,12 +1122,12 @@ task.spawn(function()
 					state = 140
 				end
 			elseif state == 140 then
-				HumanoidRootPart = v158.PrimaryPart
+				HumanoidRootPart = v158:IsA("Model") and v158.PrimaryPart or nil
 				state = 141
 			end
 		elseif state <= 144 then
 			if state == 141 then
-				if HumanoidRootPart and HumanoidRootPart.Parent then
+				if HumanoidRootPart and HumanoidRootPart.Parent and HumanoidRootPart:IsA("BasePart") then
 					state = 142
 				else
 					state = 86
@@ -1156,7 +1156,7 @@ task.spawn(function()
 				v187 = 0
 				state = 146
 			elseif state == 146 then
-				if v186 and v186.bill and v186.bill.Parent then
+				if current(v186) then
 					state = 148
 				else
 					state = 147
@@ -1176,22 +1176,13 @@ task.spawn(function()
 				v186.label.Text = "💬 " .. v158.Name .. " [" .. v187 .. "m]"
 				state = 86
 			elseif state == 150 then
-				if v135 and v135.Parent then
+				if v135 and v135.Parent and (v136.seen == nil or v136.seen == refresh) then
 					state = 45
 				else
 					state = 151
 				end
 			elseif state == 151 then
-				pcall(function()
-					if v136.bill then
-						v136.bill:Destroy()
-					end
-
-					if v136.highlight then
-						v136.highlight:Destroy()
-					end
-				end)
-				t1.Hunts[v135] = nil
+				release(t1.Hunts, v135)
 				state = 45
 			elseif state == 152 then
 				if t2[v131.Name] and not t4[v131.Name] then
@@ -1283,7 +1274,7 @@ task.spawn(function()
 				v191 = 0
 				state = 166
 			elseif state == 166 then
-				if v189 and v189.bill and v189.bill.Parent then
+				if current(v189) then
 					state = 168
 				else
 					state = 167
@@ -1412,7 +1403,7 @@ task.spawn(function()
 				v199 = 0
 				state = 186
 			elseif state == 186 then
-				if v197 and v197.bill and v197.bill.Parent then
+				if current(v197) then
 					state = 188
 				else
 					state = 187
@@ -1432,22 +1423,13 @@ task.spawn(function()
 				v197.label.Text = "⚔️ " .. v195.Name .. " [" .. v199 .. "m]"
 				state = 172
 			elseif state == 190 then
-				if v115 and v115.Parent and v115.Parent.Parent then
+				if v115 and v115.Parent and (v116.seen == nil or v116.seen == refresh) then
 					state = 23
 				else
 					state = 191
 				end
 			elseif state == 191 then
-				pcall(function()
-					if v116.bill then
-						v116.bill:Destroy()
-					end
-
-					if v116.highlight then
-						v116.highlight:Destroy()
-					end
-				end)
-				t1.Players[v115] = nil
+				release(t1.Players, v115)
 				state = 23
 			elseif state == 192 then
 				if v111 == LocalPlayer or not v111.Character then
@@ -1489,7 +1471,7 @@ task.spawn(function()
 				v202 = 0
 				state = 198
 			elseif state == 198 then
-				if v201 and v201.bill and v201.bill.Parent then
+				if current(v201) then
 					state = 200
 				else
 					state = 199
@@ -1522,17 +1504,23 @@ local function v224(p9)
 	end
 end
 
+local function resetLabels()
+    u6,u7,u8,u9,u10,u11=false,false,false,false,false,false
+    v22()
+end
 local t6 = {
 	SetEspPlayers = v224,
 	SetEspZone = function(p10)
-		u7 = p10
+		if p10 then u8 = false; v17("ZonesAll") end
+        u7 = p10
 
 		if not p10 then
 			v17("Zones")
 		end
 	end,
 	SetEspZoneAll = function(p11)
-		u8 = p11
+		if p11 then u7 = false; v17("Zones") end
+        u8 = p11
 
 		if not p11 then
 			v17("ZonesAll")
@@ -1559,14 +1547,11 @@ local t6 = {
 			v17("Hunts")
 		end
 	end,
-	PurgeAll = v22,
-	ClearAll = v22,
-	AddEsp = v35,
+    PurgeAll = resetLabels,
+    ClearAll = resetLabels,
+    AddEsp = createLabel,
     RemoveEsp = removeTarget,
-    Shutdown = function()
-        u6,u7,u8,u9,u10,u11=false,false,false,false,false,false
-        v22()
-    end
+    Shutdown = resetLabels
 }
 
 setmetatable(t6, {

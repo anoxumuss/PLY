@@ -46,7 +46,7 @@ local panel=dofile("Client/ServerDirectoryPanel.lua").Attach(section)
 section.buttons["Join selected server"]()
 check(join==0 and section.status:match("select"),"join requires a selection")
 panel.Refresh()
-check(list==1 and #section.options==1 and section.status=="1 available servers.","refresh lists results")
+check(list==1 and #section.options==1 and section.status=="1 available server.","refresh lists results")
 panel.Refresh()
 check(list==1 and section.status:match("wait"),"request cooldown")
 now=3;section.buttons["Join selected server"]()
@@ -72,11 +72,37 @@ check(section.status:match("Transfer failed"),"failure beats late successful rep
 endpoint.InvokeServer=function()return {ok="false",servers={}} end
 panel.Refresh()
 check(section.status=="Request failed.","nonboolean success rejected")
+local nextList={{id="A",players=1,capacity=4},{id="B",players=2,capacity=4}}
+local chosen
+endpoint.InvokeServer=function(_,action,id)
+    if action=="join" then chosen=id end
+    return {ok=true,servers=nextList}
+end
+panel.Refresh()
+section.onSelect(section.options[2])
+nextList={{id="A",players=2,capacity=4},{id="B",players=3,capacity=4},{id="overflow",players=1,capacity=1e50}}
+panel.Refresh()
+check(#section.options==2 and section.selected==section.options[2],"updated counts preserve choice and reject overflow")
+nextList[1],nextList[2]=nextList[2],nextList[1]
+panel.Refresh()
+section.buttons["Join selected server"]()
+check(chosen=="B" and section.selected==section.options[1],"selected destination survives reorder")
+chosen=nil
+nextList={nextList[2]}
+panel.Refresh()
+section.buttons["Join selected server"]()
+check(not chosen and not section.selected,"missing destination is never replaced silently")
+nextList=false
+panel.Refresh()
+check(#section.options==0 and section.status:match("Invalid"),"invalid list cleared")
+nextList={{id="A",players=1,capacity=4}}
+panel.Refresh()
 endpoint.InvokeServer=function()coroutine.yield();return {ok=true,servers={}}end
 local co=coroutine.create(panel.Refresh)
 check(coroutine.resume(co),"request yields")
 delayed[#delayed]()
 check(section.status:match("timed out"),"request timeout visible")
+check(#section.options==0 and not section.selected,"timeout discards stale selection")
 local timeoutStatus=section.status
 check(coroutine.resume(co) and section.status==timeoutStatus,"late response ignored")
 panel.Destroy()
