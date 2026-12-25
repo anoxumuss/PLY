@@ -11,7 +11,7 @@ local nativeRequire = require
 local hostEnvironment = getfenv(0)
 local state = {state = "downloading", files = {}, started = os.clock()}
 env.PLYBootstrap = state
-local revision = "44734eb4e22d85f53e67e90bf20865cfbf14e379"
+local revision = "25832d16f2f67f08349056ba50858e9a4959e7d4"
 local base = "https://raw.githubusercontent.com/anoxumuss/PLY/" .. revision .. "/"
 local names = {
     "AntiAFK", "AreaTP", "AutoBuyBait", "AutoBuyRod", "AutoCast", "AutoConfig",
