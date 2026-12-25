@@ -12,9 +12,31 @@ local noClipConn = nil
 local noClipEnabled = false
 local lastJumpTime = 0
 local mobileJumpConns = {}
+-- Each toggle owns only its own properties, including across respawns.
+local function snapshot()
+    local saved = setmetatable({}, {__mode = "k"})
+    local function remember(object, key)
+        local props = saved[object]
+        if not props then props = {}; saved[object] = props end
+        if props[key] == nil then props[key] = object[key] end
+    end
+    local function restore()
+        for object, props in pairs(saved) do
+            for key, value in pairs(props) do
+                pcall(function() object[key] = value end)
+            end
+            saved[object] = nil
+        end
+    end
+    return remember, restore
+end
+local saveSpeed, restoreSpeed = snapshot()
+local saveJump, restoreJump = snapshot()
+local saveCollision, restoreCollision = snapshot()
 local function bindHumanoidSpeed(hum)
     if humPropConn then humPropConn:Disconnect(); humPropConn = nil end
     if hum and speedEnabled then
+        saveSpeed(hum, "WalkSpeed")
         hum.WalkSpeed = speedValue
         humPropConn = hum:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
             if speedEnabled and hum.WalkSpeed ~= speedValue then
@@ -35,13 +57,12 @@ local function updateSpeedConnection()
             local c = player.Character
             local h = c and c:FindFirstChildOfClass("Humanoid")
             if h and h.WalkSpeed ~= speedValue then
+                saveSpeed(h, "WalkSpeed")
                 h.WalkSpeed = speedValue
             end
         end)
     else
-        local char = player.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then hum.WalkSpeed = 16 end
+        restoreSpeed()
     end
 end
 local function doJump()
@@ -62,7 +83,9 @@ local function doJump()
         end
     end)
 end
+local generation = 0
 local function clearMobileConns()
+    generation = generation + 1
     for _, c in ipairs(mobileJumpConns) do
         pcall(function() c:Disconnect() end)
     end
@@ -71,7 +94,9 @@ end
 local function bindMobileJump(char)
     clearMobileConns()
     if not char then return end
+    local token = generation
     local hum = char:WaitForChild("Humanoid", 3)
+    if token ~= generation or char ~= player.Character then return end
     if hum then
         local c1 = hum:GetPropertyChangedSignal("Jump"):Connect(function()
             if hum.Jump then doJump() end
@@ -84,6 +109,7 @@ local function bindMobileJump(char)
     end
     task.spawn(function()
         local playerGui = player:FindFirstChild("PlayerGui") or player:WaitForChild("PlayerGui", 3)
+        if token ~= generation or char ~= player.Character then return end
         if playerGui then
             local touchGui = playerGui:FindFirstChild("TouchGui")
             if touchGui then
@@ -102,6 +128,7 @@ local function bindMobileJump(char)
 end
 player.CharacterAdded:Connect(function(char)
     task.wait(0.5)
+    if player.Character ~= char then return end
     if speedEnabled then
         updateSpeedConnection()
     end
@@ -121,19 +148,20 @@ local function SetJumpPower(enabled, value)
             local char = player.Character
             local hum = char and char:FindFirstChildOfClass("Humanoid")
             if hum then
+                saveJump(hum, "JumpPower")
+                saveJump(hum, "JumpHeight")
                 hum.JumpPower = value or 50
                 hum.JumpHeight = value or 50
             end
         end)
     else
-        local char = player.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then hum.JumpPower = 50; hum.JumpHeight = 7.2 end
+        restoreJump()
     end
 end
 local function SetInfJump(enabled)
     if infJumpConn then infJumpConn:Disconnect(); infJumpConn = nil end
     clearMobileConns()
+    _G.Config = _G.Config or {}
     _G.Config.InfinityJump = enabled
     _G.Config.InfiniteJump = enabled
     if enabled then
@@ -151,27 +179,18 @@ local function SetNoClip(enabled)
             if char then
                 for _, v in ipairs(char:GetDescendants()) do
                     if v:IsA("BasePart") and v.CanCollide then
+                        saveCollision(v, "CanCollide")
                         v.CanCollide = false
                     end
                 end
             end
         end)
+    else
+        restoreCollision()
     end
 end
 local function SetRemoveFog(enabled)
-    local Lighting = game:GetService("Lighting")
-    if enabled then
-        Lighting.FogEnd = 1e9
-        for _, v in ipairs(Lighting:GetChildren()) do
-            if v:IsA("Atmosphere") then
-                v.Density = 0
-                v.Haze = 0
-            end
-        end
-    else
-        Lighting.FogEnd = 1000
-        Lighting.FogStart = 200
-    end
+    return require(script.Parent:FindFirstChild("MiscFeatures")).SetRemoveFog(enabled)
 end
 local WalkSpeed = {
     SetSpeed = SetSpeed,

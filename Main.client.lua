@@ -1372,6 +1372,7 @@ local function setupGUI()
         end
     })
     local freezeConn = nil
+    local anchoredBefore = setmetatable({}, {__mode = "k"})
     local function SetFreezeCharacter(enabled)
         _G.Config.FreezeCharacter = enabled
         if enabled then
@@ -1381,6 +1382,7 @@ local function setupGUI()
                         local char = game.Players.LocalPlayer.Character
                         local hrp = char and char:FindFirstChild("HumanoidRootPart")
                         if hrp then
+                            if anchoredBefore[hrp] == nil then anchoredBefore[hrp] = hrp.Anchored end
                             hrp.Anchored = true
                             hrp.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
                             hrp.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
@@ -1393,23 +1395,13 @@ local function setupGUI()
                 freezeConn:Disconnect()
                 freezeConn = nil
             end
-            local char = game.Players.LocalPlayer.Character
-            local hrp = char and char:FindFirstChild("HumanoidRootPart")
-            if hrp then
-                hrp.Anchored = false
+            for root, original in pairs(anchoredBefore) do
+                pcall(function() root.Anchored = original end)
+                anchoredBefore[root] = nil
             end
         end
     end
-    if not getgenv()._freezeCharAddedConn then
-        getgenv()._freezeCharAddedConn = game.Players.LocalPlayer.CharacterAdded:Connect(function(char)
-            if _G.Config and _G.Config.FreezeCharacter then
-                local hrp = char:WaitForChild("HumanoidRootPart", 5)
-                if hrp then
-                    hrp.Anchored = true
-                end
-            end
-        end)
-    end
+    -- Heartbeat already follows the current character, including after respawn.
     local _tInfJump = MiscPlayerSection:AddToggle({
         Title = "Infinity Jump",
         Default = _G.Config.InfinityJump or false,

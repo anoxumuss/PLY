@@ -284,43 +284,48 @@ local function v15(p3)
 	end)
 end
 
-local connection3
-local FogEnd = Lighting.FogEnd
-local FogStart = Lighting.FogStart
-
-local function v36(p4)
-	if p4 then
-		pcall(function()
-			Lighting.FogEnd = 1000000
-			Lighting.FogStart = 0
-
-			for _, child in ipairs(Lighting:GetChildren()) do
-				if child:IsA("Atmosphere") then
-					child.Density = 0
-					child.Haze = 0
-				end
-			end
-		end)
-
-		if not connection3 then
-			connection3 = Lighting.Changed:Connect(function()
-				if _G.Config and _G.Config.RemoveFog then
-					Lighting.FogEnd = 1000000
-					Lighting.FogStart = 0
-				end
-			end)
-		end
-	else
-		if connection3 then
-			connection3:Disconnect()
-			connection3 = nil
-		end
-
-		pcall(function()
-			Lighting.FogEnd = FogEnd or 10000
-			Lighting.FogStart = FogStart or 0
-		end)
-	end
+local fogSession
+local function v36(enabled)
+    local session = fogSession
+    if not enabled then
+        if not session then return end
+        fogSession = nil
+        session.changed:Disconnect()
+        session.added:Disconnect()
+        Lighting.FogStart = session.start
+        Lighting.FogEnd = session.finish
+        for child, saved in pairs(session.atmospheres) do
+            pcall(function()
+                child.Density = saved.density
+                child.Haze = saved.haze
+            end)
+        end
+        return
+    end
+    if session then return end
+    session = {
+        start = Lighting.FogStart, finish = Lighting.FogEnd,
+        atmospheres = setmetatable({}, {__mode = "k"}),
+    }
+    fogSession = session
+    local function clearAtmosphere(child)
+        if fogSession ~= session or child.Parent ~= Lighting or not child:IsA("Atmosphere") then return end
+        if not session.atmospheres[child] then
+            session.atmospheres[child] = {density = child.Density, haze = child.Haze}
+        end
+        child.Density = 0
+        child.Haze = 0
+    end
+    local function applyFog(property)
+        if fogSession ~= session then return end
+        if property and property ~= "FogStart" and property ~= "FogEnd" then return end
+        if Lighting.FogStart ~= 0 then Lighting.FogStart = 0 end
+        if Lighting.FogEnd ~= 1000000 then Lighting.FogEnd = 1000000 end
+    end
+    session.changed = Lighting.Changed:Connect(applyFog)
+    session.added = Lighting.ChildAdded:Connect(clearAtmosphere)
+    applyFog()
+    for _, child in ipairs(Lighting:GetChildren()) do clearAtmosphere(child) end
 end
 
 local connection4, lightingConnection
