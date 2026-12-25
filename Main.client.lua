@@ -1509,21 +1509,8 @@ local function setupGUI()
         Default = _G.Config.LowGraphics or false,
         Callback = function(value)
             _G.Config.LowGraphics = value
-            pcall(function()
-                local userSettings = UserSettings():GetService("UserGameSettings")
-                if value then
-                    userSettings.SavedQualityLevel = Enum.SavedQualityLevel.Level01
-                else
-                    userSettings.SavedQualityLevel = Enum.SavedQualityLevel.Automatic
-                end
-            end)
-            pcall(function()
-                if value then
-                    settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
-                else
-                    settings().Rendering.QualityLevel = Enum.QualityLevel.Automatic
-                end
-            end)
+            local misc=getMod("MiscFeatures")
+            if misc and misc.SetLowGraphics then misc.SetLowGraphics(value) end
         end
     })
     EspCharacterSection:AddToggle({

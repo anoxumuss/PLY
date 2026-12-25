@@ -402,7 +402,7 @@ task.spawn(function()
 			elseif state == 20 then
 				local v204
 
-				v204, v111 = (forIter(forState, forControl))
+				v204, v111 = forIter(forState, forControl)
 
 				if v204 == nil then
 					state = 21
@@ -429,7 +429,7 @@ task.spawn(function()
 
 				state = 23
 			elseif state == 23 then
-				v115, v116 = (forIter2(forState2, forControl2))
+				v115, v116 = forIter2(forState2, forControl2)
 
 				if v115 == nil then
 					state = 24
@@ -519,7 +519,7 @@ task.spawn(function()
 			elseif state == 36 then
 				local v207
 
-				v207, v124 = (forIter3(forState3, forControl3))
+				v207, v124 = forIter3(forState3, forControl3)
 
 				if v207 == nil then
 					state = 37
@@ -569,7 +569,7 @@ task.spawn(function()
 			elseif state == 42 then
 				local v209
 
-				v209, v131 = (forIter4(forState4, forControl4))
+				v209, v131 = forIter4(forState4, forControl4)
 
 				if v209 == nil then
 					state = 43
@@ -596,7 +596,7 @@ task.spawn(function()
 			end
 		elseif state <= 48 then
 			if state == 45 then
-				v135, v136 = (forIter5(forState5, forControl5))
+				v135, v136 = forIter5(forState5, forControl5)
 
 				if v135 == nil then
 					state = 46
@@ -672,7 +672,7 @@ task.spawn(function()
 			elseif state == 56 then
 				local v212
 
-				v212, v144 = (forIter6(forState6, forControl6))
+				v212, v144 = forIter6(forState6, forControl6)
 
 				if v212 == nil then
 					state = 57
@@ -699,7 +699,7 @@ task.spawn(function()
 
 				state = 59
 			elseif state == 59 then
-				v148, v149 = (forIter7(forState7, forControl7))
+				v148, v149 = forIter7(forState7, forControl7)
 
 				if v148 == nil then
 					state = 80
@@ -876,7 +876,7 @@ task.spawn(function()
 			elseif state == 86 then
 				local v215
 
-				v215, v158 = (forIter8(forState8, forControl8))
+				v215, v158 = forIter8(forState8, forControl8)
 
 				if v215 == nil then
 					state = 87
@@ -903,7 +903,7 @@ task.spawn(function()
 			end
 		elseif state <= 92 then
 			if state == 89 then
-				v162, v163 = (forIter9(forState9, forControl9))
+				v162, v163 = forIter9(forState9, forControl9)
 
 				if v162 == nil then
 					state = 90
@@ -956,7 +956,7 @@ task.spawn(function()
 			elseif state == 96 then
 				local v218
 
-				v218, v169 = (forIter10(forState10, forControl10))
+				v218, v169 = forIter10(forState10, forControl10)
 
 				if v218 == nil then
 					state = 97
@@ -983,7 +983,7 @@ task.spawn(function()
 
 				state = 99
 			elseif state == 99 then
-				v173, v174 = (forIter11(forState11, forControl11))
+				v173, v174 = forIter11(forState11, forControl11)
 
 				if v173 == nil then
 					state = 2
@@ -1034,7 +1034,7 @@ task.spawn(function()
 			if state == 105 then
 				local v221
 
-				v221, v178 = (forIter12(forState12, forControl12))
+				v221, v178 = forIter12(forState12, forControl12)
 
 				if v221 == nil then
 					state = 96
@@ -1436,7 +1436,7 @@ task.spawn(function()
 			elseif state == 172 then
 				local v223
 
-				v223, v195 = (forIter13(forState13, forControl13))
+				v223, v195 = forIter13(forState13, forControl13)
 
 				if v223 == nil then
 					state = 36

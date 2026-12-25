@@ -1752,19 +1752,57 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 			end
 		end
 	})
-	p4:AddButton({
-		Title = "Repair Map",
-		Callback = function()
-			for _, child in pairs(LocalPlayer.Backpack:GetChildren()) do
-				if child.Name == "Treasure Map" then
-					LocalPlayer.Character.Humanoid:EquipTool(child)
-					pcall(function()
-						workspace.world.npcs["Jack Marrow"].treasure.repairmap:InvokeServer()
-					end)
-				end
-			end
-		end
-	})
+    local repairBusy=false
+    p4:AddButton({
+        Title = "Repair Map",
+        Callback = function()
+            if repairBusy then return end
+            local function report(message)
+                warn("[PLY Map Repair] "..message)
+            end
+            local character=LocalPlayer.Character
+            local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+            local backpack=LocalPlayer:FindFirstChild("Backpack")
+            local map=character and character:FindFirstChild("Treasure Map")
+            if not map and backpack then map=backpack:FindFirstChild("Treasure Map")end
+            if not humanoid or not map or not map:IsA("Tool") then
+                report("A living character and Treasure Map tool are required.")
+                return
+            end
+            local world=workspace:FindFirstChild("world")
+            local npcs=world and world:FindFirstChild("npcs")
+            local jack=npcs and npcs:FindFirstChild("Jack Marrow")
+            local treasure=jack and jack:FindFirstChild("treasure")
+            local remote=treasure and treasure:FindFirstChild("repairmap")
+            if not remote or not remote:IsA("RemoteFunction") then
+                report("Jack Marrow's repair endpoint is not loaded. Visit the NPC and try again.")
+                return
+            end
+            repairBusy=true
+            local token={}
+            repairBusy=token
+            task.delay(15,function()
+                if repairBusy==token then
+                    repairBusy=false
+                    report("Repair request timed out; outcome is unknown.")
+                end
+            end)
+            local ok,result=pcall(function()
+                if map.Parent~=character then humanoid:EquipTool(map)end
+                local deadline=os.clock()+2
+                while map.Parent~=character and os.clock()<deadline do task.wait(.05)end
+                if LocalPlayer.Character~=character or map.Parent~=character then
+                    error("Map could not be equipped.")
+                end
+                return remote:InvokeServer()
+            end)
+            if repairBusy~=token then return end
+            repairBusy=false
+            if not ok then report("Repair failed: "..tostring(result))
+            elseif result==false then report("The game rejected this repair request.")
+            else report("Repair request completed. Check the map; server confirmation is required.")end
+        end
+    })
 
 	-- Removed unsolicited staff monitoring, reporting and forced shutdown.
 	p4:AddButton({

@@ -323,89 +323,88 @@ local function v36(p4)
 	end
 end
 
-local connection4
-
-local function v40(p5)
-	if p5:IsA("BasePart") then
-		pcall(function()
-			p5.Material = Enum.Material.Plastic
-			p5.Reflectance = 0
-			p5.CastShadow = false
-		end)
-	elseif p5:IsA("Decal") or p5:IsA("Texture") then
-		pcall(function()
-			p5.Transparency = 1
-		end)
-	elseif p5:IsA("ParticleEmitter") or p5:IsA("Trail") or p5:IsA("Smoke") or p5:IsA("Fire") or p5:IsA("Sparkles") then
-		pcall(function()
-			p5.Enabled = false
-
-			if p5:IsA("ParticleEmitter") or p5:IsA("Trail") then
-				p5.Lifetime = NumberRange.new(0)
-			end
-		end)
-	elseif p5:IsA("Explosion") then
-		pcall(function()
-			p5.BlastPressure = 1
-			p5.BlastRadius = 1
-		end)
-	end
+local connection4, lightingConnection
+local boostEnabled, lowQualityEnabled = false, false
+local originals = setmetatable({}, {__mode="k"})
+local qualityOriginals
+local function change(object, property, value)
+    if not object then return end
+    pcall(function()
+        local saved=originals[object]
+        if not saved then saved={};originals[object]=saved end
+        if saved[property]==nil then saved[property]=object[property] end
+        object[property]=value
+    end)
 end
-local function v41(p6)
-	if connection4 then
-		connection4:Disconnect()
-		connection4 = nil
-	end
-
-	if p6 then
-		pcall(function()
-			local Terrain = workspace:FindFirstChildOfClass("Terrain")
-
-			if Terrain then
-				Terrain.WaterWaveSize = 0
-				Terrain.WaterWaveSpeed = 0
-				Terrain.WaterReflectance = 0
-				Terrain.WaterTransparency = 0
-			end
-
-			Lighting.GlobalShadows = false
-			Lighting.FogEnd = 9e9
-			pcall(function()
-				settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
-			end)
-
-			for _, descendant in ipairs(Lighting:GetDescendants()) do
-				if not (descendant:IsA("BlurEffect") or descendant:IsA("SunRaysEffect")) then
-					if not (descendant:IsA("ColorCorrectionEffect") or descendant:IsA("BloomEffect") or descendant:IsA("DepthOfFieldEffect") or descendant:IsA("PostEffect")) then
-						continue
-					end
-				end
-
-				pcall(function()
-					descendant.Enabled = false
-				end)
-			end
-
-			for _, descendant in ipairs(workspace:GetDescendants()) do
-				v40(descendant)
-			end
-		end)
-		connection4 = workspace.DescendantAdded:Connect(function(descendant)
-			v40(descendant)
-		end)
-	else
-		if connection4 then
-			connection4:Disconnect()
-			connection4 = nil
-		end
-
-		pcall(function()
-			Lighting.GlobalShadows = true
-			pcall(function()
-				settings().Rendering.QualityLevel = Enum.QualityLevel.Automatic
-			end)
-		end)
-	end
+local function quality()
+    if boostEnabled or lowQualityEnabled then
+        if not qualityOriginals then
+            qualityOriginals={}
+            pcall(function()
+                local obj=UserSettings():GetService("UserGameSettings")
+                qualityOriginals.user={obj,obj.SavedQualityLevel}
+            end)
+            pcall(function()
+                local obj=settings().Rendering
+                qualityOriginals.render={obj,obj.QualityLevel}
+            end)
+        end
+        if qualityOriginals.user then
+            pcall(function()qualityOriginals.user[1].SavedQualityLevel=Enum.SavedQualityLevel.Level01 end)
+        end
+        if qualityOriginals.render then
+            pcall(function()qualityOriginals.render[1].QualityLevel=Enum.QualityLevel.Level01 end)
+        end
+    elseif qualityOriginals then
+        local saved=qualityOriginals
+        qualityOriginals=nil
+        if saved.user then pcall(function()saved.user[1].SavedQualityLevel=saved.user[2]end)end
+        if saved.render then pcall(function()saved.render[1].QualityLevel=saved.render[2]end)end
+    end
+end
+local function v40(object)
+    if not boostEnabled then return end
+    if object:IsA("BasePart") then
+        change(object,"Material",Enum.Material.Plastic)
+        change(object,"Reflectance",0)
+        change(object,"CastShadow",false)
+    elseif object:IsA("Decal") or object:IsA("Texture") then
+        change(object,"Transparency",1)
+    elseif object:IsA("ParticleEmitter") or object:IsA("Trail") or object:IsA("Smoke")
+        or object:IsA("Fire") or object:IsA("Sparkles") or object:IsA("PostEffect") then
+        change(object,"Enabled",false)
+    end
+end
+local function v41(value)
+    value=value==true
+    if boostEnabled==value then return end
+    boostEnabled=value
+    if connection4 then connection4:Disconnect();connection4=nil end
+    if lightingConnection then lightingConnection:Disconnect();lightingConnection=nil end
+    if value then
+        local terrain=workspace:FindFirstChildOfClass("Terrain")
+        for _,property in ipairs({"WaterWaveSize","WaterWaveSpeed","WaterReflectance","WaterTransparency"}) do
+            change(terrain,property,0)
+        end
+        change(Lighting,"GlobalShadows",false)
+        -- Fog is owned by the separate Remove Fog toggle.
+        connection4=workspace.DescendantAdded:Connect(v40)
+        lightingConnection=Lighting.DescendantAdded:Connect(v40)
+        for _,object in ipairs(workspace:GetDescendants())do v40(object)end
+        for _,object in ipairs(Lighting:GetDescendants())do v40(object)end
+    else
+        for object,properties in pairs(originals)do
+            for property,previous in pairs(properties)do
+                pcall(function()object[property]=previous end)
+            end
+        end
+        originals=setmetatable({}, {__mode="k"})
+    end
+    quality()
+end
+local function setLowGraphics(value)
+    lowQualityEnabled=value==true
+    quality()
 end
 
 local ScreenGui
@@ -467,5 +466,6 @@ return {
 	end,
 	SetRemoveFog = v36,
 	SetBoostFPS = v41,
+    SetLowGraphics = setLowGraphics,
 	SetScreenSaver = v48
 }
