@@ -4,310 +4,262 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalPlayer = game:GetService("Players").LocalPlayer
 local t1 = {
 	["Flimsy Rod"] = {
-		pos = Vector3.new(464.1, 150.5, 230.5),
 		price = 0,
 		island = "Moosewood",
 		npc = "Marc"
 	},
 	["Training Rod"] = {
-		pos = Vector3.new(465, 150, 235),
 		price = 300,
 		island = "Moosewood",
 		npc = "Marc"
 	},
 	["Plastic Rod"] = {
-		pos = Vector3.new(454.2, 150.5, 207.1),
 		price = 900,
 		island = "Moosewood",
 		npc = "Marc"
 	},
 	["Carbon Rod"] = {
-		pos = Vector3.new(450.5, 150.5, 214.6),
 		price = 2000,
 		island = "Moosewood",
 		npc = "Marc"
 	},
 	["Fast Rod"] = {
-		pos = Vector3.new(458, 150.5, 218),
 		price = 4500,
 		island = "Moosewood",
 		npc = "Marc"
 	},
 	["Lucky Rod"] = {
-		pos = Vector3.new(446.8, 150.5, 222),
 		price = 5250,
 		island = "Moosewood",
 		npc = "Marc"
 	},
 	["Long Rod"] = {
-		pos = Vector3.new(480, 150, 250),
 		price = 4500,
 		island = "Moosewood (Hill)",
 		npc = "Pierre"
 	},
 	["Mythical Rod"] = {
-		pos = Vector3.new(389.5, 134.2, 305.8),
 		price = 55000,
 		island = "Moosewood",
 		npc = "Travelling Merchant"
 	},
 	["Midas Rod"] = {
-		pos = Vector3.new(389.5, 134.2, 305.8),
 		price = 190000,
 		island = "Moosewood",
 		npc = "Travelling Merchant"
 	},
 	["Steady Rod"] = {
-		pos = Vector3.new(-1480, 132, 715),
 		price = 7000,
 		island = "Roslit Bay",
 		npc = "Alfie"
 	},
 	["Fortune Rod"] = {
-		pos = Vector3.new(-1508, 141, 750),
 		price = 11000,
 		island = "Roslit Bay",
 		npc = "Alfie"
 	},
 	["Rapid Rod"] = {
-		pos = Vector3.new(-1475, 132, 720),
 		price = 12000,
 		island = "Roslit Bay",
 		npc = "Alfie"
 	},
 	["Magma Rod"] = {
-		pos = Vector3.new(-1930, 165, 310),
 		price = 0,
 		island = "Roslit Volcano",
 		npc = "Orc Quest"
 	},
 	["Phoenix Rod"] = {
-		pos = Vector3.new(-1930, 165, 310),
 		price = 45000,
 		island = "Roslit Volcano",
 		npc = "Volcano Altar"
 	},
 	["Shady Rod"] = {
-		pos = Vector3.new(-1067.4, 130.8, -1163.3),
 		price = 0,
 		island = "Roslit Hamlet",
 		npc = "Shady Guy"
 	},
 	["Magnet Rod"] = {
-		pos = Vector3.new(-185, 134, 1940),
 		price = 15000,
 		island = "Terrapin Island",
 		npc = "Shop Stand"
 	},
 	["Wildflower Rod"] = {
-		pos = Vector3.new(-185, 134, 1940),
 		price = 25000,
 		island = "Terrapin Island",
 		npc = "Flower Stand"
 	},
 	["The Lost Rod"] = {
-		pos = Vector3.new(-935, 132, -1125),
 		price = 50000,
 		island = "Sunstone Island",
 		npc = "Lost Explorer"
 	},
 	["Great Rod of Oscar"] = {
-		pos = Vector3.new(2625, 135, 2370),
 		price = 2500000,
 		island = "Snowcap Island",
 		npc = "Spike Vault"
 	},
 	["Scurvy Rod"] = {
-		pos = Vector3.new(-2830, 214, 1510),
 		price = 50000,
 		island = "Forsaken Shores",
 		npc = "Skull Cave"
 	},
 	["Reinforced Rod"] = {
-		pos = Vector3.new(-1650, -215, -2850),
 		price = 20000,
 		island = "The Desolate Deep",
 		npc = "Deep Merchant"
 	},
 	["Trident Rod"] = {
-		pos = Vector3.new(-1485, -225, -2200),
 		price = 150000,
 		island = "The Desolate Deep",
 		npc = "Trident Temple"
 	},
 	["Brick Rod"] = {
-		pos = Vector3.new(-1650, -215, -2850),
 		price = 13337,
 		island = "The Desolate Deep",
 		npc = "Secret Elevator"
 	},
 	["Nocturnal Rod"] = {
-		pos = Vector3.new(-115, -515, 1070),
 		price = 11000,
 		island = "Vertigo",
 		npc = "Synth"
 	},
 	["Aurora Rod"] = {
-		pos = Vector3.new(-115, -515, 1070),
 		price = 90000,
 		island = "Vertigo",
 		npc = "Synth (Aurora Event)"
 	},
 	["Haunted Rod"] = {
-		pos = Vector3.new(-115, -515, 1070),
 		price = 30000,
 		island = "Vertigo",
 		npc = "Ghost Stand"
 	},
 	["Destiny Rod"] = {
-		pos = Vector3.new(985.2, 142.5, -1220),
 		price = 190000,
 		island = "The Arch",
 		npc = "Cery (70% Bestiary)"
 	},
 	["Kings Rod"] = {
-		pos = Vector3.new(1296.06, -802.01, -299.01),
 		price = 120000,
 		island = "Keepers Altar",
 		npc = "Keeper Altar"
 	},
 	["Depthseeker Rod"] = {
-		pos = Vector3.new(-4319.76, -603.71, 1716.2),
 		price = 40000,
 		island = "Atlantis",
 		npc = "Atlantis Merchant"
 	},
 	["Champions Rod"] = {
-		pos = Vector3.new(-4350, -603.71, 1730),
 		price = 90000,
 		island = "Atlantis",
 		npc = "Inn Keeper"
 	},
 	["Stone Rod"] = {
-		pos = Vector3.new(5965.37, 258.97, 223.25),
 		price = 3000,
 		island = "Ancient Isle",
 		npc = "Pirate NPC"
 	},
 	["Relic Rod"] = {
-		pos = Vector3.new(5740, 135, 420),
 		price = 8000,
 		island = "Archaeological Site",
 		npc = "Relic Stand"
 	},
 	["Precision Rod"] = {
-		pos = Vector3.new(-3163.59, -753.32, 1860.06),
 		price = 0,
 		island = "Ancient Archives",
 		npc = "Crafting Altar"
 	},
 	["Wisdom Rod"] = {
-		pos = Vector3.new(-3163.59, -753.32, 1860.06),
 		price = 0,
 		island = "Ancient Archives",
 		npc = "Crafting Altar"
 	},
 	["Voyager Rod"] = {
-		pos = Vector3.new(-3163.59, -753.32, 1860.06),
 		price = 0,
 		island = "Ancient Archives",
 		npc = "Crafting Altar"
 	},
 	["Fungal Rod"] = {
-		pos = Vector3.new(2791, 140, -623),
 		price = 0,
 		island = "Mushgrove Swamp",
 		npc = "Agaric NPC"
 	},
 	["Frog Rod"] = {
-		pos = Vector3.new(2791, 140, -623),
 		price = 12000,
 		island = "Mushgrove Swamp",
 		npc = "Mushgrove Stand"
 	},
 	["Heaven's Rod"] = {
-		pos = Vector3.new(19980, 916, 5384),
 		price = 1750000,
 		island = "Northern Summit",
 		npc = "Glacial Vault"
 	},
 	["Avalanche Rod"] = {
-		pos = Vector3.new(20147, 743, 5805),
 		price = 35000,
 		island = "Northern Expedition",
 		npc = "Overgrowth Cave"
 	},
 	["Rod of the Zenith"] = {
-		pos = Vector3.new(-13810, -11541, 106.92),
 		price = 250000,
 		island = "Abyssal Zenith",
 		npc = "Zenith Altar"
 	},
 	["Ruinous Oath"] = {
-		pos = Vector3.new(-998.65, -335.17, -4886.02),
 		price = 5000000,
 		island = "Crimson Cavern",
 		npc = "Crimson Vault"
 	},
 	["Firefly Rod"] = {
-		pos = Vector3.new(690, 135, -1693),
 		price = 9500,
 		island = "Castaway Cliffs",
 		npc = "Castaway Stand"
 	},
 	["Daybreaker Rod"] = {
-		pos = Vector3.new(-5160, 137.99, -1452.02),
 		price = 750000,
 		island = "Ashbrook Town",
 		npc = "Ashbrook Merchant"
 	},
 	["Volcanic Rod"] = {
-		pos = Vector3.new(-3136.28, -2010.89, 4056.85),
 		price = 150000,
 		island = "Volcanic Vents",
 		npc = "Vents Center"
 	},
 	["Poseidon Rod"] = {
-		pos = Vector3.new(-4319.76, -603.71, 1716.2),
 		price = 450000,
 		island = "Atlantis",
 		npc = "Poseidon Temple"
 	},
 	["Zeus Rod"] = {
-		pos = Vector3.new(-4319.76, -603.71, 1716.2),
 		price = 500000,
 		island = "Atlantis",
 		npc = "Zeus Trial Room"
 	},
 	["Lucid Rod"] = {
-		pos = Vector3.new(-3163.59, -753.32, 1860.06),
 		price = 80000,
 		island = "Ancient Archives",
 		npc = "Crafting Altar"
 	},
 	["Sunken Rod"] = {
-		pos = Vector3.new(-2500, -280, 1500),
 		price = 0,
 		island = "Sunken Ship",
 		npc = "Treasure Chest"
 	},
 	["Rod of the Depths"] = {
-		pos = Vector3.new(732.13, -3363.06, -1628.91),
 		price = 750000,
 		island = "Challenger's Deep",
 		npc = "Depths Serpent"
 	},
 	["Challenger's Rod"] = {
-		pos = Vector3.new(732.13, -3363.06, -1628.91),
 		price = 2500000,
 		island = "Challenger's Deep",
 		npc = "Depths Merchant"
 	}
 }
+local locations = _G.getMod("Utils")
 local t2 = {}
 
 for k, v in pairs(t1) do
-	t2[k] = v.pos
+	v.pos = locations.ShopAnchor(k)
+    t2[k] = v.pos
 end
 
 local t3 = {}
@@ -444,46 +396,8 @@ local function v22(p1)
 
 	return false
 end
-local function v38(p2)
-	if not p2 then
-		return nil, nil
-	end
-
-	local v39 = p2:lower()
-	local v40 = p2:gsub("%s*Rod%s*$", ""):lower()
-	local t4 = {
-		workspace:FindFirstChild("world") and workspace.world:FindFirstChild("interactables"),
-		workspace:FindFirstChild("world"),
-		workspace
-	}
-
-	for _, v in ipairs(t4) do
-		if v then
-			local v44 = v:FindFirstChild(p2) or v:FindFirstChild(v40)
-
-			if v44 then
-				local ProximityPrompt = v44:FindFirstChildWhichIsA("ProximityPrompt", true)
-				local isBasePart = v44:IsA("BasePart") and v44 or v44:FindFirstChildWhichIsA("BasePart", true) or ProximityPrompt and ProximityPrompt.Parent
-
-				if isBasePart then
-					return isBasePart, ProximityPrompt
-				end
-			end
-
-			for _, descendant in ipairs(v:GetDescendants()) do
-				if descendant:IsA("ProximityPrompt") then
-					local v49 = descendant.Parent and descendant.Parent.Name:lower() or ""
-					local v50 = descendant.ObjectText and descendant.ObjectText:lower() or ""
-
-					if v49:find(v39, 1, true) or v50:find(v39, 1, true) or v49:find(v40, 1, true) or v50:find(v40, 1, true) then
-						return descendant.Parent:IsA("BasePart") and descendant.Parent or descendant.Parent:FindFirstChildWhichIsA("BasePart") or descendant.Parent, descendant
-					end
-				end
-			end
-		end
-	end
-
-	return nil, nil
+local function v38(name)
+    return locations.ShopDisplay(workspace:FindFirstChild("world"), LocalPlayer, name)
 end
 local function v51()
         local gui = LocalPlayer:FindFirstChild("PlayerGui")
@@ -556,7 +470,7 @@ local function v65(p4)
 		end)
 	end
 end
-local function v70(p5)
+local function rodTrip(p5, trip)
 	local Character = LocalPlayer.Character
 	local HumanoidRootPart = Character and Character:FindFirstChild("HumanoidRootPart")
 
@@ -570,26 +484,16 @@ local function v70(p5)
 		return false, "You already own " .. tostring(p5)
 	end
 
-	local v74 = t1[p5]
-	local pos = v74 and v74.pos or t2[p5]
-
-	if not pos then
-		local v76 = v38(p5)
-
-		if v76 then
-			pos = v76:IsA("BasePart") and v76.Position or v76:GetPivot().Position
-		end
-	end
-
-	if not pos then
-		v65(p5)
-
+    local display = v38(p5)
+    local pos = display and display.Position or t2[p5]
+    if not pos then
 		return false, "No location found for " .. tostring(p5)
 	end
 
 	pcall(function()
 		LocalPlayer:RequestStreamAroundAsync(pos)
 	end)
+	trip.root, trip.anchored, trip.character, trip.origin = HumanoidRootPart, HumanoidRootPart.Anchored, Character, CFrame_
 	HumanoidRootPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
 	HumanoidRootPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
 	Character:PivotTo(CFrame.new(pos + Vector3.new(0, 3, 0)))
@@ -1121,14 +1025,30 @@ local function v70(p5)
 	end
 
 	v51()
-	HumanoidRootPart.Anchored = false
-	task.wait(0.1)
-	Character:PivotTo(CFrame_)
 
 	local v105 = v104
 	local v106 = v104 and "Successfully bought " .. p5 or "Purchase attempted for " .. p5
 
 	return v105, v106
+end
+
+local tripActive = false
+local function v70(name)
+    if tripActive then return false, "Rod trip already active" end
+    tripActive = true
+    local trip = {}
+    local ok, result, message = pcall(rodTrip, name, trip)
+    if trip.root then
+        pcall(function() trip.root.Anchored = trip.anchored end)
+        pcall(function()
+            if LocalPlayer.Character == trip.character and trip.character:FindFirstChild("HumanoidRootPart") == trip.root then
+                trip.character:PivotTo(trip.origin)
+            end
+        end)
+    end
+    tripActive = false
+    if not ok then return false, "Rod trip interrupted: "..tostring(result) end
+    return result, message
 end
 
 local rodWorkerRunning=false

@@ -122,60 +122,9 @@ local function v5()
 		end
 	end)
 end
-local function v18(p3)
-	if not p3 then
-		return nil, nil
-	end
-
-	local world = workspace:FindFirstChild("world")
-	local interactables = world and world:FindFirstChild("interactables")
-
-	if interactables then
-		local v21 = interactables:FindFirstChild(p3)
-
-		if v21 then
-			local ProximityPrompt = v21:FindFirstChildWhichIsA("ProximityPrompt", true)
-			local isBasePart = v21:IsA("BasePart") and v21 or v21:FindFirstChildWhichIsA("BasePart", true) or ProximityPrompt and ProximityPrompt.Parent
-
-			if ProximityPrompt and isBasePart then
-				return isBasePart, ProximityPrompt
-			end
-		end
-
-		for _, descendant in ipairs(interactables:GetDescendants()) do
-			if not descendant:IsA("ProximityPrompt") then
-				continue
-			end
-
-			local v26 = descendant.Parent and descendant.Parent.Name:lower() or ""
-			local v27 = descendant.ObjectText and descendant.ObjectText:lower() or ""
-			local v28 = p3:lower()
-
-			if v26:find(v28) or v27:find(v28) then
-				local Parent = descendant.Parent:IsA("BasePart") and descendant.Parent
-
-				return Parent or descendant.Parent:FindFirstChildWhichIsA("BasePart") or descendant.Parent, descendant
-			end
-		end
-	end
-
-	if world then
-		for _, descendant in ipairs(world:GetDescendants()) do
-			if not descendant:IsA("ProximityPrompt") then
-				continue
-			end
-
-			local v32 = descendant.Parent and descendant.Parent.Name:lower() or ""
-			local v33 = descendant.ObjectText and descendant.ObjectText:lower() or ""
-			local v34 = p3:lower()
-
-			if v32:find(v34) or v33:find(v34) then
-				return descendant.Parent:IsA("BasePart") and descendant.Parent or descendant.Parent:FindFirstChildWhichIsA("BasePart") or descendant.Parent, descendant
-			end
-		end
-	end
-
-	return nil, nil
+local locations = _G.getMod("Utils")
+local function v18(name)
+    return locations.ShopDisplay(workspace:FindFirstChild("world"), LocalPlayer, name)
 end
 local function v35(p4)
 	if not p4 then
@@ -191,39 +140,8 @@ local function v35(p4)
 	end
 end
 
-local t3 = {
-	["Bait Crate"] = Vector3.new(384.5, 135.5, 337.5),
-	["Quality Bait Crate"] = Vector3.new(384.5, 135.5, 337.5),
-	["Common Crate"] = Vector3.new(384.5, 135.5, 337.5),
-	["Carbon Crate"] = Vector3.new(384.5, 135.5, 337.5),
-	["Tropical Bait Crate"] = Vector3.new(-1480, 132, 715),
-	["Coral Geode"] = Vector3.new(-185, 134, 1940),
-	["Volcanic Geode"] = Vector3.new(-1930, 165, 310),
-	["Festive Bait Crate"] = Vector3.new(2625, 135, 2370)
-}
-
-local function v37(p5)
-	if not p5 then
-		return nil
-	end
-
-	if t3[p5] then
-		return t3[p5]
-	end
-
-	local v38 = p5:lower()
-
-	for k, v in pairs(t3) do
-		if k:lower() == v38 then
-			return v
-		end
-
-		if k:lower():find(v38, 1, true) or v38:find(k:lower(), 1, true) then
-			return v
-		end
-	end
-
-	return Vector3.new(384.5, 135.5, 337.5)
+local function v37(name)
+    return locations.ShopAnchor(name)
 end
 local function v41(p6, p7)
 	if p6 then
@@ -348,94 +266,93 @@ local function v56(p8, p9)
 		Position = v37(v58)
 	end
 
-	local v65 = false
+	if not Position then return false end
+    local v65 = false
 
-	if Position then
-		if (HumanoidRootPart.Position - Position).Magnitude > 15 then
-			v65 = true
-			pcall(function()
-				LocalPlayer:RequestStreamAroundAsync(Position)
-			end)
-			v41(Character, CFrame.new(Position + Vector3.new(0, 2.5, 0)))
-			HumanoidRootPart.Anchored = true
+    local anchored = HumanoidRootPart.Anchored
+    local ok, bought = pcall(function()
+		if Position then
+			if (HumanoidRootPart.Position - Position).Magnitude > 15 then
+				v65 = true
+				pcall(function()
+					LocalPlayer:RequestStreamAroundAsync(Position)
+				end)
+				v41(Character, CFrame.new(Position + Vector3.new(0, 2.5, 0)))
+				HumanoidRootPart.Anchored = true
 
-			local n2 = 0
+				local n2 = 0
 
-			while not v63 do
-				task.wait(0.1)
-				n2 += 0.1
-				v62, v63 = v18(v58)
+				while not v63 do
+					task.wait(0.1)
+					n2 += 0.1
+					v62, v63 = v18(v58)
 
-				if v63 or not (n2 < 2) then
-					break
+					if v63 or not (n2 < 2) then
+						break
+					end
+				end
+
+				if v62 then
+					v41(Character, CFrame.new((v62:IsA("BasePart") and v62.Position or v62:GetPivot().Position) + Vector3.new(0, 2.5, 0)))
 				end
 			end
 
-			if v62 then
-				v41(Character, CFrame.new((v62:IsA("BasePart") and v62.Position or v62:GetPivot().Position) + Vector3.new(0, 2.5, 0)))
+			v44()
+		end
+
+		local events = ReplicatedStorage:FindFirstChild("events")
+		local purchase = events and events:FindFirstChild("purchase")
+
+		if not purchase then
+			local Net = ReplicatedStorage:FindFirstChild("packages") and ReplicatedStorage.packages:FindFirstChild("Net")
+			local RFPurchaseBait = Net and (Net:FindFirstChild("RF/PurchaseBait") or Net:FindFirstChild("RF/Bait/Purchase"))
+
+			if not RFPurchaseBait or not pcall(function()
+				for i = 1, v57 do
+					if not _G.Config or not _G.Config.AutoBuyBait then
+						break
+					end
+
+					RFPurchaseBait:InvokeServer(v58)
+
+					if v57 > 1 then
+						task.wait(0.1)
+					end
+				end
+			end) then
+				return false
+			end
+
+			return true
+		end
+
+		local v72 = v57
+
+		while v72 > 0 and _G.Config and _G.Config.AutoBuyBait do
+			local v73 = v72 > 50 and 50 or v72
+
+			pcall(function()
+				purchase:FireServer(v58, "Fish", nil, v73)
+			end)
+			v72 -= v73
+
+			if v72 > 0 then
+				task.wait(0.25)
 			end
 		end
 
 		v44()
-	end
 
-	local events = ReplicatedStorage:FindFirstChild("events")
-	local purchase = events and events:FindFirstChild("purchase")
-
-	if not purchase then
-		local Net = ReplicatedStorage:FindFirstChild("packages") and ReplicatedStorage.packages:FindFirstChild("Net")
-		local RFPurchaseBait = Net and (Net:FindFirstChild("RF/PurchaseBait") or Net:FindFirstChild("RF/Bait/Purchase"))
-
-		if not RFPurchaseBait or not pcall(function()
-			for i = 1, v57 do
-				if not _G.Config or not _G.Config.AutoBuyBait then
-					break
-				end
-
-				RFPurchaseBait:InvokeServer(v58)
-
-				if v57 > 1 then
-					task.wait(0.1)
-				end
-			end
-		end) then
-			return false
-		end
-
-		return true
-	end
-
-	local v72 = v57
-
-	while v72 > 0 and _G.Config and _G.Config.AutoBuyBait do
-		local v73 = v72 > 50 and 50 or v72
-
-		pcall(function()
-			purchase:FireServer(v58, "Fish", nil, v73)
-		end)
-		v72 -= v73
-
-		if v72 > 0 then
-			task.wait(0.25)
-		end
-	end
-
-	v44()
-
-	if v65 and CFrame_ and Character and Character:FindFirstChild("HumanoidRootPart") then
-		task.wait(0.2)
-
-		local HumanoidRootPart2 = Character:FindFirstChild("HumanoidRootPart")
-
-		if HumanoidRootPart2 then
-			HumanoidRootPart2.Anchored = false
-			v41(Character, CFrame_)
-		end
-	else
-		HumanoidRootPart.Anchored = false
-	end
-
-	return true
+        return true
+    end)
+    if v65 then
+        pcall(function() HumanoidRootPart.Anchored = anchored end)
+        if LocalPlayer.Character == Character and Character:FindFirstChild("HumanoidRootPart") == HumanoidRootPart then
+            pcall(v41, Character, CFrame_)
+        end
+    end
+    if not ok then warn("[PLY] Bait shop failed: "..tostring(bought)); return false end
+    return bought == true
 end
 local function v75(p10)
 	local Net = ReplicatedStorage:FindFirstChild("packages") and ReplicatedStorage.packages:FindFirstChild("Net")
@@ -454,7 +371,7 @@ local function v78()
 				pcall(function()
 					local SelectedBait = _G.Config.SelectedBait or "Bait Crate"
 
-					v56(SelectedBait, _G.Config.BuyBaitAmount or 1)
+					if not v56(SelectedBait, _G.Config.BuyBaitAmount or 1) then return end
 
 					if _G.Config.AutoOpenBaitCrate or SelectedBait:find("Crate") or SelectedBait:find("Geode") then
 						task.wait(0.3)

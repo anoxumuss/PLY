@@ -12,130 +12,10 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	local purchase = ReplicatedStorage:WaitForChild("events"):WaitForChild("purchase")
 	local u15
 	local n1 = 1
-	local t1 = {
-		["Bait Crate"] = Vector3.new(315, 135, 335),
-		["Quality Bait Crate"] = Vector3.new(-185, 134, 1940),
-		["Common Crate"] = Vector3.new(384.5, 135.5, 337.5),
-		["Carbon Crate"] = Vector3.new(384.5, 135.5, 337.5),
-		["Tropical Bait Crate"] = Vector3.new(-935, 132, -1125),
-		["Coral Geode"] = Vector3.new(-185, 134, 1940),
-		["Volcanic Geode"] = Vector3.new(-1930, 165, 310),
-		["Festive Bait Crate"] = Vector3.new(2625, 135, 2370),
-		["Bloop Cosmetic Crate"] = Vector3.new(384.5, 135.5, 337.5),
-		["Crab Cage"] = Vector3.new(465, 150, 235),
-		GPS = Vector3.new(446, 150, 230),
-		["Fish Radar"] = Vector3.new(387, 133, 258),
-		["Basic Diving Gear"] = Vector3.new(387, 133, 258),
-		Flippers = Vector3.new(387, 133, 258),
-		Glider = Vector3.new(387, 133, 258),
-		Firework = Vector3.new(387, 133, 258),
-		["Fish Barrel"] = Vector3.new(465, 150, 235),
-		Carrot = Vector3.new(266, 147, -146),
-		["Advanced Glider"] = Vector3.new(19939, 1142, 5544),
-		["Advanced Diving Gear"] = Vector3.new(-790.2, 130, -3103),
-		["Super Flippers"] = Vector3.new(-1650, -215, -2850),
-		Tidebreaker = Vector3.new(-1650, -215, -2850),
-		["Conception Conch"] = Vector3.new(-105, -515, 1070),
-		["The Depths Key"] = Vector3.new(-105, -515, 1070),
-		["Enchant Relic"] = Vector3.new(-929, 224, -996),
-		["Exalted Relic"] = Vector3.new(1310.5, -799.4, -82.7),
-		["Cosmic Relic"] = Vector3.new(1310.5, -799.4, -82.7),
-		["Sundial Totem"] = Vector3.new(-1215, 195.3, -1041),
-		["Clearcast Totem"] = Vector3.new(701, 250, 305),
-		["Tempest Totem"] = Vector3.new(20, 130, 1860),
-		["Windset Totem"] = Vector3.new(2850, 180, 2700),
-		["Smokescreen Totem"] = Vector3.new(2791, 140, -623),
-		["Meteor Totem"] = Vector3.new(-1944, 275, 230),
-		["Aurora Totem"] = Vector3.new(-1810, -135, -3280),
-		["Eclipse Totem"] = Vector3.new(5967, 274, 839),
-		["Blizzard Totem"] = Vector3.new(20147, 743, 5805),
-		["Avalanche Totem"] = Vector3.new(2710, 140, 2480),
-		["Starfall Totem"] = Vector3.new(-935, 132, -1125),
-		["Shiny Totem"] = Vector3.new(-935, 132, -1125),
-		["Sparkling Totem"] = Vector3.new(-935, 132, -1125),
-		["Kraken Hunt Totem"] = Vector3.new(-935, 132, -1125),
-		["Megalodon Hunt Totem"] = Vector3.new(-935, 132, -1125),
-		["Scylla Hunt Totem"] = Vector3.new(-935, 132, -1125),
-		["Flimsy Rod"] = Vector3.new(464.1, 150.5, 230.5),
-		["Training Rod"] = Vector3.new(465, 150, 235),
-		["Plastic Rod"] = Vector3.new(454.2, 150.5, 207.1),
-		["Carbon Rod"] = Vector3.new(450.5, 150.5, 214.6),
-		["Fast Rod"] = Vector3.new(458, 150.5, 218),
-		["Lucky Rod"] = Vector3.new(446.8, 150.5, 222),
-		["Long Rod"] = Vector3.new(480, 150, 250),
-		["Mythical Rod"] = Vector3.new(389.5, 134.2, 305.8),
-		["Midas Rod"] = Vector3.new(389.5, 134.2, 305.8),
-		["Steady Rod"] = Vector3.new(-1480, 132, 715),
-		["Fortune Rod"] = Vector3.new(-1508, 141, 750),
-		["Rapid Rod"] = Vector3.new(-1475, 132, 720),
-		["Magma Rod"] = Vector3.new(-1930, 165, 310),
-		["Phoenix Rod"] = Vector3.new(-1930, 165, 310),
-		["Shady Rod"] = Vector3.new(-1067.4, 130.8, -1163.3),
-		["Magnet Rod"] = Vector3.new(-185, 134, 1940),
-		["Wildflower Rod"] = Vector3.new(-185, 134, 1940),
-		["The Lost Rod"] = Vector3.new(-935, 132, -1125),
-		["Great Rod of Oscar"] = Vector3.new(2625, 135, 2370),
-		["Scurvy Rod"] = Vector3.new(-2830, 214, 1510),
-		["Reinforced Rod"] = Vector3.new(-1650, -215, -2850),
-		["Trident Rod"] = Vector3.new(-1485, -225, -2200),
-		["Brick Rod"] = Vector3.new(-1650, -215, -2850),
-		["Nocturnal Rod"] = Vector3.new(-115, -515, 1070),
-		["Aurora Rod"] = Vector3.new(-115, -515, 1070),
-		["Haunted Rod"] = Vector3.new(-115, -515, 1070),
-		["Destiny Rod"] = Vector3.new(985.2, 142.5, -1220),
-		["Kings Rod"] = Vector3.new(1296.06, -802.01, -299.01),
-		["Depthseeker Rod"] = Vector3.new(-4319.76, -603.71, 1716.2),
-		["Champions Rod"] = Vector3.new(-4350, -603.71, 1730),
-		["Stone Rod"] = Vector3.new(5965.37, 258.97, 223.25),
-		["Relic Rod"] = Vector3.new(5740, 135, 420),
-		["Precision Rod"] = Vector3.new(-3163.59, -753.32, 1860.06),
-		["Wisdom Rod"] = Vector3.new(-3163.59, -753.32, 1860.06),
-		["Voyager Rod"] = Vector3.new(-3163.59, -753.32, 1860.06),
-		["Fungal Rod"] = Vector3.new(2791, 140, -623),
-		["Heaven's Rod"] = Vector3.new(19980, 916, 5384),
-		["Avalanche Rod"] = Vector3.new(20147, 743, 5805),
-		["Rod of the Zenith"] = Vector3.new(-13810, -11541, 106.92),
-		["Ruinous Oath"] = Vector3.new(-998.65, -335.17, -4886.02),
-		["Sunken Rod"] = Vector3.new(-2500, -280, 1500),
-		["Rod of the Depths"] = Vector3.new(732.13, -3363.06, -1628.91),
-		["Challenger's Rod"] = Vector3.new(732.13, -3363.06, -1628.91),
-		["Firefly Rod"] = Vector3.new(690, 135, -1693),
-		["Daybreaker Rod"] = Vector3.new(-5160, 137.99, -1452.02),
-		["Volcanic Rod"] = Vector3.new(-3136.28, -2010.89, 4056.85),
-		["Poseidon Rod"] = Vector3.new(-4319.76, -603.71, 1716.2),
-		["Zeus Rod"] = Vector3.new(-4319.76, -603.71, 1716.2),
-		["Lucid Rod"] = Vector3.new(-3163.59, -753.32, 1860.06),
-		["Frog Rod"] = Vector3.new(2791, 140, -623)
-	}
-
-	local function v18(p6)
-		if not p6 then
-			return nil
-		end
-
-		if p6:lower() == "reinforced crab cage" then return nil end
-		if t1[p6] then
-			return t1[p6]
-		end
-
-		local v19 = p6:lower()
-
-		for k, v in pairs(t1) do
-			if k:lower() == v19 then
-				return v
-			end
-
-			if k:lower():find(v19, 1, true) or v19:find(k:lower(), 1, true) then
-				return v
-			end
-		end
-
-		if v19:find("crate") or v19:find("bait") then
-			return Vector3.new(384.5, 135.5, 337.5)
-		end
-
-		return Vector3.new(387, 133, 258)
-	end
+    local locations = v3("Utils")
+    local function v18(name)
+        return locations.ShopAnchor(name)
+    end
 	local function v22(p7, p8)
 		if not p7 or not p8 then
 			return
@@ -159,82 +39,9 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			end
 		end)
 	end
-	local function v25(p9)
-		if not p9 then
-			return nil, nil
-		end
-
-		local world = workspace:FindFirstChild("world")
-		local interactables = world and world:FindFirstChild("interactables")
-        -- Never use a regular cage, a placed trap, or an unrelated world prompt.
-        if p9 == "Reinforced Crab Cage" then
-            if not interactables then return nil, nil end
-            local best, prompt, distance
-            local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            if not root then return nil, nil end
-            for _, obj in ipairs(interactables:GetDescendants()) do
-                if obj:IsA("ProximityPrompt") and obj.Enabled then
-                    local part = obj:FindFirstAncestorWhichIsA("BasePart")
-                    local node = obj.Parent
-                    local exact = obj.ObjectText == p9
-                    while node and node ~= interactables do
-                        if node.Name == p9 then exact = true; break end
-                        node = node.Parent
-                    end
-                    if exact and part and part:IsDescendantOf(interactables) then
-                        local d = (root.Position - part.Position).Magnitude
-                        if not distance or d < distance then best, prompt, distance = part, obj, d end
-                    end
-                end
-            end
-            return best, prompt
-        end
-
-		if interactables then
-			local v28 = interactables:FindFirstChild(p9)
-
-			if v28 then
-				local ProximityPrompt = v28:FindFirstChildWhichIsA("ProximityPrompt", true)
-				local isBasePart = v28:IsA("BasePart") and v28 or v28:FindFirstChildWhichIsA("BasePart", true) or ProximityPrompt and ProximityPrompt.Parent
-
-				if ProximityPrompt and isBasePart then
-					return isBasePart, ProximityPrompt
-				end
-			end
-
-			for _, descendant in ipairs(interactables:GetDescendants()) do
-				if descendant:IsA("ProximityPrompt") then
-					local v33 = descendant.Parent and descendant.Parent.Name:lower() or ""
-					local v34 = descendant.ObjectText and descendant.ObjectText:lower() or ""
-					local v35 = p9:lower()
-
-					if not v33:find(v35) and not v34:find(v35) then
-						continue
-					end
-
-					local Parent = descendant.Parent:IsA("BasePart") and descendant.Parent or descendant.Parent:FindFirstChildWhichIsA("BasePart")
-
-					return Parent or descendant.Parent, descendant
-				end
-			end
-		end
-
-		if world then
-			for _, descendant in ipairs(world:GetDescendants()) do
-				if descendant:IsA("ProximityPrompt") then
-					local v39 = descendant.Parent and descendant.Parent.Name:lower() or ""
-					local v40 = descendant.ObjectText and descendant.ObjectText:lower() or ""
-					local v41 = p9:lower()
-
-					if v39:find(v41) or v40:find(v41) then
-						return descendant.Parent:IsA("BasePart") and descendant.Parent or descendant.Parent:FindFirstChildWhichIsA("BasePart") or descendant.Parent, descendant
-					end
-				end
-			end
-		end
-
-		return nil, nil
-	end
+    local function v25(name)
+        return locations.ShopDisplay(workspace:FindFirstChild("world"), LocalPlayer, name)
+    end
 	local function v42(p10)
 		if not p10 then
 			return
@@ -333,8 +140,8 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		local Character = LocalPlayer.Character
 		local HumanoidRootPart = Character and Character:FindFirstChild("HumanoidRootPart")
 		local v62, v63 = v25(p11)
-        if p11 == "Reinforced Crab Cage" and not v62 then
-            local message = "Reinforced cage display not found nearby. Visit the vendor and try again."
+        if not v62 and not v18(p11) then
+            local message = "No verified location for " .. tostring(p11) .. ". Visit the vendor and try again."
             if Speed_Library then Speed_Library:SetNotification({Title="Shop",Content=message,Delay=7}) else warn(message) end
             return
         end
@@ -489,6 +296,12 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 
 		return -1
 	end
+    local function locationText(name)
+        local part = v25(name)
+        local point = part and part.Position or v18(name)
+        if not point then return "No verified coordinates. Check again near the vendor." end
+        return string.format("%s  •  %.1f, %.1f, %.1f", part and "Loaded display" or "Saved display", point.X, point.Y, point.Z)
+    end
     local function purchaseCategory(name, fallback)
         local ok,library=pcall(function()
             return require(ReplicatedStorage.shared.modules.library)
@@ -569,8 +382,8 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
             local hrp=char and char:FindFirstChild("HumanoidRootPart")
             if not hrp then error("Character is not ready.",0)end
             local display=v25(name)
-            if name=="Reinforced Crab Cage" and not display then
-                error("Reinforced cage display not found nearby. Visit the vendor and try again.",0)
+            if not display and not v18(name) then
+                error("No verified location for "..name..". Visit the vendor and try again.",0)
             end
             local position
             if display then
@@ -630,6 +443,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		Title = "Bait purchases",
 		Content = "Orders are split into batches of up to 50. Each batch waits for inventory confirmation."
 	})
+	local baitLocation
 	p2:AddDropdown({
 		Title = "Select Bait",
 		Content = "Choose a Bait to Purchase",
@@ -648,8 +462,10 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		},
 		Callback = function(p17)
 			u15 = p17
+            if baitLocation then baitLocation:SetContent(locationText(u15)) end
 		end
 	})
+	baitLocation = p2:AddParagraph({Title="Bait location",Content="Choose a crate to check its location."})
 	p2:AddInput({
 		Title = "Buy Amount",
 		Content = "Amount To Buy Bait",
@@ -844,6 +660,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 
 	local n7 = 1
 	local s2 = "Crab Cage"
+    local itemLocation
 
 	p3:AddDropdown({
 		Title = "Choose item",
@@ -853,8 +670,13 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		Default = "Crab Cage",
 		Callback = function(p26)
 			s2 = p26
+            if itemLocation then itemLocation:SetContent(locationText(s2)) end
 		end
 	})
+    itemLocation = p3:AddParagraph({Title="Item location",Content=locationText(s2)})
+    p3:AddButton({Title="Refresh location",Callback=function()
+        itemLocation:SetContent(locationText(s2))
+    end})
 	p3:AddInput({
 		Title = "Purchase Quantity",
 		Content = "Number of the selected item to buy.",
@@ -1058,14 +880,11 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 				task.spawn(function()
 					while _G.Config.AutoBuyCarrot do
 						pcall(function()
-							local Character = LocalPlayer.Character
-
-							if Character and Character:FindFirstChild("HumanoidRootPart") then
-								Character.HumanoidRootPart.CFrame = CFrame.new(266, 147, -146)
-							end
-
-							task.wait(0.2)
-
+                            if not v25("Carrot") then
+                                _G.Config.AutoBuyCarrot = false
+                                warn("[PLY Shop] Carrot display unavailable. No move made.")
+                                return
+                            end
 							local t4 = { buffer.fromstring("h\0\6Carrot") }
 
 							ReplicatedStorage:WaitForChild("SharedModules"):WaitForChild("Packet"):WaitForChild("RemoteEvent"):FireServer(unpack(t4))
@@ -1178,17 +997,11 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 
 		local v160 = v152()
 		local ROD_DATA = v160 and v160.ROD_DATA and v160.ROD_DATA[p33]
-		local v162
-
-		if ROD_DATA then
-			v162 = string.format("📍 Location: %s\n👤 Seller / stand: %s\n💰 Price: %s C$", ROD_DATA.island or "Unknown", ROD_DATA.npc or "Display Stand", ROD_DATA.price and ROD_DATA.price > 0 and tostring(ROD_DATA.price) or "0 / Quest")
-		elseif t1[p33] then
-			local v163 = t1[p33]
-
-			v162 = string.format("📍 Location: X: %d, Y: %d, Z: %d\n💰 Price: Fisch Merchant", math.floor(v163.X), math.floor(v163.Y), math.floor(v163.Z))
-		else
-			v162 = "📍 Location: Scan World / ProximityPrompt\n💰 Price: Library Fisch"
-		end
+        local v162 = locationText(p33)
+        if ROD_DATA then
+            local price = tonumber(ROD_DATA.price)
+            v162 = v162 .. "\n" .. (price and price > 0 and tostring(price).." C$" or "Price unavailable")
+        end
 
 		pcall(function()
 			v158:Set({
@@ -1237,7 +1050,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 				else
 					local Character = LocalPlayer.Character
 					local HumanoidRootPart = Character and Character:FindFirstChild("HumanoidRootPart")
-					local v169 = t1[u157]
+					local v169 = v18(u157)
 
 					if HumanoidRootPart and v169 then
 						local CFrame_ = HumanoidRootPart.CFrame
@@ -1503,19 +1316,13 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	local clone
 
 	local function v196()
-		local CFrame_ = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character.HumanoidRootPart.CFrame
-
-		if LocalPlayer.Character then
-			if LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-				LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-952, 223, -987)
-			end
-		end
-
-		task.wait(0.5)
-
 		local npcs = workspace:FindFirstChild("world") and workspace.world:FindFirstChild("npcs")
 		local Merlin = npcs and npcs:FindFirstChild("Merlin")
-		local ProximityPrompt = Merlin and Merlin:FindFirstChild("ProximityPrompt")
+		if not Merlin then
+            warn("[PLY Shop] Merlin is not loaded. No move made.")
+            return false
+        end
+        local ProximityPrompt = Merlin:FindFirstChild("ProximityPrompt")
 
 		if ProximityPrompt then
 			v177(ProximityPrompt)
@@ -1531,14 +1338,8 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 
 		task.wait(0.3)
 
-		if CFrame_ and LocalPlayer.Character then
-			if LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-				LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame_
-			end
-		end
-
-		task.wait(0.5)
-	end
+        return true
+    end
 	local function v201(p41, p42)
 		local v202 = t6[p41]
 
@@ -1603,7 +1404,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			if p44 then
 				task.spawn(function()
 					if not clone or not clone.Parent then
-						v196()
+						if not v196() then _G.Config.AutoBuyMerlin = false; return end
 					end
 
 					while _G.Config.AutoBuyMerlin do
@@ -1651,7 +1452,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 				if p45 then
 					task.spawn(function()
 						if not clone or not clone.Parent then
-							v196()
+							if not v196() then _G.Config[v211] = false; return end
 						end
 
 						v201(v.Key, 1)

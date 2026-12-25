@@ -31,18 +31,18 @@ check(tabs.Shop[2][1]=="Regular crab cages" and tabs.Shop[5][1]=="Black market",
 check(tabs.Player[1][1]=="Movement" and tabs.Player[3][1]=="Graphics and performance","player order")
 check(tabs.Home[2][1]=="Public servers","server browser next to overview")
 local shop=read("Modules/Shop.lua")
-local start=assert(shop:find("local function v25(",1,true))
-local finish=assert(shop:find("if interactables then",start,true))
+local utils=dofile("Modules/Utils.lua")
+Vector3={new=function(x,y,z)return {X=x,Y=y,Z=z} end}
 local list={}
 local folder={GetDescendants=function()return list end}
 local world={FindFirstChild=function()return folder end}
 local pos=setmetatable({}, {__sub=function(_,p)return {Magnitude=p}end})
 local player={Character={FindFirstChild=function()return {Position=pos}end}}
-local find=assert(load("local workspace,LocalPlayer=...\n"..shop:sub(start,finish-1).." end return v25"))({FindFirstChild=function()return world end},player)
+local function find(name)return utils.ShopDisplay(world,player,name)end
 local name="Reinforced Crab Cage"
 local function add(label,distance,enabled)
-    local part={Name=label,Position=distance,Parent=folder,IsDescendantOf=function(_,other)return other==folder end}
-    local prompt={Parent=part,Enabled=enabled,ObjectText=label,IsA=function()return true end,FindFirstAncestorWhichIsA=function()return part end}
+    local part={IsA=function(_,kind)return kind=="BasePart" end,Name=label,Position=distance,Parent=folder,IsDescendantOf=function(_,other)return other==folder end}
+    local prompt={Name="PromptTemplate",Parent=part,Enabled=enabled,ObjectText=label,IsA=function()return true end,FindFirstAncestorWhichIsA=function()return part end}
     list[#list+1]=prompt
     return part
 end
@@ -56,7 +56,22 @@ check(find(name)==close,"nearest exact display")
 player.Character=nil
 check(find(name)==nil,"respawn safe")
 check(not shop:find('["Reinforced Crab Cage"] = Vector3.new',1,true),"stale reinforced coordinates removed")
-local lookup=assert(shop:match("(local function v18%(p6%).-)local function v22"))
-local fallback=assert(load("local t1=...\n"..lookup.."return v18"))({["Crab Cage"]="ordinary"})
-check(fallback(name)==nil and fallback("Crab Cage")=="ordinary","reinforced cannot fall back to regular cage")
+local fallback=utils.ShopAnchor
+check(fallback(name)==nil and fallback("Crab Cage").X==475.41,"reinforced cannot fall back to regular cage")
+check(fallback("Quality Bait Crate")==nil and fallback("Bait Crate").Z==281.57,"no approximate crate")
+player.Character={FindFirstChild=function()return {Position=pos} end}
+local host=add("Bait Crate",2,true)
+list[#list].Parent={IsA=function(_,kind)return kind=="Model" end,PrimaryPart=host}
+check(find("Bait Crate")==host and find("Crate")==nil,"model-hosted prompt and whole names")
+local berry=add("Fruit (Blue) +",5,true)
+check(find("fruit (blue) +")==berry,"literal punctuation")
+check(find("")==nil and find(nil)==nil,"missing selection safe")
+local handle=add("Fishing Rod",3,true)
+list[#list].Parent={IsA=function(_,kind)return kind=="Attachment" end,Parent=handle}
+check(find("Fishing Rod")==handle,"attachment prompt")
+add("Lighthouse Sky Crystal",2,true)
+list[#list].Name="ProximityPrompt"
+list[#list].Parent.Parent={Parent=folder}
+check(find("Lighthouse Sky Crystal")==nil,"unrelated collectible ignored")
+check(find("???")==nil,"placeholder ignored")
 print(count.." navigation assertions passed")
