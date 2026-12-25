@@ -33,7 +33,6 @@ local ModulePaths = {
     MiscFishing = "Modules/MiscFishing.lua",
     DisableOxygen = "Modules/DisableOxygen.lua",
     AutoCosmic = "Modules/AutoCosmic.lua",
-    AutoMinigames = "Modules/AutoMinigames.lua",
     AutoHop = "Modules/AutoHop.lua",
     AutoPotion = "Modules/AutoPotion.lua",
     AutoConfig = "Modules/AutoConfig.lua",
@@ -256,20 +255,20 @@ local function setupGUI()
     local GrpMain = Window:CreateGroup({"Main", ""})
     local GrpMore = Window:CreateGroup({"More", ""})
     local GrpSettings = Window:CreateGroup({"Settings", ""})
-    local Info        = GrpMain:CreateTab({ "Info",     "", "Informasi & Event" })
-    local FishingTab  = GrpMain:CreateTab({ "Fishing",  "", "Auto Fishing & Cast" })
-    local ShopTab     = GrpMain:CreateTab({ "Shop",     "", "Auto Shop" })
-    local Exclusive   = GrpMore:CreateTab({ "Exclusive", "", "Fitur Eksklusif" })
-    local AutosTab    = GrpMore:CreateTab({ "Autos",     "", "Auto Features" })
-    local AreaTab     = GrpMore:CreateTab({ "Area/TP",   "", "Area & Teleport"})
-    local EspTab      = GrpMore:CreateTab({ "ESP",       "", "ESP & Visuals" })
-    local Misc        = GrpSettings:CreateTab({ "Misc",    "", "Misc & Utils" })
-    local SettingsTab = GrpSettings:CreateTab({ "Setting", "", "Pengaturan" })
+    local Info        = GrpMain:CreateTab({ "Home" })
+    local FishingTab  = GrpMain:CreateTab({ "Fishing" })
+    local ShopTab     = GrpMain:CreateTab({ "Shop" })
+    local Exclusive   = GrpMore:CreateTab({ "Tools" })
+    local AutosTab    = GrpMore:CreateTab({ "Automation" })
+    local AreaTab     = GrpMore:CreateTab({ "Travel" })
+    local Misc        = GrpSettings:CreateTab({ "Player" })
+    local EspTab      = Misc
+    local SettingsTab = Info
 
-    local Infr = Info:AddSection('Info Event', true, "Left")
+    local Infr = Info:AddSection('Server', true, "Left")
     Infr:AddParagraph({
         Title = "PLY",
-        Content = "Local source build; no remote loader."
+        Content = "Fisch"
     })
     Infr:AddParagraph({
         Title = "Server Information",
@@ -277,32 +276,31 @@ local function setupGUI()
     })
 
     local MainSection      = FishingTab:AddSection("Fishing", true, "Left")
-    local SettingFish      = FishingTab:AddSection("Fishing Setting", true, "Right")
-    local FishingZone      = FishingTab:AddSection("Fishing Zone", true, "Right")
-    local FishingEventZone = FishingTab:AddSection("Fishing Event Zone", true, "Left")
+    local SettingFish      = FishingTab:AddSection("Fishing settings", false, "Right")
+    local FishingZone      = FishingTab:AddSection("Fishing zones", false, "Right")
+    local FishingEventZone = FishingTab:AddSection("Event zones", false, "Left")
     local ShopBait = ShopTab:AddSection("Bait", true, "Left")
-    local ShopItem = ShopTab:AddSection("Shop Item", true, "Right")
-    local ShopRod  = ShopTab:AddSection("Rod", true, "Left")
-    local Merlin   = ShopTab:AddSection("Merlin", true, "Right")
-    local ExclusiveSection = Exclusive:AddSection("Exclusive", true, "Left")
-    local VolleyballSection  = Exclusive:AddSection("Volleyball", true, "Right")
-    local AutoSaveSection  = Exclusive:AddSection("Auto Save", true, "Right")
-    local AutosQuest        = AutosTab:AddSection("Auto Quest", true, "Left")
-    local AutosJack         = AutosTab:AddSection("Auto Treasure", true, "Right")
-    local AutosFavorit      = AutosTab:AddSection("Auto Fav Item/Fish", true, "Left")
-    local AutosAppraise     = AutosTab:AddSection("Appraise Treasure", true, "Right")
-    local AutoAppraise      = AutosTab:AddSection("Appraise", true, "Left")
-    local AutoEnchant       = AutosTab:AddSection("Enchant", true, "Right")
-    local AutosSection      = AutosTab:AddSection("Auto Sell", true, "Right")
-    local AuraSection       = AutosTab:AddSection("Totem", true, "Left")
-    local Main          = AreaTab:AddSection('Main', true, "Left")
-    local SAVEPOSTION   = AreaTab:AddSection('Save Positon', true, "Right")
-    local NPCSection    = AreaTab:AddSection('NPC Teleport', true, "Left")
-    local BallonSection = AreaTab:AddSection('Ballon', false, "Right")
-    local EspCharacterSection = EspTab:AddSection("ESP Character", true, "Left")
-    local EspEventSection     = EspTab:AddSection("ESP Zone & Events", true, "Right")
-    local MiscSection       = Misc:AddSection("Misc", true, "Left")
-    local MiscPlayerSection = Misc:AddSection("Misc Player", true, "Right")
+    local ShopItem = ShopTab:AddSection("Items", false, "Right")
+    local ShopRod  = ShopTab:AddSection("Rods", false, "Left")
+    local Merlin   = ShopTab:AddSection("Merlin", false, "Right")
+    local ExclusiveSection = Exclusive:AddSection("Extras", true, "Left")
+    local AutoSaveSection  = SettingsTab:AddSection("Saved profiles", false, "Right")
+    local AutosQuest        = AutosTab:AddSection("Quests", true, "Left")
+    local AutosJack         = AutosTab:AddSection("Treasure", false, "Right")
+    local AutosFavorit      = AutosTab:AddSection("Favorites", false, "Left")
+    local AutosAppraise     = AutosTab:AddSection("Treasure appraisal", false, "Right")
+    local AutoAppraise      = AutosTab:AddSection("Fish appraisal", false, "Left")
+    local AutoEnchant       = AutosTab:AddSection("Enchantments", false, "Right")
+    local AutosSection      = AutosTab:AddSection("Selling", false, "Right")
+    local AuraSection       = AutosTab:AddSection("Totems", false, "Left")
+    local Main          = AreaTab:AddSection('Locations', true, "Left")
+    local SAVEPOSTION   = AreaTab:AddSection('Saved locations', false, "Right")
+    local NPCSection    = AreaTab:AddSection('NPC locations', false, "Left")
+    local BallonSection = AreaTab:AddSection('Balloons', false, "Right")
+    local EspCharacterSection = EspTab:AddSection("Player visuals", false, "Left")
+    local EspEventSection     = EspTab:AddSection("Event visuals", false, "Right")
+    local MiscSection       = Misc:AddSection("General", true, "Left")
+    local MiscPlayerSection = Misc:AddSection("Movement", false, "Right")
     local _uiRefs = {}
     local function _regToggle(ref, configKey, cb)
         if ref then _uiRefs[#_uiRefs + 1] = { ref = ref, key = configKey, cb = cb } end
@@ -315,7 +313,7 @@ local function setupGUI()
     })
     SettingFish:AddSlider({
         Title = "Break Streak Target",
-        Description = "Gagalkan ikan setiap X kali streak",
+        Description = "Fail a catch after the chosen streak length.",
         Min = 1,
         Max = 500,
         Default = _G.Config.BreakStreakCount or 100,
@@ -325,7 +323,7 @@ local function setupGUI()
     })
     local _tBreakStreak = SettingFish:AddToggle({
         Title = "Auto Break Streak",
-        Description = "Gagalkan tangkapan otomatis setelah mencapai target streak",
+        Description = "Automatically fail a catch at the target streak.",
         Default = _G.Config.BreakStreakEnabled or false,
         Callback = function(value)
             _G.Config.BreakStreakEnabled = value
@@ -466,8 +464,8 @@ local function setupGUI()
         if AutoShake then AutoShake(v) end
     end)
     local _tNoActionSafe = MainSection:AddToggle({
-        Title = "No Action Safe",
-        Description = "Reset rod jika stuck pas nyemplung/narik ikan >10 dtk",
+        Title = "Rod stall recovery",
+        Description = "Reset the rod if casting or reeling stalls for over 10 seconds.",
         Default = _G.Config.NoActionSafe or false,
         Callback = function(enabled)
             _G.Config.NoActionSafe = enabled
@@ -1147,8 +1145,10 @@ local function setupGUI()
     local InitAreaTP = getMod("AreaTP")
 
     do
+        local patchedUI = {}
         local function patchUI(obj)
-            if type(obj) ~= "table" then return obj end
+            if type(obj) ~= "table" or patchedUI[obj] then return obj end
+            patchedUI[obj] = true
             if not obj.AddSeperator then
                 obj.AddSeperator = function() end
             end
@@ -1187,7 +1187,6 @@ local function setupGUI()
         getgenv().Misc = patchUI(Misc)
         getgenv().SettingsTab = patchUI(SettingsTab)
         patchUI(ExclusiveSection)
-        patchUI(VolleyballSection)
         patchUI(AutoSaveSection)
         patchUI(NPCSection)
         patchUI(BallonSection)
@@ -1285,7 +1284,7 @@ local function setupGUI()
                 end
             end)
         end
-        initializeGroup("Exclusive", InitExclusive, ExclusiveSection, VolleyballSection, AutoSaveSection, EspCharacterSection, EspEventSection, nil)
+        initializeGroup("Exclusive", InitExclusive, ExclusiveSection, nil, AutoSaveSection, EspCharacterSection, EspEventSection, nil)
         initializeGroup("Shop", InitShop, ShopBait, ShopItem, ShopRod, Merlin)
         initializeGroup("Autos", InitAutos, nil, AutosQuest, AutosJack, AutosFavorit, AutosAppraise, AutoAppraise, AutoEnchant, nil, AutosSection, AuraSection, nil, nil)
         pcall(function()
@@ -1321,7 +1320,7 @@ local function setupGUI()
                     task.wait(1)
                     pcall(function()
                         if AutoQuestShady.RefreshStatus then
-                            AutoQuestShady.RefreshStatus("Siap (aktifkan toggle untuk mulai)")
+                            AutoQuestShady.RefreshStatus("Ready (enable the toggle to begin)")
                         end
                     end)
                 end)
@@ -1368,11 +1367,11 @@ local function setupGUI()
                         if bs then
                             local str = ""
                             if bs.BazaarUnlocked then
-                                str = "✓ Bazaar Terbuka\n✓ Quest 1 (3 Figur) SELESAI\n✓ Quest 2 (Lighthouse) SELESAI"
+                                str = "✓ Bazaar Open\n✓ Quest 1 (3 Figures) COMPLETE\n✓ Quest 2 (Lighthouse) COMPLETE"
                             elseif bs.FindFiguresDone then
-                                str = "✓ Quest 1 (3 Figur) SELESAI\n✗ Quest 2 (Lighthouse) BELUM"
+                                str = "✓ Quest 1 (3 Figures) COMPLETE\n✗ Quest 2 (Lighthouse) INCOMPLETE"
                             else
-                                str = "✗ Quest 1 (3 Figur) BELUM\n✗ Quest 2 (Lighthouse) BELUM"
+                                str = "✗ Quest 1 (3 Figures) INCOMPLETE\n✗ Quest 2 (Lighthouse) INCOMPLETE"
                             end
                             updateBazaarParagraph(str)
                         end
@@ -1386,14 +1385,14 @@ local function setupGUI()
                         if AutoQuestShady and AutoQuestShady.ForceOpenHatch then
                             local opened = AutoQuestShady.ForceOpenHatch()
                             updateBazaarParagraph(opened
-                                and "✓ Hatch berhasil dibuka (client-side)!"
-                                or  "✗ Hatch tidak ditemukan (LighthouseHatch tag)")
+                                and "✓ Hatch opened (client-side)!"
+                                or  "✗ Hatch not found (LighthouseHatch tag)")
                         end
                     end)
                 end
             })
             AutosQuest:AddButton({
-                Title = "Teleport ke Shady Fishing Spot",
+                Title = "Shady fishing spot",
                 Callback = function()
                     pcall(function()
                         local char = game.Players.LocalPlayer.Character
@@ -1688,8 +1687,8 @@ local function setupGUI()
         end
     })
     EspEventSection:AddButton({
-        Title = "🧹 Clear / Purge All ESP",
-        Description = "Hapus semua label ESP di layar secara instan",
+        Title = "Clear visual labels",
+        Description = "Clear all ESP labels from the screen.",
         Callback = function()
             local espMod = getMod("ESP") or ESP
             if espMod and espMod.PurgeAll then
@@ -1700,7 +1699,7 @@ local function setupGUI()
         end
     })
 
-    local diagnosticSection = Info:AddSection("Local initialization")
+    local diagnosticSection = SettingsTab:AddSection("Diagnostics", false)
     local diagnosticParagraph = diagnosticSection:AddParagraph({Title = "Module status", Content = "Checking..."})
     local function refreshDiagnostics()
         local lines, ready, problems, total, unavailable = {}, 0, 0, 0, 0

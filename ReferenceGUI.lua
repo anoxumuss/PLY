@@ -1791,10 +1791,13 @@ t2.Window = function(p22, p23)
 
 						return n12
 					end
+					local lastExpandedHeight
 					local function v246()
                         if closed then return end
 						if u234 then
 							local v247 = v242()
+                            if lastExpandedHeight == v247 then return end
+                            lastExpandedHeight = v247
 
 							TweenService:Create(Frame18, TweenInfo.new(0.2, Quart, Out), {
 								Size = UDim2.new(1, 0, 0, 32 + v247)
@@ -1819,6 +1822,7 @@ t2.Window = function(p22, p23)
 					local function v249()
                         if closed then return end
 						u234 = false
+                        lastExpandedHeight = nil
 						TweenService:Create(TextLabel7, TweenInfo.new(0.15), {
 							TextColor3 = Color3.fromRGB(255, 255, 255)
 						}):Play()
@@ -1982,7 +1986,10 @@ t2.Window = function(p22, p23)
 									v263 = v263 + TextButton6.Size.Y.Offset + 5
 								end
 
-								Frame21.Size = UDim2.new(1, 0, 0, v263)
+								if Frame21.Size.Y.Offset ~= v263 then
+                                    Frame21.Size = UDim2.new(1, 0, 0, v263)
+                                    v246()
+                                end
 							end
 
 							v262()

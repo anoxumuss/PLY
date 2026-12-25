@@ -1002,7 +1002,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 							local v225, v226, _, v228 = v62(v189, v187)
 
 							if v225 then
-								v61("Auto Appraise", "Item sudah memiliki: " .. tostring(v226) .. " (" .. tostring(v228) .. ")", 4)
+								v61("Auto Appraise", "Item already has: " .. tostring(v226) .. " (" .. tostring(v228) .. ")", 4)
 							else
 								local v229 = s4 == "Drowned Appraiser" and 6 or 3
 								local n2 = 0

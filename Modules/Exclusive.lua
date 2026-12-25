@@ -243,7 +243,7 @@ local function createFishNotification(fishName, mutation, fishWeight, estimatedP
         end
     end)
 end
-local function Init(ExclusiveSection, VolleyballSection, AutoSaveSection, EspCharacterSection, EspEventSection, EspNpcSection)
+local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSection, EspEventSection, EspNpcSection)
     local AutoCosmic = getMod("AutoCosmic")
     local AutoStorage = getMod("AutoStorage")
     ExclusiveSection:AddParagraph({Title = "Server discovery disabled", Content = "Use the normal Roblox server browser to choose a server manually."})
@@ -309,7 +309,7 @@ local function Init(ExclusiveSection, VolleyballSection, AutoSaveSection, EspCha
     })
     ExclusiveSection:AddToggle({
         Title = "Auto Purchase Potion",
-        Description = "Beli potion otomatis jika stok di backpack habis",
+        Description = "Buy potions when the backpack runs out.",
         Default = (_G.Config and _G.Config.AutoPurchasePotion) ~= false,
         Callback = function(v)
             _G.Config.AutoPurchasePotion = v
@@ -832,56 +832,6 @@ local function Init(ExclusiveSection, VolleyballSection, AutoSaveSection, EspCha
         end
     end
     _G.ShowCatchNotification = showCatchNotification
-    VolleyballSection:AddDropdown({
-        Title = "Volley Mode (Farm)",
-        Description = "Win = Teleport & Pukul | Lose = Diam saja (Farm Kalah Cepat)",
-        Options = {"Win", "Lose"},
-        Default = _G.Config.VolleyMode or "Win",
-        Callback = function(Value)
-            _G.Config.VolleyMode = Value
-        end
-    })
-    VolleyballSection:AddDropdown({
-        Title = "Select Court Side",
-        Description = "Pilih sisi lapangan untuk Auto Join",
-        Options = {"Side 1", "Side 2"},
-        Default = _G.Config.VolleySide or "Side 1",
-        Callback = function(Value)
-            _G.Config.VolleySide = Value
-        end
-    })
-    VolleyballSection:AddSlider({
-        Title = "Target Score (Stop Hitting)",
-        Description = "Berhenti memukul setelah skor ini (0 = Tanpa Batas)",
-        Default = _G.Config.VolleyTargetScore or 15,
-        Min = 0,
-        Max = 500,
-        Rounding = 0,
-        Callback = function(Value)
-            _G.Config.VolleyTargetScore = Value
-        end
-    })
-    VolleyballSection:AddToggle({
-        Title = "Auto Join Volley",
-        Description = "Otomatis teleport & join lapangan yang dipilih saat tidak bermain",
-        Default = _G.Config.AutoJoinVolley or false,
-        Callback = function(state)
-            _G.Config.AutoJoinVolley = state
-        end
-    })
-    VolleyballSection:AddToggle({
-        Title = "Auto Volley",
-        Description = "Master Toggle untuk menyalakan fitur Voli Pantai (Beach Volleyball)",
-        Default = _G.Config.AutoVolley or false,
-        Callback = function(state)
-            _G.Config.AutoVolley = state
-            -- Use its existing callable interface; do not create a mining implementation.
-            local volley = getMod("AutoMinigames")
-            if not volley then warn("[Local Features] Volleyball module unavailable"); return end
-            local ok = pcall(function() volley(state) end)
-            if not ok then warn("[Local Features] Supplied volleyball module failed") end
-        end
-    })
     local AutoConfig = getMod("AutoConfig")
     local function getConfigs()
         return AutoConfig and AutoConfig.GetConfigs() or {"Default"}

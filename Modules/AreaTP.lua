@@ -878,7 +878,7 @@ local function v17(p2, p3, p4, p5)
 	end
 
 	p2:AddButton({
-		Title = "Teleport ke Pemain",
+		Title = "Teleport to player",
 		Callback = function()
 			if s2 ~= "None" then
 				v136(s2)
@@ -970,7 +970,7 @@ local function v17(p2, p3, p4, p5)
 	}
 
 	p5:AddSeperator({
-		Title = "Ballon Teleport"
+		Title = "Balloon locations"
 	})
 
 	local function v143(p19)
@@ -985,7 +985,7 @@ local function v17(p2, p3, p4, p5)
 
 	for _, v in ipairs(t11) do
 		p5:AddButton({
-			Title = "Teleport ke " .. v.name,
+			Title = "Visit " .. (v.name:gsub("^Balon ", "Balloon ")),
 			Callback = function()
 				v143(v.pos)
 			end
@@ -1096,7 +1096,7 @@ local function v17(p2, p3, p4, p5)
 		end
 	})
 	p3:AddButton({
-		Title = "Teleport ke Posisi",
+		Title = "Teleport to position",
 		Callback = function()
 			if s4 ~= "None" then
 				if t12[s4] then

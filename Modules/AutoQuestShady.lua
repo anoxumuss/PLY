@@ -926,28 +926,28 @@ local function v208(p8)
 		local s1
 
 		if v213.BazaarUnlocked then
-			s1 = "Terbuka ✓"
+			s1 = "Open ✓"
 		elseif v213.FindFiguresDone then
 			s1 = "Quest 1 ✓ | Quest 2 ✗"
 		else
-			s1 = "Belum terbuka"
+			s1 = "Not open"
 		end
 
 		local s2 = [[• Level: %d/50 [%s]
 • Gold Coins: %s/%s [%s]
 • Shady Coins: %s/%s [%s]
-• Totem Sundial: %s
+• Sundial Totem: %s
 • Bazaar: %s
-• Waktu: %s
+• Time: %s
 
 Status: %s]]
 		local v218 = v209
-		local v219 = v209 >= 50 and "OK" or "BELUM"
+		local v219 = v209 >= 50 and "OK" or "NOT READY"
 		local v220 = v11(v210)
 		local v221 = v11(v215)
-		local v222 = v210 >= v215 and "OK" or "BELUM"
+		local v222 = v210 >= v215 and "OK" or "NOT READY"
 		local v223 = v11(v211)
-		local v224 = string.format(s2, v218, v219, v220, v221, v222, v223, v11(4000), v211 >= 4000 and "OK" or "BELUM", v212 and "Ada" or "Tidak Ada (Butuh 2k C$)", s1, u214 and "Siang" or "Malam", p8 or "Checking...")
+		local v224 = string.format(s2, v218, v219, v220, v221, v222, v223, v11(4000), v211 >= 4000 and "OK" or "NOT READY", v212 and "Available" or "Unavailable (requires 2k C$)", s1, u214 and "Day" or "Night", p8 or "Checking...")
 
 		t1.StatusCallback(v224)
 	end)
@@ -1433,20 +1433,20 @@ local function v304()
 			task.wait(1)
 			pcall(function()
 				if _G.AutoSellTeleporting then
-					v208("Menunggu AutoSell menduplikasi Merchant...")
+					v208("Waiting for AutoSell merchant...")
 
 					return
 				end
 
 				if v162() then
-					v208("Sudah memiliki Shady Rod! ✓")
+					v208("Shady Rod already owned! ✓")
 					_G.Config.AutoQuestShady = false
 
 					return
 				end
 
 				if v29() >= 11000 and not v147("Fortune Rod") then
-					v208("Membeli Fortune Rod...")
+					v208("Buying Fortune Rod...")
 					v163("Fortune Rod")
 					task.wait(1.5)
 				end
@@ -1459,7 +1459,7 @@ local function v304()
 					end)
 
 					if s4 ~= "Fortune Rod" and s4 ~= "Shady Rod" then
-						v208("Meng-equip Fortune Rod...")
+						v208("Equipping Fortune Rod...")
 						v170("Fortune Rod")
 						task.wait(1)
 					end
@@ -1476,21 +1476,21 @@ local function v304()
 						local v311 = v309 and 150000 or 152000
 
 						if not (v306 < 50) and not (v307 < v311) then
-							v208("Bicara ke Bazaar Guard...")
+							v208("Talking to the Bazaar Guard...")
 							v298()
 							task.wait(2)
 
 							return
 						end
 
-						v208(string.format("Leveling/Farming di Moosewood (%d/50, %d/%d C$)...", v306, v307, v311))
+						v208(string.format("Leveling/farming in Moosewood (%d/50, %d/%d C$)...", v306, v307, v311))
 						v236()
 
 						return
 					end
 
 					if not (v308 >= 4000) then
-						v208(string.format("Leveling/Farming di Moosewood (%d/50, %d/%d C$)...", v306, v307, v309 and 150000 or 152000))
+						v208(string.format("Leveling/farming in Moosewood (%d/50, %d/%d C$)...", v306, v307, v309 and 150000 or 152000))
 						v236()
 						_G.Config.AutoCast = true
 						_G.Config.AutoReel = true
@@ -1503,12 +1503,12 @@ local function v304()
 						return
 					end
 
-					v208("Membeli Shady Rod di Bazaar...")
+					v208("Buying Shady Rod at the Bazaar...")
 					v190()
 					task.wait(2)
 
 					if v162() then
-						v208("Sukses memiliki Shady Rod! ✓")
+						v208("Shady Rod acquired! ✓")
 						_G.Config.AutoQuestShady = false
 					end
 
@@ -1519,7 +1519,7 @@ local function v304()
 
 				if v312.FoundLantern and v312.FoundDiver and v312.FoundWatchman then
 					if v248() then
-						v208("Menemukan semua figur! Meng-equip item...")
+						v208("Found all figures! Equipping item...")
 						pcall(function()
 							local Net = ReplicatedStorage:WaitForChild("packages"):WaitForChild("Net")
 
@@ -1530,7 +1530,7 @@ local function v304()
 							Net["RE/Bobber/Equip"]:FireServer("Barnacled Hook")
 						end)
 						task.wait(1.5)
-						v208("Bicara dengan NPC Todd setelah equip item...")
+						v208("Talking to Todd after equipping item...")
 						v261()
 						task.wait(2)
 
@@ -1538,7 +1538,7 @@ local function v304()
 					end
 
 					if not v310.LighthouseDone then
-						v208("Menuju mercusuar untuk memecahkan riddle...")
+						v208("Heading to the lighthouse for the riddle...")
 						v292()
 						task.wait(2)
 
@@ -1548,21 +1548,21 @@ local function v304()
 					local v314 = v309 and 150000 or 152000
 
 					if not (v306 < 50) and not (v307 < v314) then
-						v208("Bicara ke Bazaar Guard...")
+						v208("Talking to the Bazaar Guard...")
 						v298()
 						task.wait(2)
 
 						return
 					end
 
-					v208(string.format("Leveling/Farming di Moosewood (%d/50, %d/%d C$)...", v306, v307, v314))
+					v208(string.format("Leveling/farming in Moosewood (%d/50, %d/%d C$)...", v306, v307, v314))
 					v236()
 
 					return
 				end
 
 				if not v248() then
-					v208("Memulai quest: Bicara dengan NPC Todd...")
+					v208("Starting quest: talking to Todd...")
 					v258()
 					task.wait(2)
 
@@ -1577,27 +1577,27 @@ local function v304()
 
 				if u315 then
 					if v142() then
-						v208("Siang -> Mengaktifkan Sundial Totem untuk malam...")
+						v208("Daytime: using a Sundial Totem for night...")
 						v185()
 						task.wait(3)
 
 						return
 					end
 
-					v208("Siang: Menunggu malam tiba untuk mencari figur...")
+					v208("Daytime: waiting for night to find figures...")
 					task.wait(2)
 
 					return
 				end
 
-				v208("Mencari figur quest malam...")
+				v208("Looking for quest figures at night...")
 
 				local Fisher = v270("Fisher")
 				local Diver = v270("Diver")
 				local Watchman = v270("Watchman")
 
 				if Fisher and not v312.FoundLantern then
-					v208("Menemukan Fisher! Mendekat...")
+					v208("Found Fisher! Approaching...")
 					v79(Fisher)
 					task.wait(2)
 
@@ -1605,7 +1605,7 @@ local function v304()
 				end
 
 				if Diver and not v312.FoundDiver then
-					v208("Menemukan Diver! Mendekat...")
+					v208("Found Diver! Approaching...")
 					v79(Diver)
 					task.wait(2)
 
@@ -1616,7 +1616,7 @@ local function v304()
 					return
 				end
 
-				v208("Menemukan Watchman! Mendekat...")
+				v208("Found Watchman! Approaching...")
 				v79(Watchman)
 				task.wait(2)
 			end)
@@ -1629,7 +1629,7 @@ end
 t1.ForceOpenHatch = forceOpenHatch
 t1.GetBazaarStatus = getBazaarStatus
 t1.RefreshStatus = function(p17)
-	v208(p17 or "Siap (aktifkan toggle untuk mulai)")
+	v208(p17 or "Ready (enable the toggle to begin)")
 end
 t1.DebugShadyCoins = function()
 	print("=== DEBUG SHADY COINS ===")

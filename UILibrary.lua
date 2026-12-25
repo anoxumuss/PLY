@@ -178,8 +178,15 @@ function Library:CreateWindow(cfg)
                     config=opts(config)
                     local raw=native:AddParagraph(config)
                     local paragraph={Instance=raw.Instance}
-                    function paragraph:SetTitle(v) raw:SetTitle(Integration.displayText(v)) end
-                    function paragraph:SetContent(v) raw:SetContent(Integration.displayText(v)) end
+                    local lastTitle,lastContent=config.Title,config.Content
+                    function paragraph:SetTitle(v)
+                        local text=Integration.displayText(v)
+                        if text~=lastTitle then raw:SetTitle(text);lastTitle=text end
+                    end
+                    function paragraph:SetContent(v)
+                        local text=Integration.displayText(v)
+                        if text~=lastContent then raw:SetContent(text);lastContent=text end
+                    end
                     paragraph.SetDesc=paragraph.SetContent;paragraph.SetText=paragraph.SetContent
                     function paragraph:Set(v)
                         if type(v)=="table" then

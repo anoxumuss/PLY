@@ -715,7 +715,7 @@ local function v13(p2, p3, p4, p5)
 	})
 	p2:AddButton({
 		Title = "Open Prompt (Dialog)",
-		Content = "Membuka dialog prompt resmi game (jangan diilangin)",
+		Content = "Open the standard purchase dialog.",
 		Callback = function()
 			if u15 then
 				v56(u15, "Fish", 75)
@@ -932,7 +932,7 @@ local function v13(p2, p3, p4, p5)
 	})
 	p3:AddButton({
 		Title = "Open Prompt (Selected Item)",
-		Content = "Membuka dialog prompt resmi game (jangan diilangin)",
+		Content = "Open the standard purchase dialog.",
 		Callback = function()
 			if not s2 then
 				return
@@ -990,7 +990,7 @@ local function v13(p2, p3, p4, p5)
 	})
 	p3:AddButton({
 		Title = "Open Prompt (Crab Cage)",
-		Content = "Membuka dialog prompt resmi Crab Cage",
+		Content = "Open the standard Crab Cage dialog.",
 		Callback = function()
 			v56("Crab Cage", "Item", 45)
 		end
@@ -1235,13 +1235,13 @@ local function v13(p2, p3, p4, p5)
 		local v162
 
 		if ROD_DATA then
-			v162 = string.format("📍 Lokasi: %s\n👤 Penjual / Stand: %s\n💰 Harga: %s C$", ROD_DATA.island or "Unknown", ROD_DATA.npc or "Display Stand", ROD_DATA.price and ROD_DATA.price > 0 and tostring(ROD_DATA.price) or "0 / Quest")
+			v162 = string.format("📍 Location: %s\n👤 Seller / stand: %s\n💰 Price: %s C$", ROD_DATA.island or "Unknown", ROD_DATA.npc or "Display Stand", ROD_DATA.price and ROD_DATA.price > 0 and tostring(ROD_DATA.price) or "0 / Quest")
 		elseif t1[p33] then
 			local v163 = t1[p33]
 
-			v162 = string.format("📍 Lokasi: X: %d, Y: %d, Z: %d\n💰 Harga: Fisch Merchant", math.floor(v163.X), math.floor(v163.Y), math.floor(v163.Z))
+			v162 = string.format("📍 Location: X: %d, Y: %d, Z: %d\n💰 Price: Fisch Merchant", math.floor(v163.X), math.floor(v163.Y), math.floor(v163.Z))
 		else
-			v162 = "📍 Lokasi: Scan World / ProximityPrompt\n💰 Harga: Library Fisch"
+			v162 = "📍 Location: Scan World / ProximityPrompt\n💰 Price: Library Fisch"
 		end
 
 		pcall(function()
@@ -1268,7 +1268,7 @@ local function v13(p2, p3, p4, p5)
 	})
 	p4:AddButton({
 		Title = "Buy Selected Rod (TP Method)",
-		Content = "Smart TP ke lokasi rod, bypass prompt, beli, lalu kembali otomatis",
+		Content = "Automatically purchase the selected rod and return.",
 		Callback = function()
 			if not u157 then
 				return
@@ -1283,7 +1283,7 @@ local function v13(p2, p3, p4, p5)
 					if Speed_Library and Speed_Library.SetNotification then
 						Speed_Library:SetNotification({
 							Title = "Buy Rod",
-							Content = v166 or v165 and "Berhasil membeli " .. u157 or "Gagal membeli " .. u157,
+							Content = v166 or v165 and "Purchased " .. u157 or "Could not purchase " .. u157,
 							Time = 0.5,
 							Delay = 3
 						})
@@ -1313,7 +1313,7 @@ local function v13(p2, p3, p4, p5)
 	})
 	p4:AddButton({
 		Title = "Open Prompt (Selected Rod)",
-		Content = "Membuka dialog prompt resmi rod game (tanpa beli otomatis)",
+		Content = "Open the standard rod purchase dialog (manual purchase).",
 		Callback = function()
 			if not u157 then
 				return
