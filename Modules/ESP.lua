@@ -724,7 +724,7 @@ task.spawn(function()
 				t1[v137][v148] = nil
 				state = 59
 			elseif state == 62 then
-				if t5[v144.Name] then
+				if not v144 or not v144.Parent or t5[v144.Name] then
 					state = 56
 				else
 					state = 63

@@ -9,6 +9,7 @@ _G.Config = {
     InstantCast = false,
     AntiAFK = false,
     LowGraphics = false,
+    DisableOxygen = false,
     SelectedNightTotems = {},
     SelectedDayTotems = {},
     AutoReel = false,

@@ -486,6 +486,9 @@ local function v38(p2)
 	return nil, nil
 end
 local function v51()
+        local gui = LocalPlayer:FindFirstChild("PlayerGui")
+        local overlay = gui and gui:FindFirstChild("over")
+        if overlay and (overlay:FindFirstChild("prompt") or overlay:FindFirstChild("rodprompt")) then return end
 	pcall(function()
 		local PlayerGui = LocalPlayer:FindFirstChild("PlayerGui")
 		local over = PlayerGui and PlayerGui:FindFirstChild("over")
@@ -494,16 +497,10 @@ local function v51()
 			local prompt = over:FindFirstChild("prompt") or over:FindFirstChild("rodprompt")
 
 			if prompt then
-				local deny = prompt:FindFirstChild("deny")
-
-				if firesignal and deny and deny:FindFirstChild("Activated") then
-					pcall(function()
-						firesignal(deny.Activated)
-					end)
-				end
-
-				prompt:Destroy()
-			end
+                    -- A pending game confirmation belongs to the game.
+                    -- Do not cancel it or destroy it when a purchase is unconfirmed.
+                    return
+                end
 		end
 
 		local Lighting = game:GetService("Lighting")
@@ -698,11 +695,11 @@ local function v70(p5)
 					if exitTo3 == 1 then
 						confirm = rodprompt:FindFirstChild("confirm")
 
-						if firesignal and confirm and confirm:FindFirstChild("Activated") then
+						if firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.Activated)
 							end)
-						elseif firesignal and confirm and confirm:FindFirstChild("MouseButton1Click") then
+						elseif firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.MouseButton1Click)
 							end)
@@ -779,11 +776,11 @@ local function v70(p5)
 					if exitTo6 == 1 then
 						confirm = rodprompt:FindFirstChild("confirm")
 
-						if firesignal and confirm and confirm:FindFirstChild("Activated") then
+						if firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.Activated)
 							end)
-						elseif firesignal and confirm and confirm:FindFirstChild("MouseButton1Click") then
+						elseif firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.MouseButton1Click)
 							end)
@@ -853,11 +850,11 @@ local function v70(p5)
 					if exitTo6 == 1 then
 						confirm = rodprompt:FindFirstChild("confirm")
 
-						if firesignal and confirm and confirm:FindFirstChild("Activated") then
+						if firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.Activated)
 							end)
-						elseif firesignal and confirm and confirm:FindFirstChild("MouseButton1Click") then
+						elseif firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.MouseButton1Click)
 							end)
@@ -934,11 +931,11 @@ local function v70(p5)
 					if exitTo6 == 1 then
 						confirm = rodprompt:FindFirstChild("confirm")
 
-						if firesignal and confirm and confirm:FindFirstChild("Activated") then
+						if firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.Activated)
 							end)
-						elseif firesignal and confirm and confirm:FindFirstChild("MouseButton1Click") then
+						elseif firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.MouseButton1Click)
 							end)
@@ -1011,11 +1008,11 @@ local function v70(p5)
 					if exitTo6 == 1 then
 						confirm = rodprompt:FindFirstChild("confirm")
 
-						if firesignal and confirm and confirm:FindFirstChild("Activated") then
+						if firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.Activated)
 							end)
-						elseif firesignal and confirm and confirm:FindFirstChild("MouseButton1Click") then
+						elseif firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.MouseButton1Click)
 							end)
@@ -1084,11 +1081,11 @@ local function v70(p5)
 					if exitTo6 == 1 then
 						confirm = rodprompt:FindFirstChild("confirm")
 
-						if firesignal and confirm and confirm:FindFirstChild("Activated") then
+						if firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.Activated)
 							end)
-						elseif firesignal and confirm and confirm:FindFirstChild("MouseButton1Click") then
+						elseif firesignal and confirm and confirm:IsA("GuiButton") then
 							pcall(function()
 								firesignal(confirm.MouseButton1Click)
 							end)
@@ -1107,7 +1104,10 @@ local function v70(p5)
 			purchase:FireServer(p5, "Rod", v79, 1)
 		end
 	end)
-	task.wait(0.5)
+    local deadline = os.clock() + 5
+    repeat
+        task.wait(0.1)
+    until v22(p5) or (v81 ~= -1 and v13() ~= -1 and v13() < v81) or os.clock() >= deadline
 
 	local v103 = v13()
 	local v104 = false

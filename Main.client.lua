@@ -1436,31 +1436,7 @@ local function setupGUI()
     _regToggle(_tFreeze, "FreezeCharacter", function(v)
         SetFreezeCharacter(v)
     end)
-    MiscSection:AddSlider({
-        Title = "WalkSpeed",
-        Min = 16,
-        Max = 200,
-        Default = 16,
-        Callback = function(value)
-            local ws = getMod("WalkSpeed") or WalkSpeed
-            if ws and ws.SetSpeed then
-                ws.SetSpeed(value > 16, value)
-            elseif ws then
-                ws(value)
-            end
-        end
-    })
-    MiscSection:AddToggle({
-        Title = "Infinite Jump",
-        Default = false,
-        Callback = function(value)
-            local ws = getMod("WalkSpeed") or WalkSpeed
-            if ws and ws.SetInfJump then
-                ws.SetInfJump(value)
-            end
-        end
-    })
-    MiscSection:AddToggle({
+    MiscPlayerSection:AddToggle({
         Title = "No Clip",
         Default = false,
         Callback = function(value)
@@ -1470,11 +1446,18 @@ local function setupGUI()
             end
         end
     })
-    MiscSection:AddToggle({
+    local oxygenToggle
+    oxygenToggle = MiscSection:AddToggle({
         Title = "Disable Oxygen",
         Default = false,
         Callback = function(value)
-            if DisableOxygen then DisableOxygen(value) end
+            if DisableOxygen then
+                local ok, reason = DisableOxygen(value)
+                if ok == false and reason then
+                    if oxygenToggle then oxygenToggle:Set(false) end
+                    Speed_Library:SetNotification({Title="Oxygen", Content=reason, Delay=8})
+                end
+            end
         end
     })
     MiscSection:AddToggle({

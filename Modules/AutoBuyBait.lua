@@ -251,6 +251,9 @@ local function v41(p6, p7)
 	end
 end
 local function v44()
+        local gui = LocalPlayer:FindFirstChild("PlayerGui")
+        local overlay = gui and gui:FindFirstChild("over")
+        if overlay and (overlay:FindFirstChild("prompt") or overlay:FindFirstChild("rodprompt")) then return end
 	pcall(function()
 		local PlayerGui = LocalPlayer:FindFirstChild("PlayerGui")
 		local over = PlayerGui and PlayerGui:FindFirstChild("over")
@@ -259,16 +262,10 @@ local function v44()
 			local prompt = over:FindFirstChild("prompt") or over:FindFirstChild("rodprompt")
 
 			if prompt then
-				local deny = prompt:FindFirstChild("deny")
-
-				if firesignal and deny and deny:FindFirstChild("Activated") then
-					pcall(function()
-						firesignal(deny.Activated)
-					end)
-				end
-
-				prompt:Destroy()
-			end
+                    -- A pending game confirmation belongs to the game.
+                    -- Do not cancel it or destroy it when a purchase is unconfirmed.
+                    return
+                end
 		end
 
 		local TweenService = game:GetService("TweenService")

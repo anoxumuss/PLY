@@ -2327,7 +2327,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 
 					local function v478()
 						local _ = pcall(function()
-							warn("[NewFish5 DEBUG] getQuest: starting check")
+							if _G.PLYDebug == true then warn("[NewFish5 DEBUG] getQuest: starting check") end
 						end)
 						local PlayerStats = workspace:FindFirstChild("PlayerStats")
 						local LocalPlayerName = PlayerStats and PlayerStats:FindFirstChild(LocalPlayer.Name)
@@ -2354,7 +2354,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 								end
 
 								pcall(function()
-									warn("[NewFish5 DEBUG] getQuest: found legacy quest")
+									if _G.PLYDebug == true then warn("[NewFish5 DEBUG] getQuest: found legacy quest") end
 								end)
 
 								return {
@@ -2368,7 +2368,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 						end
 
 						pcall(function()
-							warn("[NewFish5 DEBUG] getQuest: legacy check done, loading DataController")
+							if _G.PLYDebug == true then warn("[NewFish5 DEBUG] getQuest: legacy check done, loading DataController") end
 						end)
 
 						if not module then
@@ -2402,7 +2402,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 						end
 
 						pcall(function()
-							warn("[NewFish5 DEBUG] getQuest: DataController resolved: " .. tostring(module ~= nil))
+							if _G.PLYDebug == true then warn("[NewFish5 DEBUG] getQuest: DataController resolved: " .. tostring(module ~= nil)) end
 						end)
 
 						if module then
@@ -2410,19 +2410,19 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 
 							if module.PlayerDataReplicator and module.PlayerDataReplicator.Index then
 								pcall(function()
-									warn("[NewFish5 DEBUG] getQuest: trying PlayerDataReplicator:Index")
+									if _G.PLYDebug == true then warn("[NewFish5 DEBUG] getQuest: trying PlayerDataReplicator:Index") end
 									quests = module.PlayerDataReplicator:Index({ "quests" })
 								end)
 								pcall(function()
-									warn("[NewFish5 DEBUG] getQuest: Index call finished. data exists: " .. tostring(quests ~= nil))
+									if _G.PLYDebug == true then warn("[NewFish5 DEBUG] getQuest: Index call finished. data exists: " .. tostring(quests ~= nil)) end
 								end)
 							else
 								pcall(function()
-									warn("[NewFish5 DEBUG] getQuest: falling back to Get/fetch")
+									if _G.PLYDebug == true then warn("[NewFish5 DEBUG] getQuest: falling back to Get/fetch") end
 									quests = module.Get and module:Get("quests") or module.fetch and module.fetch("quests")
 								end)
 								pcall(function()
-									warn("[NewFish5 DEBUG] getQuest: Get/fetch call finished. data exists: " .. tostring(quests ~= nil))
+									if _G.PLYDebug == true then warn("[NewFish5 DEBUG] getQuest: Get/fetch call finished. data exists: " .. tostring(quests ~= nil)) end
 								end)
 							end
 
@@ -2448,7 +2448,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 									end
 
 									pcall(function()
-										warn("[NewFish5 DEBUG] getQuest: found DataController quest: " .. tostring(k))
+										if _G.PLYDebug == true then warn("[NewFish5 DEBUG] getQuest: found DataController quest: " .. tostring(k)) end
 									end)
 
 									return {
@@ -2463,7 +2463,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 						end
 
 						pcall(function()
-							warn("[NewFish5 DEBUG] getQuest: finished checking, returning nil")
+							if _G.PLYDebug == true then warn("[NewFish5 DEBUG] getQuest: finished checking, returning nil") end
 						end)
 
 						return nil
@@ -2550,7 +2550,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 
 					while u438 do
 						pcall(function()
-							warn("[NewFish5 DEBUG] Loop tick. lastSelectedAngler = " .. tostring(selectedZone) .. " | quest = " .. tostring(v476 and v476.Name or "None"))
+							if _G.PLYDebug == true then warn("[NewFish5 DEBUG] Loop tick. lastSelectedAngler = " .. tostring(selectedZone) .. " | quest = " .. tostring(v476 and v476.Name or "None")) end
 						end)
 						v476 = v478()
 
