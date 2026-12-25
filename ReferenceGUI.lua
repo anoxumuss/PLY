@@ -558,39 +558,6 @@ t2.Window = function(p22, p23)
 	ImageLabel2.Size = UDim2.new(0, 20, 0, 20)
 	ImageLabel2.Image = v76.Icon
 
-	local Frame8 = Instance.new("Frame")
-
-	Frame8.Name = "ImageWrapper"
-	Frame8.Parent = Frame2
-	Frame8.BackgroundTransparency = 1
-	Frame8.Size = UDim2.new(1, 0, 1, 0)
-	Frame8.Position = UDim2.new(0, 0, 0, 0)
-	Frame8.ZIndex = 0
-	Frame8.ClipsDescendants = true
-
-	local ImageLabel5 = Instance.new("ImageLabel")
-
-	ImageLabel5.Name = "ThemeImage"
-	ImageLabel5.Parent = Frame8
-	ImageLabel5.BackgroundTransparency = 1
-	ImageLabel5.AnchorPoint = Vector2.new(1, 1)
-	ImageLabel5.Position = UDim2.new(1, 0, 1, 0)
-	ImageLabel5.Size = UDim2.new(0.65, 0, 0.95, 0)
-	ImageLabel5.ZIndex = 1
-	ImageLabel5.Image = "rbxassetid://99142076352082"
-	ImageLabel5.ImageTransparency = 0.15
-	ImageLabel5.ScaleType = Enum.ScaleType.Crop
-
-	local UIGradient = Instance.new("UIGradient")
-
-	UIGradient.Rotation = 45
-	UIGradient.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.6, 0.8),
-		NumberSequenceKeypoint.new(1, 0)
-	})
-	UIGradient.Parent = ImageLabel5
-
 	local Frame9 = Instance.new("Frame")
 
 	Frame9.Name = "TitleRow"

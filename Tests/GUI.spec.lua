@@ -107,7 +107,7 @@ check(win.Body:FindFirstChild("TitleSep",true).Visible==false,"subtitle separato
 check(win.Body:FindFirstChild("TitleFooter",true).Visible==false and win.Body:FindFirstChild("TitleFooter",true).Text=="","subtitle removed")
 check(win.Instance.Parent==playerGui and win.Body.Visible==false,"local hidden window")
 check(not lib.Unloaded and lib.ActiveWindow==win,"active window")
-check(win.Body:FindFirstChild("ThemeImage",true).Image=="rbxassetid://99142076352082","preserve exact reference artwork ID")
+check(win.Body:FindFirstChild("ThemeImage",true)==nil and win.Body:FindFirstChild("ImageWrapper",true)==nil,"decorative background art removed")
 check(win.Body:FindFirstChild("Main",true).BackgroundTransparency==0.15,"reference visual")
 check(playerGui:FindFirstChild("PLYToggleUIButton")~=nil,"reference reopen control")
 local g=win:CreateGroup({"Test"})
