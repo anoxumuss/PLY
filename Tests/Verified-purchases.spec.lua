@@ -23,7 +23,9 @@ local purchase={FireServer=function(_,name,kind,unused,qty)
  calls=calls+1
  if confirm then inventory[#inventory+1]={name=name,sub={Stack=qty}}end
 end}
-local fn=assert(load("local ReplicatedStorage,LocalPlayer,purchase=...;local function v25()end;local function v18()end;\n"..source:sub(first,last-1).."\nreturn v87"))(context,player,purchase)
+local fn=assert(load("local ReplicatedStorage,LocalPlayer,purchase=...;local function v25()return LocalPlayer.display end;local function v18()end;\n"..source:sub(first,last-1).."\nreturn v87"))(context,player,purchase)
+check(not fn("Reinforced Crab Cage","Item",1) and calls==0,"missing vendor sends nothing")
+player.display={IsA=function()return true end,Position=pos}
 check(fn("Reinforced Crab Cage","Item",1),"reinforced purchase confirmed")
 check(calls==1,"one request")
 check(fn("Crab Cage","Item",51),"multi-batch purchase")

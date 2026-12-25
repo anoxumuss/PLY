@@ -125,6 +125,8 @@ toggle:Lock();toggle.Instance.Activated:Fire();flush();check(toggle.Value==false
 toggle:Unlock();sec:Lock();toggle.Instance.Activated:Fire();flush();check(#calls==1 and toggle.Native.Value==false,"section lock")
 sec:Unlock();tab:Lock();toggle.Instance.Activated:Fire();flush();check(#calls==1 and toggle.Native.Value==false,"tab lock")
 tab:Unlock()
+local amount=sec:AddInput({Title="Amount",Value="1"})
+check(amount.Value=="1" and amount.Instance.Text=="1","quantity default visible")
 local input=sec:AddInput({Title="Input",Default=false,Callback=cb})
 check(input.Value=="false"and #calls==1,"input initialization silent")
 input:Set(nil);check(input.Value=="","nil input")

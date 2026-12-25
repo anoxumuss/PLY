@@ -149,7 +149,9 @@ function Library:CreateWindow(cfg)
                     return make("Slider",config,normalize)
                 end
                 function section:AddInput(config)
-                    config=opts(config);config.Default=Integration.displayText(config.Default)
+                    config=opts(config)
+                    if config.Default==nil then config.Default=config.Value end
+                    config.Default=Integration.displayText(config.Default)
                     return make("Input",config,Integration.displayText)
                 end
                 function section:AddButton(config)

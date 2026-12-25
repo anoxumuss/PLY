@@ -263,13 +263,10 @@ local function setupGUI()
     local EspTab      = Misc
     local SettingsTab = Info
 
-    local Infr = Info:AddSection('Server', true, "Left")
+    local Infr = Info:AddSection("Overview", true)
+    local serverSection = Info:AddSection("Public servers", false)
     Infr:AddParagraph({
-        Title = "PLY",
-        Content = "Fisch"
-    })
-    Infr:AddParagraph({
-        Title = "Server Information",
+        Title = "Current server",
         Content = "Place Version: " .. tostring(game.PlaceVersion) .. "\nPlayers: " .. tostring(#game:GetService("Players"):GetPlayers())
     })
 
@@ -277,9 +274,11 @@ local function setupGUI()
     local SettingFish      = FishingTab:AddSection("Fishing settings", false, "Right")
     local FishingZone      = FishingTab:AddSection("Fishing zones", false, "Right")
     local FishingEventZone = FishingTab:AddSection("Event zones", false, "Left")
-    local ShopBait = ShopTab:AddSection("Bait", true, "Left")
-    local ShopItem = ShopTab:AddSection("Items", false, "Right")
-    local ShopRod  = ShopTab:AddSection("Rods", false, "Left")
+    local ShopItem = ShopTab:AddSection("Items and special cages", true)
+    local ShopCages = ShopTab:AddSection("Regular crab cages", false)
+    local ShopBait = ShopTab:AddSection("Bait and crates", false)
+    local ShopRod = ShopTab:AddSection("Rods", false)
+    local ShopMarket = ShopTab:AddSection("Black market", false)
     local Merlin   = ShopTab:AddSection("Merlin", false, "Right")
     local ExclusiveSection = Exclusive:AddSection("Extras", true, "Left")
     local AutoSaveSection  = SettingsTab:AddSection("Saved profiles", false, "Right")
@@ -295,10 +294,12 @@ local function setupGUI()
     local SAVEPOSTION   = AreaTab:AddSection('Saved locations', false, "Right")
     local NPCSection    = AreaTab:AddSection('NPC locations', false, "Left")
     local BallonSection = AreaTab:AddSection('Balloons', false, "Right")
-    local EspCharacterSection = EspTab:AddSection("Player visuals", false, "Left")
-    local EspEventSection     = EspTab:AddSection("Event visuals", false, "Right")
-    local MiscSection       = Misc:AddSection("General", true, "Left")
-    local MiscPlayerSection = Misc:AddSection("Movement", false, "Right")
+    local MiscPlayerSection = Misc:AddSection("Movement", true)
+    local MiscSection = Misc:AddSection("Environment", false)
+    local GraphicsSection = Misc:AddSection("Graphics and performance", false)
+    local ScreenSection = Misc:AddSection("Screen saver", false)
+    local EspCharacterSection = EspTab:AddSection("Players, NPCs and fish", false)
+    local EspEventSection = EspTab:AddSection("Events and fishing zones", false)
     local _uiRefs = {}
     local function _regToggle(ref, configKey, cb)
         if ref then _uiRefs[#_uiRefs + 1] = { ref = ref, key = configKey, cb = cb } end
@@ -676,34 +677,6 @@ local function setupGUI()
             _G.__var.AutoSnapEnabled = v
         end
     })
-    local _tDelFish = SettingFish:AddToggle({
-        Title = "Delete Fish Model",
-        Default = _G.Config.DeleteFishModel or false,
-        Callback = function(value)
-            if MiscFishing then MiscFishing.DeleteFishModel(value) end
-        end
-    })
-    _regToggle(_tDelFish, "DeleteFishModel", function(v)
-        if MiscFishing then MiscFishing.DeleteFishModel(v) end
-    end)
-    SettingFish:AddToggle({
-        Title = "Delete All Map",
-        Default = false,
-        Callback = function(value)
-            if MiscFishing then MiscFishing.DeleteAllMap(value) end
-        end
-    })
-    local _tDelPlayer = SettingFish:AddToggle({
-        Title = "Delete All Characters",
-        Default = _G.Config.DeletePlayer or false,
-        Callback = function(value)
-            if MiscFishing then MiscFishing.DeleteAllCharacters(value) end
-        end
-    })
-    _regToggle(_tDelPlayer, "DeletePlayer", function(v)
-        if MiscFishing then MiscFishing.DeleteAllCharacters(v) end
-    end)
-
     SettingFish:AddSlider({
         Title = "Bar Size",
         Min = 1,
@@ -1191,7 +1164,7 @@ local function setupGUI()
         patchUI(EspCharacterSection)
         patchUI(EspEventSection)
         initializeGroup("Exclusive", InitExclusive, ExclusiveSection, nil, AutoSaveSection, EspCharacterSection, EspEventSection, nil)
-        initializeGroup("Shop", InitShop, ShopBait, ShopItem, ShopRod, Merlin)
+        initializeGroup("Shop", InitShop, ShopBait, ShopItem, ShopRod, Merlin, ShopCages, ShopMarket, Speed_Library)
         initializeGroup("Autos", InitAutos, nil, AutosQuest, AutosJack, AutosFavorit, AutosAppraise, AutoAppraise, AutoEnchant, nil, AutosSection, AuraSection, nil, nil)
         pcall(function()
             local shadyStatus = AutosQuest:AddParagraph({
@@ -1312,8 +1285,8 @@ local function setupGUI()
         end)
         initializeGroup("AreaTP", InitAreaTP, Main, SAVEPOSTION, NPCSection, BallonSection)
     end
-    ExclusiveSection:AddButton({
-        Title = "Save Config",
+    AutoSaveSection:AddButton({
+        Title = "Save current profile",
         Callback = function()
             if not (writefile and isfolder and makefolder) then
                 warn("[Local Features] Local config storage unavailable")
@@ -1363,7 +1336,7 @@ local function setupGUI()
         end
     })
     MiscPlayerSection:AddSlider({
-        Title = "WalkSpeed",
+        Title = "Walk speed",
         Min = 16,
         Max = 200,
         Default = 16,
@@ -1463,8 +1436,8 @@ local function setupGUI()
             end
         end
     })
-    MiscSection:AddToggle({
-        Title = "Boost FPS / Optimize",
+    GraphicsSection:AddToggle({
+        Title = "Boost FPS",
         Default = _G.Config.BoostFPS or false,
         Callback = function(value)
             _G.Config.BoostFPS = value
@@ -1474,8 +1447,8 @@ local function setupGUI()
             end
         end
     })
-    MiscSection:AddToggle({
-        Title = "Black Screen (AFK Saver)",
+    ScreenSection:AddToggle({
+        Title = "Black screen",
         Default = _G.Config.BlackScreen or false,
         Callback = function(value)
             _G.Config.BlackScreen = value
@@ -1485,8 +1458,8 @@ local function setupGUI()
             end
         end
     })
-    MiscSection:AddToggle({
-        Title = "White Screen (AFK Saver)",
+    ScreenSection:AddToggle({
+        Title = "White screen",
         Default = _G.Config.WhiteScreen or false,
         Callback = function(value)
             _G.Config.WhiteScreen = value
@@ -1496,8 +1469,8 @@ local function setupGUI()
             end
         end
     })
-    MiscSection:AddToggle({
-        Title = "Low Graphics (Level 1)",
+    GraphicsSection:AddToggle({
+        Title = "Low graphics",
         Default = _G.Config.LowGraphics or false,
         Callback = function(value)
             _G.Config.LowGraphics = value
@@ -1567,7 +1540,6 @@ local function setupGUI()
         end
     })
 
-    local serverSection = Info:AddSection("Servers", false)
     local clientFolder = root:FindFirstChild("Client")
     local serverPanelSource = clientFolder and clientFolder:FindFirstChild("ServerDirectoryPanel")
     if serverPanelSource then

@@ -6,7 +6,9 @@ local LocalPlayer = game:GetService("Players").LocalPlayer
 local function v3(p1)
 	return _G.getMod and _G.getMod(p1) or nil
 end
-local function v13(p2, p3, p4, p5)
+local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
+    cageSection = cageSection or p3
+    marketSection = marketSection or p3
 	local purchase = ReplicatedStorage:WaitForChild("events"):WaitForChild("purchase")
 	local u15
 	local n1 = 1
@@ -21,7 +23,6 @@ local function v13(p2, p3, p4, p5)
 		["Festive Bait Crate"] = Vector3.new(2625, 135, 2370),
 		["Bloop Cosmetic Crate"] = Vector3.new(384.5, 135.5, 337.5),
 		["Crab Cage"] = Vector3.new(465, 150, 235),
-		["Reinforced Crab Cage"] = Vector3.new(-1480, 132, 715),
 		GPS = Vector3.new(446, 150, 230),
 		["Fish Radar"] = Vector3.new(387, 133, 258),
 		["Basic Diving Gear"] = Vector3.new(387, 133, 258),
@@ -112,6 +113,7 @@ local function v13(p2, p3, p4, p5)
 			return nil
 		end
 
+		if p6:lower() == "reinforced crab cage" then return nil end
 		if t1[p6] then
 			return t1[p6]
 		end
@@ -164,6 +166,29 @@ local function v13(p2, p3, p4, p5)
 
 		local world = workspace:FindFirstChild("world")
 		local interactables = world and world:FindFirstChild("interactables")
+        -- Never use a regular cage, a placed trap, or an unrelated world prompt.
+        if p9 == "Reinforced Crab Cage" then
+            if not interactables then return nil, nil end
+            local best, prompt, distance
+            local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if not root then return nil, nil end
+            for _, obj in ipairs(interactables:GetDescendants()) do
+                if obj:IsA("ProximityPrompt") and obj.Enabled then
+                    local part = obj:FindFirstAncestorWhichIsA("BasePart")
+                    local node = obj.Parent
+                    local exact = obj.ObjectText == p9
+                    while node and node ~= interactables do
+                        if node.Name == p9 then exact = true; break end
+                        node = node.Parent
+                    end
+                    if exact and part and part:IsDescendantOf(interactables) then
+                        local d = (root.Position - part.Position).Magnitude
+                        if not distance or d < distance then best, prompt, distance = part, obj, d end
+                    end
+                end
+            end
+            return best, prompt
+        end
 
 		if interactables then
 			local v28 = interactables:FindFirstChild(p9)
@@ -308,6 +333,11 @@ local function v13(p2, p3, p4, p5)
 		local Character = LocalPlayer.Character
 		local HumanoidRootPart = Character and Character:FindFirstChild("HumanoidRootPart")
 		local v62, v63 = v25(p11)
+        if p11 == "Reinforced Crab Cage" and not v62 then
+            local message = "Reinforced cage display not found nearby. Visit the vendor and try again."
+            if Speed_Library then Speed_Library:SetNotification({Title="Shop",Content=message,Delay=7}) else warn(message) end
+            return
+        end
 
 		if not v62 then
 			local v64 = v18(p11)
@@ -539,6 +569,9 @@ local function v13(p2, p3, p4, p5)
             local hrp=char and char:FindFirstChild("HumanoidRootPart")
             if not hrp then error("Character is not ready.",0)end
             local display=v25(name)
+            if name=="Reinforced Crab Cage" and not display then
+                error("Reinforced cage display not found nearby. Visit the vendor and try again.",0)
+            end
             local position
             if display then
                 position=display:IsA("BasePart") and display.Position or display:GetPivot().Position
@@ -594,8 +627,8 @@ local function v13(p2, p3, p4, p5)
     end
 
 	p2:AddParagraph({
-		Title = "Purchase System",
-		Content = "Validated standard purchases; up to 50 per transaction. Each batch waits for inventory confirmation. Special purchase routes remain subject to game requirements."
+		Title = "Bait purchases",
+		Content = "Orders are split into batches of up to 50. Each batch waits for inventory confirmation."
 	})
 	p2:AddDropdown({
 		Title = "Select Bait",
@@ -812,24 +845,24 @@ local function v13(p2, p3, p4, p5)
 	local n7 = 1
 	local s2 = "Crab Cage"
 
-	p3:AddInput({
-		Title = "Purchase Quantity",
-		Content = "Amount To Buy Item",
-		Value = "1",
-		Callback = function(p25)
-			local v133 = tonumber(p25)
-
-			n7 = v133
-		end
-	})
 	p3:AddDropdown({
-		Title = "Select an Item",
-		Content = "Choose an item from the shop to purchase.",
+		Title = "Choose item",
+		Content = "Select Reinforced Crab Cage here for the reinforced version.",
 		Options = t2,
 		Multi = false,
 		Default = "Crab Cage",
 		Callback = function(p26)
 			s2 = p26
+		end
+	})
+	p3:AddInput({
+		Title = "Purchase Quantity",
+		Content = "Number of the selected item to buy.",
+		Value = "1",
+		Callback = function(p25)
+			local v133 = tonumber(p25)
+
+			n7 = v133
 		end
 	})
 	p3:AddButton({
@@ -880,13 +913,9 @@ local function v13(p2, p3, p4, p5)
 			end
 		end
 	})
-	p3:AddSeperator({
-		Title = "Crab Cage (Smart Purchase)"
-	})
-
 	local n8 = 1
 
-	p3:AddInput({
+	cageSection:AddInput({
 		Title = "Crab Cage Amount",
 		Content = "Amount of Crab Cages to buy",
 		Value = "1",
@@ -896,23 +925,23 @@ local function v13(p2, p3, p4, p5)
 			n8 = v135
 		end
 	})
-	p3:AddButton({
+	cageSection:AddButton({
 		Title = "Buy Crab Cage",
-		Content = "Purchase Crab Cage with proximity prompt bypass",
+		Content = "Regular cages only. For reinforced cages, use Choose item.",
 		Callback = function()
 			task.spawn(function()
 				v87("Crab Cage", "Item", n8)
 			end)
 		end
 	})
-	p3:AddButton({
+	cageSection:AddButton({
 		Title = "Open Prompt (Crab Cage)",
 		Content = "Open the standard Crab Cage dialog.",
 		Callback = function()
 			v56("Crab Cage", "Item", 45)
 		end
 	})
-	p3:AddToggle({
+	cageSection:AddToggle({
 		Title = "Auto Buy Crab Cage",
 		Content = "Automatically buy Crab Cages when toggled",
 		Default = _G.Config.AutoBuyCrabCage or false,
@@ -933,10 +962,6 @@ local function v13(p2, p3, p4, p5)
 			end
 		end
 	})
-	p3:AddSeperator({
-		Title = "Black Market"
-	})
-
 	local List = LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("hud"):WaitForChild("safezone"):WaitForChild("BlackMarket"):WaitForChild("List")
 	local REBlackMarketPurchase = ReplicatedStorage:WaitForChild("packages"):WaitForChild("Net"):WaitForChild("RE/BlackMarket/Purchase")
 	local t3 = {
@@ -981,8 +1006,8 @@ local function v13(p2, p3, p4, p5)
 		end
 	end
 
-	t3.DropdownUI = p3:AddDropdown({
-		Title = "Select Item Black Market",
+	t3.DropdownUI = marketSection:AddDropdown({
+		Title = "Choose market item",
 		Options = t3.Items,
 		Multi = false,
 		Value = nil,
@@ -992,14 +1017,14 @@ local function v13(p2, p3, p4, p5)
 			end
 		end
 	})
-	p3:AddButton({
-		Title = "Refresh Item List Black Market",
+	marketSection:AddButton({
+		Title = "Refresh market items",
 		Callback = function()
 			v139()
 		end
 	})
-	p3:AddToggle({
-		Title = "Auto Buy Selected Item Black Market",
+	marketSection:AddToggle({
+		Title = "Auto buy market item",
 		Content = "Automatically buy selected item repeatedly",
 		Default = false,
 		Callback = function(p31)
