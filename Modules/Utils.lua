@@ -1,4 +1,54 @@
 local Utils = {}
+
+-- The character has one equipped-tool slot. A queued opening may delay the
+-- next cast, but must never interrupt an existing cast or block its updates.
+local toolOwner, waiting, nextTurn = nil, nil, 0
+function Utils.BaitToolBusy()
+    return toolOwner ~= nil
+end
+function Utils.BaitTurnPending()
+    return waiting ~= nil or toolOwner ~= nil
+end
+local function catchActive(player, character)
+    if _G.IsReeling or character:GetAttribute("Reeling") then return true end
+    local gui=player:FindFirstChild("PlayerGui")
+    local reel=gui and gui:FindFirstChild("reel")
+    local shake=gui and gui:FindFirstChild("shakeui")
+    if (reel and reel.Enabled) or (shake and shake.Enabled) then return true end
+    local tool=character:FindFirstChildOfClass("Tool")
+    return tool and (tool:FindFirstChild("bobber") or tool:FindFirstChild("Bobber"))
+end
+function Utils.WithBaitTurn(player, character, valid, run)
+    if waiting or toolOwner or os.clock()<nextTurn then return false,"busy" end
+    local ticket={}
+    waiting=ticket
+    local function allowed()
+        return player.Character==character and valid()
+    end
+    local function safe()
+        return allowed() and not catchActive(player,character)
+    end
+    local ok,result=pcall(function()
+        while allowed() do
+            if (not Utils.CastActive or not Utils.CastActive()) and safe() then
+                toolOwner=ticket
+                waiting=nil
+                return run(safe)
+            end
+            task.wait(.05)
+        end
+        return false
+    end)
+    if waiting==ticket then waiting=nil end
+    if toolOwner==ticket then
+        toolOwner=nil
+        -- Let the rod regain the slot before accepting another request.
+        nextTurn=os.clock()+.5
+    end
+    if not ok then warn("[PLY] Bait tool cleanup: "..tostring(result));return false,"error" end
+    return result==true
+end
+
 -- Catalogs may contain named entries, array entries, or both.
 function Utils.CatalogNames(entries)
     local names, seen = {}, {}

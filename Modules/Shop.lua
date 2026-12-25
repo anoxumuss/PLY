@@ -797,6 +797,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	})
 	local openCrateToggle = p2:AddToggle({
 		Title = "Auto Open Bait Crate",
+        Content = "Waits for a break in fishing. Auto Open Bait handles this when both are on.",
 		Default = _G.Config.AutoOpenBaitCrate ~= false,
 		Callback = function(p20)
 			_G.Config.AutoOpenBaitCrate = p20

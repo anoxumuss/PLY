@@ -79,6 +79,7 @@ check(opened==0 and equipped==0,"selection changed")
 opened,equipped=simulate(true,function(c) c.AutoBuyBait=false end)
 check(opened==0 and equipped==0,"cancelled during delay")
 check(simulate(true,function(c) c.AutoOpenBaitCrate=false end)==0,"disabled during delay")
+check(simulate(true,function(c) c.AutoOpenBait=true end)==0,"inventory opener takes ownership of purchases")
 -- Each release must survive failures in earlier cleanup handlers.
 local restored={}
 local function track(name)

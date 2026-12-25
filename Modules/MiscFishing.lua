@@ -3,33 +3,36 @@
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 
+local tools = _G.getMod("Utils")
+local rodGeneration=0
 local function v7()
-	local Value = workspace.PlayerStats[LocalPlayer.Name].T[LocalPlayer.Name].Stats.rod.Value
-
-	if Value and Value ~= "" then
-		local v9 = LocalPlayer:WaitForChild("Backpack"):FindFirstChild(Value)
-
-		if v9 then
-			local Character = LocalPlayer.Character
-			local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
-
-			if Humanoid then
-				Humanoid:EquipTool(v9)
-			end
-		end
-	end
+    if tools.BaitToolBusy() then return end
+    local stats=workspace:FindFirstChild("PlayerStats")
+    local data=stats and stats:FindFirstChild(LocalPlayer.Name)
+    local folder=data and data:FindFirstChild("T")
+    local entry=folder and folder:FindFirstChild(LocalPlayer.Name)
+    local values=entry and entry:FindFirstChild("Stats")
+    local rod=values and values:FindFirstChild("rod")
+    local name=rod and rod.Value
+    local pack=LocalPlayer:FindFirstChild("Backpack")
+    local char=LocalPlayer.Character
+    if not pack or not char or type(name)~="string" or name=="" then return end
+    local tool=pack:FindFirstChild(name)
+    local hum=char:FindFirstChildOfClass("Humanoid")
+    if tool and tool:IsA("Tool") and hum then hum:EquipTool(tool) end
 end
-local function v12(p1)
-	_G.Config.isEquipRpd = p1
-
-	if p1 then
-		task.spawn(function()
-			while _G.Config.isEquipRpd do
-				v7()
-				task.wait(0.1)
-			end
-		end)
-	end
+local function v12(enabled)
+    _G.Config.isEquipRpd = enabled
+    rodGeneration=rodGeneration+1
+    local token=rodGeneration
+    if enabled then
+        task.spawn(function()
+            while token==rodGeneration and _G.Config and _G.Config.isEquipRpd do
+                pcall(v7)
+                task.wait(.1)
+            end
+        end)
+    end
 end
 local function v13(p2)
 	if not _G.Config then

@@ -46,83 +46,86 @@ local t2 = {
 	"Shark Bait"
 }
 
-local function v5()
-	pcall(function()
-		local events = ReplicatedStorage:FindFirstChild("events")
-		local PromptAmount = events and events:FindFirstChild("PromptAmount")
-
-		if PromptAmount then
-			PromptAmount.OnClientInvoke = function(p1, p2)
-				local u8 = p2 or 1
-
-				pcall(function()
-					local DataController = require(ReplicatedStorage.client.legacyControllers.DataController)
-
-					if DataController and DataController.InventoryReplicator then
-						local n1 = 0
-
-						for _, v in DataController.InventoryReplicator:TryIndex({ "Inventory" }) do
-							if v.name == p1 then
-								if not v.sub or not v.sub.Favourited then
-									n1 += v.sub and v.sub.Stack or 1
-								end
-							end
-						end
-
-						if n1 > 0 then
-							u8 = n1
-						end
-					end
-				end)
-
-				return math.clamp(u8, 1, 1000), true
-			end
-		end
-
-		local Character = LocalPlayer.Character
-		local Backpack = LocalPlayer:FindFirstChild("Backpack")
-
-		if not Character or not Backpack then
-			return
-		end
-
-		local Tool = Character:FindFirstChildOfClass("Tool")
-
-		if Tool then
-			if not Tool.Name:find("Crate") then
-				if not Tool.Name:find("Geode") then
-					if not Tool.Name:find("Bait") then
-						Tool.Parent = Backpack
-						task.wait(0.2)
-					end
-				end
-			end
-		end
-
-		for _, child in ipairs(Backpack:GetChildren()) do
-			if child:IsA("Tool") then
-				if not child.Name:find("Crate") then
-					if not child.Name:find("Geode") then
-						if not child.Name:find("Bait") then
-							continue
-						end
-					end
-				end
-
-				child.Parent = Character
-				task.wait(0.25)
-				child.Enabled = true
-				child:Activate()
-				task.wait(0.65)
-
-				if child.Parent == Character then
-					child.Parent = Backpack
-				end
-			end
-		end
-	end)
-end
 local locations = _G.getMod("Utils")
+local function isContainer(tool, selected)
+    if not tool or not tool:IsA("Tool") then return false end
+    if selected and tool.Name~=selected then return false end
+    local name=tool.Name:lower()
+    -- A rod with "Bait" in its name is never a container.
+    if name:find("rod",1,true) then return false end
+    return name:find("crate",1,true) or name:find("geode",1,true)
+        or name:find("present",1,true) or name:find("barrel",1,true) or name:find("bait",1,true)
+end
+local function openOne(item, character, pack, valid)
+    local function available()
+        return valid() and LocalPlayer:FindFirstChild("Backpack")==pack
+            and (item.Parent==pack or item.Parent==character)
+    end
+    return locations.WithBaitTurn(LocalPlayer,character,available,function(safe)
+        local previous=character:FindFirstChildOfClass("Tool")
+        if previous==item then previous=nil end
+        local inserted=item.Parent==pack
+        local originalEnabled=item.Enabled
+        local ok,opened=pcall(function()
+            if previous then
+                previous.Parent=pack
+                task.wait(.2)
+            end
+            if not safe() then return false end
+            local held=character:FindFirstChildOfClass("Tool")
+            if held and held~=item then return false end
+            if inserted then
+                item.Parent=character
+                task.wait(.25)
+            end
+            if not safe() or item.Parent~=character then return false end
+            item.Enabled=true
+            item:Activate()
+            task.wait(.65)
+            return true
+        end)
+        -- Only release tools we moved. Never replace a manual selection or
+        -- transfer a tool to the next character after a respawn.
+        pcall(function()
+            if item.Parent==character or item.Parent==pack then
+                item.Enabled=originalEnabled
+            end
+        end)
+        if LocalPlayer.Character==character and LocalPlayer:FindFirstChild("Backpack")==pack then
+            if inserted and item.Parent==character then pcall(function() item.Parent=pack end) end
+            if previous and previous.Parent==pack and not character:FindFirstChildOfClass("Tool") then
+                previous.Parent=character
+            end
+        end
+        if not ok then error(opened,0) end
+        return opened
+    end)
+end
+local function v5(selected, valid, single)
+    local character=LocalPlayer.Character
+    local pack=LocalPlayer:FindFirstChild("Backpack")
+    if not character or not pack then return false end
+    valid=valid or function() return true end
+    local candidates={}
+    for _,folder in ipairs({character,pack}) do
+        for _,item in ipairs(folder:GetChildren()) do
+            if isContainer(item,selected) then candidates[#candidates+1]=item end
+        end
+    end
+    local opened=false
+    for _,item in ipairs(candidates) do
+        while valid() and LocalPlayer.Character==character and (item.Parent==pack or item.Parent==character) do
+            local success,reason=openOne(item,character,pack,valid)
+            if reason~="busy" then
+                opened=opened or success
+                break
+            end
+            task.wait(.1)
+        end
+        if single or not valid() then break end
+    end
+    return opened
+end
 local function v18(name)
     return locations.ShopDisplay(workspace:FindFirstChild("world"), LocalPlayer, name)
 end
@@ -389,7 +392,11 @@ local function v78()
                     if stillSelected() and _G.Config.AutoOpenBaitCrate~=false
                         and (SelectedBait:find("Crate",1,true) or SelectedBait:find("Geode",1,true)) then
                         task.wait(.3)
-                        if stillSelected() and _G.Config.AutoOpenBaitCrate~=false then v5() end
+                        local function shouldOpen()
+                            return stillSelected() and _G.Config.AutoOpenBaitCrate~=false and not _G.Config.AutoOpenBait
+                        end
+                        -- The inventory loop already covers this purchase when enabled.
+                        if shouldOpen() then v5(SelectedBait,shouldOpen,true) end
                     end
                     if stillSelected() and _G.Config.AutoEquipBait then
                         task.wait(.3)
@@ -416,7 +423,8 @@ return {
 	BuyBait = purchaseBait,
     SetBuyer=function(callback) assert(type(callback)=="function"); configuredBuyer=callback end,
 	EquipBait = v75,
-	OpenCrates = v5,
+	OpenCrates = function() return v5() end,
+    OpenNext = function(valid) return v5(nil,valid,true) end,
 	BaitList = t2,
 	CrateList = t1
 }

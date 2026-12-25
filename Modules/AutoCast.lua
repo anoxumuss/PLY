@@ -7,6 +7,8 @@ local RFFishingRodCast
 local connection
 local u6
 local n1 = 1
+local tools = _G.getMod("Utils")
+tools.CastActive = function() return n1 ~= 1 end
 local n2 = 0
 local n3 = 0
 local n4 = 0
@@ -252,7 +254,7 @@ task.spawn(function()
 	end
 end)
 
-local function v58()
+local function v58(rod)
 	local now = tick()
 
 	if now - n3 < 0.25 then
@@ -261,7 +263,8 @@ local function v58()
 
 	local v60 = v45()
 
-	if not v60 then
+	if not v60 or tools.BaitTurnPending() or n1~=1 or not _G.Config or not _G.Config.AutoCast
+        or _G.IsReeling or not LocalPlayer.Character or rod.Parent~=LocalPlayer.Character then
 		return
 	end
 
@@ -327,7 +330,8 @@ task.spawn(function()
 			return
 		end
 
-		local v69 = v49(Character)
+		if tools.BaitToolBusy() or (n1==1 and tools.BaitTurnPending()) then return end
+        local v69 = v49(Character)
 
 		if not v69 then
 			resetAutoCastState()

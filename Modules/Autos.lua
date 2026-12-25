@@ -4092,20 +4092,8 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 		end
 	})
 
-	local u653 = false
-
-	local function v654(p69)
-		if p69 then
-			if p69:IsA("Tool") then
-				local v655 = p69.Name:lower()
-
-				return v655:find("crate") or v655:find("geode") or v655:find("present") or v655:find("barrel") or v655:find("bait")
-			end
-		end
-
-		return false
-	end
-	local function v656()
+	local baitGeneration = 0
+    local function v656()
 		pcall(function()
 			local events = game:GetService("ReplicatedStorage"):WaitForChild("events", 5)
 			local PromptAmount = events and events:WaitForChild("PromptAmount", 5)
@@ -4142,133 +4130,28 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 	p10:AddToggle({
 		Title = "Auto Open Bait",
 		Default = _G.Config.AutoOpenBait or false,
-		Content = "Automatically opens bait crates & geodes in inventory",
-		Callback = function(p72)
-			_G.Config.AutoOpenBait = p72
-			u653 = p72
+		Content = "Opens one container between catches and returns your equipped tool.",
+        Callback = function(enabled)
+            _G.Config.AutoOpenBait=enabled
+            baitGeneration=baitGeneration+1
+            local token=baitGeneration
+            local function valid()
+                return token==baitGeneration and _G.Config and _G.Config.AutoOpenBait
+            end
+            if not enabled then return end
+            task.spawn(function()
+                local bait=v7("AutoBuyBait")
+                if not bait then return end
+                while valid() do
+                    local ok,opened=pcall(bait.OpenNext,valid)
+                    if not ok then warn("[PLY] Bait: "..tostring(opened)) end
+                    task.wait(ok and opened and .65 or 1.5)
+                end
+            end)
+        end
+    })
 
-			if not p72 then
-				return
-			end
-
-			v656()
-			task.spawn(function()
-				local Character, Backpack
-
-				while true do
-					if not u653 or not _G.Config or not _G.Config.AutoOpenBait then
-						return
-					end
-
-					Character = game.Players.LocalPlayer.Character
-					Backpack = game.Players.LocalPlayer:FindFirstChild("Backpack")
-
-					if not Character or not Backpack then
-						task.wait(1)
-
-						continue
-					end
-
-					break
-				end
-
-				local exitTo
-
-				repeat
-					local Tool = Character:FindFirstChildOfClass("Tool")
-
-					if Tool and not v654(Tool) then
-						Tool.Parent = Backpack
-						task.wait(0.2)
-					end
-
-					local v668
-					local v669, v670, v671 = ipairs(Character:GetChildren())
-					local v672 = geniter(v669, v670, v671)
-
-					while true do
-						local v673 = table.pack(v672())
-
-						if not v673[1] then
-							break
-						end
-
-						local v674 = v673[3]
-
-						if v654(v674) then
-							v668 = v674
-
-							break
-						end
-					end
-
-					if v668 then
-						if v668.Parent ~= Character then
-							v668.Parent = Character
-							task.wait(0.25)
-						end
-
-						if v668.Parent == Character then
-							v668.Enabled = true
-							v668:Activate()
-							task.wait(0.65)
-						end
-					else
-						local v675, v676, v677 = ipairs(Backpack:GetChildren())
-						local v678 = geniter(v675, v676, v677)
-
-						while true do
-							local v679 = table.pack(v678())
-
-							if not v679[1] then
-								break
-							end
-
-							local v680 = v679[3]
-
-							if v654(v680) then
-								v668 = v680
-
-								break
-							end
-						end
-
-						if v668 then
-							if v668.Parent ~= Character then
-								v668.Parent = Character
-								task.wait(0.25)
-							end
-
-							if v668.Parent == Character then
-								v668.Enabled = true
-								v668:Activate()
-								task.wait(0.65)
-							end
-						else
-							task.wait(1.5)
-						end
-					end
-
-					exitTo = nil
-
-					while u653 and _G.Config and _G.Config.AutoOpenBait do
-						Character = game.Players.LocalPlayer.Character
-						Backpack = game.Players.LocalPlayer:FindFirstChild("Backpack")
-
-						if Character and Backpack then
-							exitTo = 1
-
-							break
-						else
-							task.wait(1)
-						end
-					end
-				until exitTo ~= 1
-			end)
-		end
-	})
-
-	local function v681(p73)
+    local function v681(p73)
 		if not p73 or p73 == "" then
 			return 0
 		end
