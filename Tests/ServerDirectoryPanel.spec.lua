@@ -1,0 +1,55 @@
+-- Simulated, entirely local game-owned server + UI adapter.
+local checks=0
+local function check(ok,label) assert(ok,label);checks=checks+1 end
+local players={PlayerRemoving={Connect=function()end}}
+local player={UserId=10,Parent=players}
+local endpoint=nil
+local rs={}
+function rs:FindFirstChild() return endpoint and endpoint.Parent==self and endpoint or nil end
+local now=0
+os.clock=function()return now end
+local services={RunService={IsServer=function()return true end},Players=players,ReplicatedStorage=rs}
+game={GetService=function(_,name)return services[name]end}
+Instance={new=function()
+    endpoint={IsA=function(_,class)return class=="RemoteFunction"end,
+        InvokeServer=function(self,...)return self.OnServerInvoke(player,...)end}
+    return endpoint
+end}
+script={Parent={WaitForChild=function()return "Directory"end}}
+local join,choose,list=0,0,0
+require=function()return {
+    Start=function()return true end,
+    List=function()list=list+1;return {{id="abcdef",players=2,capacity=10}}end,
+    Join=function(p,id)check(p==player and id=="abcdef","authorized selected destination");join=join+1;return true end,
+    AutoHop=function(p)check(p==player,"authorized automatic choice");choose=choose+1;return true end,
+}end
+dofile("Server/ServerDirectoryService.server.lua")
+check(endpoint.Parent==rs,"server endpoint deployed")
+check(not endpoint.OnServerInvoke(player,"unknown").ok,"unknown action rejected")
+check(not endpoint.OnServerInvoke(player,"join",{}).ok,"bad destination rejected")
+check(not endpoint.OnServerInvoke(player,"choose","unexpected").ok,"extra parameter rejected")
+local section={buttons={}}
+function section:AddParagraph(c)
+    self.status=c.Content
+    return {SetContent=function(_,v)self.status=v end}
+end
+function section:AddDropdown(c)
+    self.onSelect=c.Callback
+    return {Refresh=function(_,values,selected)self.options=values;self.selected=selected end}
+end
+function section:AddButton(c)self.buttons[c.Title]=c.Callback end
+local panel=dofile("Client/ServerDirectoryPanel.lua").Attach(section)
+section.buttons["Join selected server"]()
+check(join==0 and section.status:match("select"),"join requires a selection")
+panel.Refresh()
+check(list==1 and #section.options==1 and section.status=="1 available servers.","refresh lists results")
+panel.Refresh()
+check(list==1 and section.status:match("wait"),"request cooldown")
+now=3;section.buttons["Join selected server"]()
+check(join==1 and section.status=="Transfer requested.","join")
+now=6;section.buttons["Find a server for me"]()
+check(choose==1,"automatic choice is one user action")
+endpoint.Parent=nil
+now=9;panel.Refresh()
+check(section.status:match("not been deployed") and list==1,"missing deployment reported")
+print(checks.." offline server-panel assertions passed")
