@@ -18,3 +18,7 @@ See Tests/StaticAudit-results.txt. The reference library itself and facade were 
 ## v1.9.1
 
 The title displays PLY alone; the subtitle and separator are hidden. No module or gameplay logic changes.
+
+## GUI-only Studio preview
+
+See [StudioPreview.md](StudioPreview.md) for an importable local GUI model and a small test entry point. This preview loads no gameplay modules.

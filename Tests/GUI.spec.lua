@@ -217,4 +217,13 @@ check(playerGui:FindFirstChild("PLYNotifyGui")~=nil,"native notification GUI cre
 local last=lib:CreateWindow({})
 lib:Unload()
 check(lib.Unloaded and last.Instance.Parent==nil and uis.InputChanged:Count()==0,"library unload cleans local UI")
+-- Run the Studio-only preview against the same native GUI test doubles.
+local previousRequire=require
+require=function(n) if n=="UILibrary" then return lib end; return previousRequire(n) end
+dofile("StudioPreview.client.lua")
+check(lib.ActiveWindow and lib.ActiveWindow.Body.Visible,"Studio preview opens")
+check(lib.ActiveWindow:GetActiveTab()=="Info","Studio preview Info tab")
+check(lib.ActiveWindow.Body:FindFirstChild("Toggle_Example switch",true)~=nil,"Studio preview contains example control")
+lib:Unload()
+check(lib.Unloaded and uis.InputChanged:Count()==0,"Studio preview unloads")
 print(count.." offline reference GUI assertions passed")

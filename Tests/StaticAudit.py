@@ -22,6 +22,7 @@ for f in files:
         assert name in names, f"{f.name}: undeclared local module {name}"
 print("Literal local module references: all declared")
 files.append(ROOT / "ReferenceGUI.lua")
+files.append(ROOT / "StudioPreview.client.lua")
 blocked = re.compile(r"https?://|\b(?:loadstring|HttpGet(?:Async)?|HttpPost(?:Async)?|http_request|queue_on_teleport|setclipboard)\b|\bsyn\.request\b|\brequest\s*\(|:(?:Kick|Shutdown)\s*\(", re.I)
 direct = normalized = 0
 for f in files:

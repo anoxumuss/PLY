@@ -1,6 +1,6 @@
 Module inventory: 31/31 local names and files matched
 Literal local module references: all declared
-Executable source: 35 files checked; 23 Lua 5.3 parses, 12 approximated Luau structural checks
+Executable source: 36 files checked; 24 Lua 5.3 parses, 12 approximated Luau structural checks
 Explicit external request/remote execution/forced shutdown pattern scan: no matches
 Alternate explicit transport, disk code execution, and literal remote/module-ID requires: no matches
 Latest hierarchy: place-20261225-035221-8845359-0, 161,035 instances
@@ -8,5 +8,5 @@ Existing client-module paths: 15/16 matched with source files
 Path matches do not demonstrate server-side support or runtime behavior.
 76 offline integration assertions passed
 21 offline profile adapter assertions passed
-65 offline reference GUI assertions passed
+69 offline reference GUI assertions passed
 20 pure utility assertions passed
