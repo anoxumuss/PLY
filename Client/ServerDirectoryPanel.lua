@@ -10,8 +10,10 @@ function Panel.Attach(section)
     local status = section:AddParagraph({Title = "Public servers", Content = "Choose Refresh to view available servers."})
     local selected, destinations, busy = nil, {}, false
     local destroyed, requestId = false, 0
+    local failureVersion = 0
     local failureConnection = TeleportService.TeleportInitFailed:Connect(function(player)
         if not destroyed and player == Players.LocalPlayer then
+            failureVersion = failureVersion + 1
             status:SetContent("Transfer failed. Refresh servers and try again.")
         end
     end)
@@ -28,7 +30,7 @@ function Panel.Attach(section)
         end
         busy = true
         requestId = requestId + 1
-        local token = requestId
+        local token, previousFailure = requestId, failureVersion
         task.delay(15, function()
             if not destroyed and busy and token == requestId then
                 busy = false
@@ -40,21 +42,24 @@ function Panel.Attach(section)
         local ok, result = pcall(function() return endpoint:InvokeServer(action, id) end)
         if destroyed or token ~= requestId then return end
         busy = false
-        if not ok or type(result) ~= "table" or not result.ok then
+        if action ~= "list" and previousFailure ~= failureVersion then return end
+        if not ok or type(result) ~= "table" or result.ok ~= true then
             status:SetContent(type(result) == "table" and type(result.message) == "string" and result.message or "Request failed.")
             return
         end
         if action ~= "list" then
-            status:SetContent(result.message or "Transfer requested.")
+            status:SetContent(type(result.message) == "string" and result.message or "Transfer requested.")
             return
         end
-        local options, nextDestinations = {}, {}
+        local options, nextDestinations, seen = {}, {}, {}
         for index, row in ipairs(type(result.servers) == "table" and result.servers or {}) do
             if index > 100 then break end
             if type(row) == "table" and type(row.id) == "string"
+                and #row.id > 0 and #row.id <= 128 and not seen[row.id]
                 and type(row.players) == "number" and type(row.capacity) == "number"
                 and row.players >= 0 and row.players % 1 == 0
                 and row.capacity > row.players and row.capacity % 1 == 0 then
+                seen[row.id] = true
                 local label = string.format("Server %d · %d/%d players", index, row.players, row.capacity)
                 options[#options + 1] = label
                 nextDestinations[label] = row.id

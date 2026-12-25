@@ -67,33 +67,39 @@ function Directory.Stop()
     generation = generation + 1
     if removing then removing:Disconnect(); removing = nil end
     if failed then failed:Disconnect(); failed = nil end
-    cache, cachedAt = {}, -math.huge
+    cache, cachedAt, fetching = {}, -math.huge, false
     lastJoin, pending = {}, {}
     pcall(function() page:RemoveAsync(game.JobId) end)
 end
 
 function Directory.List()
     if not running then return nil, "Directory is not running" end
-    if os.clock() - cachedAt < CACHE_TIME then return copyRows(cache) end
+    if os.clock() - cachedAt < CACHE_TIME then
+        local fresh = true
+        for _, row in ipairs(cache) do
+            if os.time() - row.updated >= TTL then fresh = false; break end
+        end
+        if fresh then return copyRows(cache) end
+    end
     if fetching then return nil, "Directory refresh in progress" end
     fetching = true
     local epoch = generation
     local ok, rows = pcall(function()
         return page:GetRangeAsync(Enum.SortDirection.Descending, 100)
     end)
-    fetching = false
     if epoch ~= generation or not running then return nil, "Directory stopped" end
+    fetching = false
     if not ok or type(rows) ~= "table" then return nil, "Directory temporarily unavailable" end
     local now = os.time()
     local found = {}
     for _, item in ipairs(rows) do
-        local v = item.value
-        if type(item.key) == "string" and item.key ~= "" and item.key ~= game.JobId
+        local v = type(item) == 'table' and item.value
+        if v and type(item.key) == "string" and #item.key <= 128 and item.key ~= "" and item.key ~= game.JobId
             and type(v) == "table" and type(v.players) == "number" and type(v.capacity) == "number"
-            and type(v.updated) == "number" and v.updated <= now + 5 and now - v.updated <= TTL
+            and type(v.updated) == "number" and v.updated <= now + 5 and now - v.updated < TTL
             and v.players >= 0 and v.players % 1 == 0 and v.capacity > v.players
             and v.capacity % 1 == 0 then
-            found[#found + 1] = {id = item.key, players = v.players, capacity = v.capacity}
+            found[#found + 1] = {id = item.key, players = v.players, capacity = v.capacity, updated = v.updated}
         end
     end
     table.sort(found, function(a, b)
@@ -115,8 +121,10 @@ function Directory.Join(player, serverId)
     local now = os.clock()
     if pending[id] then return false, "Teleport already in progress" end
     if lastJoin[id] and now - lastJoin[id] < COOLDOWN then return false, "Please wait before moving again" end
-    lastJoin[id], pending[id] = now, true
+    local ticket = {}
+    pending[id] = ticket
     local rows, err = Directory.List()
+    if pending[id] ~= ticket then return false, "Request expired" end
     if not rows then pending[id] = nil; return false, err end
     if not running or player.Parent ~= Players then pending[id] = nil; return false, "Request expired" end
     local target
@@ -124,14 +132,19 @@ function Directory.Join(player, serverId)
         if serverId == nil or row.id == serverId then target = row; break end
     end
     if not target then pending[id] = nil; return false, "No available destination" end
-    local opts = Instance.new("TeleportOptions")
-    opts.ServerInstanceId = target.id
+    lastJoin[id] = os.clock()
     local ok = pcall(function()
+        local opts = Instance.new("TeleportOptions")
+        opts.ServerInstanceId = target.id
         TeleportService:TeleportAsync(game.PlaceId, {player}, opts)
     end)
-    if not ok then pending[id] = nil; return false, "Teleport could not start" end
+    if not ok then
+        if pending[id] == ticket then pending[id] = nil end
+        return false, "Teleport could not start"
+    end
+    if pending[id] ~= ticket then return false, "Transfer interrupted" end
     task.delay(COOLDOWN, function()
-        if lastJoin[id] == now then pending[id] = nil end
+        if pending[id] == ticket then pending[id] = nil end
     end)
     return true
 end

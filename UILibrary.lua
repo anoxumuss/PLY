@@ -139,7 +139,7 @@ function Library:CreateWindow(cfg)
                     config.Min,config.Max=lo,hi
                     local r=numeric(config.Rounding,-1)
                     if r>=0 and r<=6 then config.Increment=10^-math.floor(r)
-                    else config.Increment=0 end
+                    else config.Increment=math.max(0,numeric(config.Increment,0)) end
                     local function normalize(v,old)
                         local n=math.clamp(numeric(v,old or lo),lo,hi)
                         if config.Increment>0 then n=math.clamp(math.floor(n/config.Increment+.5)*config.Increment,lo,hi) end

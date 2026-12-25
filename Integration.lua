@@ -115,12 +115,26 @@ local function dictionary(value)
     return true
 end
 
+-- Session state must neither replace a running worker nor survive a restart.
+local transient = {
+    AutoPotionRunning=true, AutoTotemRunning=true, InfSundialRunning=true,
+    TotemLock=true, TotemSummoned=true, LastCycle=true, isFishing=true,
+    BreakStreakCurrent=true, PotionCooldowns=true,
+}
+function M.profileSettings(config)
+    local settings = {}
+    for key, value in pairs(config) do
+        if not transient[key] then settings[key] = value end
+    end
+    return M.copyJSON(settings)
+end
+
 function M.validateProfile(data, current)
     if not dictionary(data) or not jsonTree(data, {}, 0, {left=20000}) then return nil end
     local config = data.Config
     if config == nil then config = data end
     if not dictionary(config) or (data.Var ~= nil and not dictionary(data.Var)) then return nil end
-    local result = M.copyJSON(config)
+    local result = M.profileSettings(config)
     local p = result.SavedPosition
     if p ~= nil and (type(p) ~= "table" or not M.finite(p.x) or not M.finite(p.y) or not M.finite(p.z)) then
         return nil

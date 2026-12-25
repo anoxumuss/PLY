@@ -38,4 +38,23 @@ player.Character={FindFirstChild=function()end,DescendantAdded=char.DescendantAd
 local ok,reason=m(true)
 check(ok==false and type(reason)=="string","new controller limitation reported")
 m(false)
+local source=read("Modules/AutoQuestShady.lua")
+local code=assert(source:match("(local function v14%(%).-)local function v17"))
+local client={FindFirstChild=function(self,key)return self[key] end}
+local storage={WaitForChild=function(_,key,t)assert(t and t<=3);return client end}
+local get=assert(load("local ReplicatedStorage,require=...\n"..code.."return v14"))(storage,function(obj)
+    if obj.fail then error("load failure") end
+    return obj.id
+end)
+local function folder(id)
+    return {FindFirstChild=client.FindFirstChild,DataController={id=id,IsA=function()return true end}}
+end
+check(get()==nil,"absent controller returns promptly")
+client.legacyControllers=folder("primary")
+client.controllers=folder("alternate")
+check(get()=="primary","prefer primary")
+client.legacyControllers.DataController.fail=true
+check(get()=="alternate","fallback after load error")
+client.controllers=nil
+check(get()==nil,"failed primary with absent fallback")
 print(checks.." reported-regression assertions passed")

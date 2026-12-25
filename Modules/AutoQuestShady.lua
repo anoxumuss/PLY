@@ -53,21 +53,17 @@ local function v11(p1)
 	return v13 % 1 == 0 and string.format("%dk", v13) or string.format("%.1fk", v13)
 end
 local function v14()
-	local DataController
-
-	local function v16()
-		DataController = require(ReplicatedStorage:WaitForChild("client"):WaitForChild("legacyControllers"):WaitForChild("DataController"))
-	end
-
-	pcall(v16)
-
-	if not DataController then
-		pcall(function()
-			DataController = require(ReplicatedStorage:WaitForChild("client"):WaitForChild("controllers"):WaitForChild("DataController"))
-		end)
-	end
-
-	return DataController
+    local client = ReplicatedStorage:WaitForChild("client", 3)
+    if not client then return nil end
+    for _, name in ipairs({"legacyControllers", "controllers"}) do
+        local folder = client:FindFirstChild(name)
+        local source = folder and folder:FindFirstChild("DataController")
+        if source and source:IsA("ModuleScript") then
+            local ok, controller = pcall(require, source)
+            if ok and controller then return controller end
+        end
+    end
+    return nil
 end
 local function v17()
 	local ok, result = pcall(function()

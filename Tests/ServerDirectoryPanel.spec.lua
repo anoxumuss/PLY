@@ -60,6 +60,18 @@ endpoint.Parent=rs
 now=12
 failureHandler(player)
 check(section.status:match("Transfer failed"),"asynchronous teleport failure visible")
+endpoint.InvokeServer=function()
+    return {ok=true,servers={{id="",players=0,capacity=4},{id=string.rep("a",129),players=1,capacity=4},
+        {id="valid",players=2,capacity=4},{id="valid",players=2,capacity=4}}}
+end
+panel.Refresh()
+check(#section.options==1,"duplicate and invalid server IDs excluded")
+endpoint.InvokeServer=function()failureHandler(player);return {ok=true,message="Transfer requested."} end
+section.buttons["Join another server"]()
+check(section.status:match("Transfer failed"),"failure beats late successful reply")
+endpoint.InvokeServer=function()return {ok="false",servers={}} end
+panel.Refresh()
+check(section.status=="Request failed.","nonboolean success rejected")
 endpoint.InvokeServer=function()coroutine.yield();return {ok=true,servers={}}end
 local co=coroutine.create(panel.Refresh)
 check(coroutine.resume(co),"request yields")

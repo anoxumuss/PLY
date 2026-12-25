@@ -54,6 +54,31 @@ delayed[1]();check(d.Join(p,"b")==false,"cooldown")
 now=now+31;check(d.Join(p,"b") and selected=="b","explicit selection")
 check(d.Join(player(2),"missing")==false,"invalid destination blocked")
 check(d.Join(nil)==false,"invalid player")
+check(d.Join(player(2),"b"),"missing destination does not consume transfer cooldown")
+now=now+31
+local stamp=now
+function map:GetRangeAsync()
+    return {false, {key=string.rep("x",129),value={players=1,capacity=5,updated=now}},
+        {key="expires",value={players=1,capacity=5,updated=stamp-89}}}
+end
+check(#d.List()==1,"skip malformed rows and long IDs")
+now=now+1
+check(#d.List()==0,"expire cached records at TTL")
+now=now+10
+local original=map.GetRangeAsync
+function map:GetRangeAsync() coroutine.yield();return {} end
+local old=coroutine.create(d.List)
+check(coroutine.resume(old),"old request suspended")
+d.Stop()
+check(d.Start(),"directory restart")
+local fresh=coroutine.create(d.List)
+check(coroutine.resume(fresh) and coroutine.status(fresh)=="suspended","new request allowed during stale lookup")
+local resumed,ignored,reason=coroutine.resume(old)
+check(resumed and ignored==nil and reason=="Directory stopped","stale response ignored")
+local denied,why=d.List()
+check(denied==nil and why=="Directory refresh in progress","old fetch cannot unlock new fetch")
+check(coroutine.resume(fresh),"fresh request completes")
+map.GetRangeAsync=original
 d.Stop();check(removal=="current" and d.List()==nil,"shutdown removes registration")
 game.PrivateServerId="private";check(d.Start()==false,"private servers not listed")
 print(n.." offline server-directory assertions passed")

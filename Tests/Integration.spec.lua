@@ -112,4 +112,17 @@ for _,n in ipairs({"Text","Number","Boolean"}) do
 end
 check(type(depGet("Function"))=="function" and depStatus.Function.state=="ready","function module interface accepted")
 check(depGet("Disabled").Availability=="unavailable" and depStatus.Disabled.state=="unavailable","unavailable module distinguished from ready")
+local live={AutoPotionRunning=true,AutoTotemRunning=true,InfSundialRunning=true,
+    TotemLock=true,TotemSummoned=true,LastCycle="morning",isFishing=true,
+    BreakStreakCurrent=22,PotionCooldowns={A=100},AutoPotionEnabled=false,SelectedPotions={"A"}}
+local saved=M.profileSettings(live)
+local imported=M.validateProfile({Config=live},live)
+for key in pairs(live) do
+    if key~="AutoPotionEnabled" and key~="SelectedPotions" then
+        check(saved[key]==nil and imported[key]==nil,"skip transient "..key)
+    end
+end
+check(saved.AutoPotionEnabled==false and imported.SelectedPotions[1]=="A","user preferences preserved")
+saved.SelectedPotions[1]="B"
+check(live.SelectedPotions[1]=="A" and live.TotemLock,"saving does not mutate session")
 print(tostring(total) .. " offline integration assertions passed")

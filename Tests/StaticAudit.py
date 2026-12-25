@@ -28,6 +28,20 @@ for f in files:
         assert name in names, f"{f.name}: undeclared local module {name}"
 print("Literal local module references: all declared")
 bootstrap = ROOT / "Bootstrap.lua"
+source = bootstrap.read_text()
+manifest = re.findall(r'"(\w+)"', source.split("local names = {", 1)[1].split("}", 1)[0])
+assert len(manifest) == len(names) and set(manifest) == names, "Bootstrap module manifest drift"
+support = re.findall(r'"([^"]+\.lua)"', source.split("local paths = {", 1)[1].split("}", 1)[0])
+expected = {"Integration.lua", "ReferenceGUI.lua", "UILibrary.lua", "Main.client.lua", "Client/ServerDirectoryPanel.lua"}
+assert set(support) == expected and len(support) == len(expected)
+assert all((ROOT / path).is_file() for path in support)
+assert re.search(r'local revision = "[a-f0-9]{40}"', source)
+for path in ROOT.rglob("*.lua"):
+    content = path.read_text(encoding="utf-8")
+    assert content.strip() and not re.search(r"^(?:<<<<<<<|=======|>>>>>>>)|[\x00\ufffd]", content, re.M), path
+    if path.parent.name in {"Client", "Server", "Tests"}:
+        subprocess.run(["texluac", "-p", str(path)], check=True)
+print(f"Bootstrap manifest matches all {len(names)} modules and {len(support)} support scripts; client, server and test files parsed")
 subprocess.run(["texluac", "-p", str(bootstrap)], check=True)
 print("Bootstrap: standard Lua parser accepted; remote execution not tested")
 files.append(ROOT / "ReferenceGUI.lua")

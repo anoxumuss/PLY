@@ -32,7 +32,7 @@ local function dispatch(player, action, destination)
     if inFlight[userId] or (lastRequest[userId] and now - lastRequest[userId] < 2) then
         return response(false, "Please wait before trying again.")
     end
-    lastRequest[userId], inFlight[userId] = now, true
+    lastRequest[userId], inFlight[userId] = now, player
     local ok, result = pcall(function()
         if action == "list" then
             local rows, err = Directory.List()
@@ -47,7 +47,7 @@ local function dispatch(player, action, destination)
         end
         return response(moved == true, moved and "Transfer requested." or err)
     end)
-    inFlight[userId] = nil
+    if inFlight[userId] == player then inFlight[userId] = nil end
     if not ok then return response(false, "Directory temporarily unavailable.") end
     return result
 end

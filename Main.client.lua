@@ -637,10 +637,10 @@ local function setupGUI()
     })
     local finalOptions = {"Shiny", "Sparkling", "Husk", "RainbowCluster", "None"}
     local succeeded, err = pcall(function()
-        local shared = game:GetService("ReplicatedStorage"):WaitForChild("shared")
-        local modules = shared:WaitForChild("modules")
-        local fishing = modules:WaitForChild("fishing")
-        local mutationsModule = fishing:WaitForChild("mutations")
+        local shared = game:GetService("ReplicatedStorage"):WaitForChild("shared", 3)
+        local modules = shared:WaitForChild("modules", 3)
+        local fishing = modules:WaitForChild("fishing", 3)
+        local mutationsModule = fishing:WaitForChild("mutations", 3)
         local module = require(mutationsModule)
         local mutations = module.Mutations or module
         local sortedMutations = {}
@@ -1079,7 +1079,7 @@ local function setupGUI()
             local made, err = Integration.tryStorage(makefolder, profileFolder)
             if not made then warn("[Config] " .. tostring(err)); return false end
         end
-        local configCopy = getgenv().deepCopy(_G.Config)
+        local configCopy = Integration.profileSettings(_G.Config)
         local savedPosCF = _G.Config.SavedPosition
         if savedPosCF then
             if typeof(savedPosCF) == "CFrame" then
