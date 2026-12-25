@@ -1,4 +1,3 @@
--- Offline tests using in-memory stand-ins. No real filesystem operations or Roblox gameplay.
 local Integration = dofile("Integration.lua")
 local originalRequire = require
 local root = {FindFirstChild=function(_, name) return name end}

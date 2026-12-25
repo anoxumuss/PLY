@@ -1,4 +1,3 @@
--- Legacy resource-script support, with explicit reporting for newer controllers.
 local player = game:GetService("Players").LocalPlayer
 local M = {}
 local enabled = false

@@ -1,4 +1,3 @@
--- Simulated, entirely local game-owned server + UI adapter.
 local checks=0
 local function check(ok,label) assert(ok,label);checks=checks+1 end
 local players={PlayerRemoving={Connect=function()end}}

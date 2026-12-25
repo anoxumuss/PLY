@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer or Players.PlayerAdded:Wait()
 

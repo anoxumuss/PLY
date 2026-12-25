@@ -1,4 +1,3 @@
--- PLY UI; user-supplied GUI source, adapted for a local ModuleScript.
 local t1 = {
 	player = "rbxassetid://12120698352",
 	web = "rbxassetid://137601480983962",
@@ -235,6 +234,7 @@ local t2 = {
 
 				ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 				ScreenGui.Name = "PLYNotifyGui"
+                ScreenGui.DisplayOrder = 1000000
                 ScreenGui.ResetOnSpawn=false
 				ScreenGui.Parent = guiRoot
 			end
@@ -250,39 +250,26 @@ local t2 = {
 				Frame.Name = "NotifyLayout"
 				Frame.Parent = guiRoot.PLYNotifyGui
 
-				local n6 = 0
-
-				guiRoot.PLYNotifyGui.NotifyLayout.ChildRemoved:Connect(function()
-					n6 = 0
-
-					for _, v in ipairs(guiRoot.PLYNotifyGui.NotifyLayout:GetChildren()) do
-						TweenService:Create(v, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
-							Position = UDim2.new(0, 0, 1, -((v.Size.Y.Offset + 10) * n6))
-						}):Play()
-						n6 = n6 + 1
-					end
-				end)
-			end
-
-			local n7 = 0
-
-			for _, v in ipairs(guiRoot.PLYNotifyGui.NotifyLayout:GetChildren()) do
-				n7 = -v.Position.Y.Offset + v.Size.Y.Offset + 10
-			end
+                local stack = Instance.new("UIListLayout")
+                stack.SortOrder = Enum.SortOrder.LayoutOrder
+                stack.VerticalAlignment = Enum.VerticalAlignment.Bottom
+                stack.Padding = UDim.new(0,10)
+                stack.Parent = Frame
+                local limit = Instance.new("UISizeConstraint")
+                limit.MaxSize = Vector2.new(330,10000)
+                limit.Parent = Frame
+                Frame.Size = UDim2.new(1,-40,1,-40)
+            end
 
 			local Frame = Instance.new("Frame")
 			local Frame2 = Instance.new("Frame")
 			local UICorner = Instance.new("UICorner")
 			local UIStroke = Instance.new("UIStroke")
-			local Frame3 = Instance.new("Frame")
-			local UICorner2 = Instance.new("UICorner")
-			local ImageLabel = Instance.new("ImageLabel")
 			local Frame4 = Instance.new("Frame")
 			local Frame5 = Instance.new("Frame")
 			local TextLabel = Instance.new("TextLabel")
 			local TextLabel2 = Instance.new("TextLabel")
 			local TextButton = Instance.new("TextButton")
-			local ImageLabel2 = Instance.new("ImageLabel")
 			local TextLabel3 = Instance.new("TextLabel")
 
 			Frame.BackgroundTransparency = 1
@@ -290,7 +277,7 @@ local t2 = {
 			Frame.Size = UDim2.new(1, 0, 0, 64)
 			Frame.Name = "NotifyFrame"
 			Frame.AnchorPoint = Vector2.new(0, 1)
-			Frame.Position = UDim2.new(0, 0, 1, -n7)
+			Frame.LayoutOrder = 1
 			Frame.Parent = guiRoot.PLYNotifyGui.NotifyLayout
 			Frame2.BackgroundColor3 = Color3.fromRGB(26, 27, 32)
 			Frame2.BorderSizePixel = 0
@@ -305,34 +292,15 @@ local t2 = {
 			UIStroke.Thickness = 0.5
 			UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			UIStroke.Parent = Frame2
-			Frame3.BackgroundColor3 = Color3.fromRGB(176, 110, 243)
-			Frame3.BackgroundTransparency = 0.85
-			Frame3.BorderSizePixel = 0
-			Frame3.Position = UDim2.new(0, 10, 0.5, 0)
-			Frame3.AnchorPoint = Vector2.new(0, 0.5)
-			Frame3.Size = UDim2.new(0, 34, 0, 34)
-			Frame3.Name = "IconBox"
-			Frame3.Parent = Frame2
-			UICorner2.CornerRadius = UDim.new(0, 8)
-			UICorner2.Parent = Frame3
-			ImageLabel.Image = "rbxassetid://99236135648613"
-			ImageLabel.BackgroundTransparency = 1
-			ImageLabel.BorderSizePixel = 0
-			ImageLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-			ImageLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
-			ImageLabel.Size = UDim2.new(0.78, 0, 0.78, 0)
-			ImageLabel.ScaleType = Enum.ScaleType.Fit
-			ImageLabel.ImageColor3 = Color3.fromRGB(176, 110, 243)
-			ImageLabel.Parent = Frame3
 			Frame4.BackgroundTransparency = 1
 			Frame4.BorderSizePixel = 0
-			Frame4.Position = UDim2.new(0, 54, 0, 0)
-			Frame4.Size = UDim2.new(1, -64, 1, 0)
+			Frame4.Position = UDim2.new(0, 12, 0, 0)
+			Frame4.Size = UDim2.new(1, -24, 1, 0)
 			Frame4.Name = "ContentFrame"
 			Frame4.Parent = Frame2
 			Frame5.BackgroundTransparency = 1
 			Frame5.BorderSizePixel = 0
-			Frame5.Size = UDim2.new(1, 0, 0, 28)
+			Frame5.Size = UDim2.new(1, 0, 0, 20)
 			Frame5.Position = UDim2.new(0, 0, 0, 8)
 			Frame5.Name = "TopRow"
 			Frame5.Parent = Frame4
@@ -342,8 +310,8 @@ local t2 = {
 			TextLabel.TextSize = 13
 			TextLabel.TextXAlignment = Enum.TextXAlignment.Left
 			TextLabel.BackgroundTransparency = 1
-			TextLabel.Size = UDim2.new(0, 0, 1, 0)
-			TextLabel.AutomaticSize = Enum.AutomaticSize.X
+            local header = TextService:GetTextSize(TextLabel.Text,13,TextLabel.Font,Vector2.new(10000,24)).X
+            TextLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			TextLabel.Parent = Frame5
 			TextLabel.Position = UDim2.new(0, 0, 0, 0)
 			TextLabel2.Font = Enum.Font.GothamMedium
@@ -352,23 +320,19 @@ local t2 = {
 			TextLabel2.TextSize = 12
 			TextLabel2.TextXAlignment = Enum.TextXAlignment.Left
 			TextLabel2.BackgroundTransparency = 1
-			TextLabel2.Size = UDim2.new(1, 0, 1, 0)
-			TextLabel2.Position = UDim2.new(0, TextLabel.TextBounds.X + 6, 0, 0)
+            TextLabel2.TextTruncate = Enum.TextTruncate.AtEnd
 			TextLabel2.Parent = Frame5
 			TextButton.Text = ""
 			TextButton.AnchorPoint = Vector2.new(1, 0.5)
 			TextButton.BackgroundTransparency = 1
-			TextButton.Position = UDim2.new(1, 10, 0.5, 0)
+			TextButton.Position = UDim2.new(1, 0, 0.5, 0)
 			TextButton.Size = UDim2.new(0, 22, 0, 22)
 			TextButton.Name = "CloseBtn"
 			TextButton.Parent = Frame5
-			ImageLabel2.Image = "rbxassetid://9886659671"
-			ImageLabel2.ImageColor3 = Color3.fromRGB(130, 130, 140)
-			ImageLabel2.AnchorPoint = Vector2.new(0.5, 0.5)
-			ImageLabel2.BackgroundTransparency = 1
-			ImageLabel2.Position = UDim2.new(0.5, 0, 0.5, 0)
-			ImageLabel2.Size = UDim2.new(0.65, 0, 0.65, 0)
-			ImageLabel2.Parent = TextButton
+            TextButton.Text = "×"
+            TextButton.TextColor3 = Color3.fromRGB(183,183,196)
+            TextButton.Font = Enum.Font.GothamMedium
+            TextButton.TextSize = 18
 			TextLabel3.Font = Enum.Font.Gotham
 			TextLabel3.Text = v50.Content
 			TextLabel3.TextColor3 = Color3.fromRGB(160, 160, 175)
@@ -377,18 +341,25 @@ local t2 = {
 			TextLabel3.TextYAlignment = Enum.TextYAlignment.Top
 			TextLabel3.BackgroundTransparency = 1
 			TextLabel3.TextWrapped = true
-			TextLabel3.Position = UDim2.new(0, 0, 0, 28)
-			TextLabel3.Size = UDim2.new(1, 0, 0, 14)
-			TextLabel3.Parent = Frame4
-			TextLabel3.Size = UDim2.new(1, 0, 0, 14 + 14 * (TextLabel3.TextBounds.X // math.max(1,TextLabel3.AbsoluteSize.X)))
-
-			local v74 = TextLabel3.AbsoluteSize.Y + 28 + 16
-
-			if v74 < 60 then
-				v74 = 60
-			end
-
-			Frame.Size = UDim2.new(1, 0, 0, v74)
+            TextLabel3.Position = UDim2.new(0,0,0,31)
+            TextLabel3.Parent = Frame4
+            local lastWidth
+            local function fitNotice()
+                local available=math.max(1,math.min(330,Frame.Parent.AbsoluteSize.X)-24)
+                if lastWidth==available then return end
+                lastWidth=available
+                local h=TextService:GetTextSize(TextLabel3.Text,12,TextLabel3.Font,Vector2.new(available,10000)).Y
+                TextLabel3.Size=UDim2.new(1,0,0,h+4)
+                Frame.Size=UDim2.new(1,0,0,math.max(60,47+h))
+                local w=math.min(header+3,math.max(1,available-28))
+                TextLabel.Size=UDim2.new(0,w,1,0)
+                TextLabel2.Position=UDim2.new(0,w+5,0,0)
+                TextLabel2.Size=UDim2.new(0,math.max(0,available-w-33),1,0)
+            end
+            fitNotice()
+            Frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+                if Frame.Parent then fitNotice() end
+            end)
 
 			local u75 = false
 
@@ -736,7 +707,8 @@ t2.Window = function(p22, p23)
 	Frame11.BackgroundTransparency = 1
 	Frame11.BorderSizePixel = 0
 	Frame11.Position = UDim2.new(0, 3, 1, -3)
-	Frame11.Size = UDim2.new(1, -18, 0, 40)
+	Frame11.Size = UDim2.new(1, -6, 0, 40)
+    Frame11.ClipsDescendants = true
 	Frame11.Parent = Frame4
 	Frame11.ZIndex = 100
 
@@ -776,14 +748,15 @@ t2.Window = function(p22, p23)
 		v115 = string.sub(Name, 1, 3) .. "***"
 	end
 
-	TextLabel5.Text = "Welcome, " .. v115
+	TextLabel5.Text = "Welcome,\n" .. v115
 	TextLabel5.TextColor3 = Color3.fromRGB(180, 180, 180)
 	TextLabel5.TextSize = 11
 	TextLabel5.TextXAlignment = Enum.TextXAlignment.Left
 	TextLabel5.BackgroundTransparency = 1
-	TextLabel5.Position = UDim2.new(0, 38, 0, 0)
-	TextLabel5.Size = UDim2.new(1, -38, 1, 0)
-	TextLabel5.TextTruncate = Enum.TextTruncate.None
+	TextLabel5.Position = UDim2.new(0, 33, 0, 0)
+	TextLabel5.Size = UDim2.new(1, -35, 1, 0)
+	TextLabel5.TextWrapped = true
+    TextLabel5.TextTruncate = Enum.TextTruncate.AtEnd
 	TextLabel5.Parent = Frame11
 
 	local ScrollingFrame = Instance.new("ScrollingFrame")

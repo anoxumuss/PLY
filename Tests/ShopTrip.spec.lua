@@ -1,4 +1,3 @@
--- Simulated world and dialog. No network calls.
 local n=0
 local function check(ok,label)assert(ok,label);n=n+1 end
 local f=assert(io.open("Modules/Shop.lua"))

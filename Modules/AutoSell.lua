@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalPlayer = Players.LocalPlayer
@@ -360,57 +358,58 @@ local function v57()
 		end
 
 		if not u7 or not idle or not u9 or not idle2 then
-			pcall(function()
-				local Character = LocalPlayer.Character
-				local HumanoidRootPart = Character and Character:FindFirstChild("HumanoidRootPart")
+            local tools=_G.getMod("Utils")
+            local release=_G.Config and _G.Config.AutoSell and tools.ReserveBackground("Auto Sell")
+            if release then
+                local origin,originalRoot
+                pcall(function()
+                    local Character = LocalPlayer.Character
+                    local HumanoidRootPart = Character and Character:FindFirstChild("HumanoidRootPart")
 
-				if HumanoidRootPart then
-					local AutoCast = _G.Config and _G.Config.AutoCast
+                    if HumanoidRootPart then
+                        origin=HumanoidRootPart.CFrame
+                        originalRoot=HumanoidRootPart
+                        if not u7 or not idle then
+                            HumanoidRootPart.CFrame = CFrame.new(466, 151, 229)
+                            task.wait(1.5)
 
-					if _G.Config then
-						_G.Config.AutoCast = false
-					end
+                            local npcs2 = workspace:FindFirstChild("world") and workspace.world:FindFirstChild("npcs")
+                            local MarcMerchant = npcs2 and npcs2:FindFirstChild("Marc Merchant")
 
-					local CFrame_ = HumanoidRootPart.CFrame
+                            if MarcMerchant then
+                                local marcMerchant, v75 = v41(MarcMerchant, "Marc Merchant")
 
-					if not u7 or not idle then
-						HumanoidRootPart.CFrame = CFrame.new(466, 151, 229)
-						task.wait(1.5)
+                                u7 = marcMerchant
+                                idle = v75
+                            end
+                        end
 
-						local npcs2 = workspace:FindFirstChild("world") and workspace.world:FindFirstChild("npcs")
-						local MarcMerchant = npcs2 and npcs2:FindFirstChild("Marc Merchant")
+                        if _G.Config and _G.Config.AutoSell and LocalPlayer.Character==Character and (not u9 or not idle2) then
+                            HumanoidRootPart.CFrame = CFrame.new(-2997, -1023, 6067)
+                            task.wait(1.5)
 
-						if MarcMerchant then
-							local marcMerchant, v75 = v41(MarcMerchant, "Marc Merchant")
+                            local npcs2 = workspace:FindFirstChild("world") and workspace.world:FindFirstChild("npcs")
+                            local ShadyMerchant = npcs2 and npcs2:FindFirstChild("Shady Merchant")
 
-							u7 = marcMerchant
-							idle = v75
-						end
-					end
+                            if ShadyMerchant then
+                                local shadyMerchant, v79 = v41(ShadyMerchant, "Shady Merchant")
 
-					if not u9 or not idle2 then
-						HumanoidRootPart.CFrame = CFrame.new(-2997, -1023, 6067)
-						task.wait(1.5)
+                                u9 = shadyMerchant
+                                idle2 = v79
+                            end
+                        end
 
-						local npcs2 = workspace:FindFirstChild("world") and workspace.world:FindFirstChild("npcs")
-						local ShadyMerchant = npcs2 and npcs2:FindFirstChild("Shady Merchant")
-
-						if ShadyMerchant then
-							local shadyMerchant, v79 = v41(ShadyMerchant, "Shady Merchant")
-
-							u9 = shadyMerchant
-							idle2 = v79
-						end
-					end
-
-					HumanoidRootPart.CFrame = CFrame_
-					task.wait(0.3)
-
-					if AutoCast ~= nil and _G.Config then
-						_G.Config.AutoCast = AutoCast
-					end
-				end
-			end)
+                        task.wait(0.3)
+                    end
+                end)
+                pcall(function()
+                    local current=LocalPlayer.Character
+                    if origin and current and current:FindFirstChild("HumanoidRootPart")==originalRoot then
+                        originalRoot.CFrame=origin
+                    end
+                end)
+                release()
+            end
 		end
 
 		if not u7 or not idle then
@@ -431,7 +430,6 @@ local function v57()
 	end)
 end
 
-task.spawn(v57)
 
 local function v84()
 	if u7 and u7.Parent and idle and idle.Parent then

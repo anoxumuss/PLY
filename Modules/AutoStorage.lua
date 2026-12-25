@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -43,28 +41,6 @@ local t1 = {
 	matrix = true
 }
 
-local function v10()
-	local AutoCast = _G.Config and _G.Config.AutoCast
-	local equipRod = _G.Config and _G.Config.equipRod
-
-	if _G.Config then
-		_G.Config.equipRod = false
-		_G.Config.AutoCast = false
-	end
-
-	return AutoCast, equipRod
-end
-local function v13(p1, p2)
-	if _G.Config then
-		if p2 ~= nil then
-			_G.Config.equipRod = p2
-		end
-
-		if p1 ~= nil then
-			_G.Config.AutoCast = p1
-		end
-	end
-end
 local function v14()
 	local ok, result = pcall(function()
 		return Players.LocalPlayer.PlayerGui.hud.safezone.worldstatuses["1_adminevent"].label.Text
@@ -87,37 +63,23 @@ local function v18()
 		return
 	end
 
-	u4 = true
-
-	local u19
-	local u20
-
-	task.spawn(function()
-		local ok, result = pcall(function()
-			local v23 = not clone or not clone.Parent
-
-			if v23 then
-				local v24, v25 = v10()
-
-				u19 = v24
-				u20 = v25
-				pcall(function()
-					local Character = Players.LocalPlayer.Character
-
-					if Character then
-						local Humanoid = Character:FindFirstChildOfClass("Humanoid")
-
-						task.wait(0.2)
-
-						if Humanoid then
-							Humanoid:UnequipTools()
-						end
-
-						task.wait(1.5)
-					end
-				end)
-			end
-
+    local tools=_G.getMod("Utils")
+    local release=tools.ReserveBackground("Auto Fish Storage")
+    if not release then return end
+    u4=true
+    task.spawn(function()
+        local original,character
+        local ok,result=pcall(function()
+            if not clone or not clone.Parent then
+                character=Players.LocalPlayer.Character
+                local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+                original=character and character:FindFirstChildOfClass("Tool")
+                if humanoid and original then
+                    humanoid:UnequipTools()
+                    task.wait(1.5)
+                end
+                if character~=Players.LocalPlayer.Character then return end
+            end
 			local ok, result = pcall(function()
 				local Net = require(ReplicatedStorage.packages.Net)
 				local DataController = require(ReplicatedStorage.client.legacyControllers.DataController)
@@ -193,7 +155,7 @@ local function v18()
 						while u5 do
 							local Character2 = LocalPlayer.Character
 
-							if Character2 then
+							if Character2 and Character2==Character then
 								local HumanoidRootPart2 = Character2:FindFirstChild("HumanoidRootPart")
 								local Humanoid = Character2:FindFirstChildOfClass("Humanoid")
 
@@ -289,30 +251,15 @@ local function v18()
 				warn("[AutoStorage] Inner error: " .. tostring(result))
 			end
 
-			if v23 then
-				task.spawn(function()
-					v13(u19, u20)
-
-					local Backpack = Players.LocalPlayer:FindFirstChild("Backpack")
-
-					if Backpack then
-						local Rod = Backpack:FindFirstChild("Rod") or Backpack:FindFirstChildOfClass("Tool")
-
-						if Rod then
-							local Character = Players.LocalPlayer.Character
-
-							if Character then
-								local Humanoid = Character:FindFirstChildOfClass("Humanoid")
-
-								if Humanoid then
-									Humanoid:EquipTool(Rod)
-								end
-							end
-						end
-					end
-				end)
-			end
-		end)
+        end)
+        pcall(function()
+            local pack=Players.LocalPlayer:FindFirstChild("Backpack")
+            if original and pack and original.Parent==pack and Players.LocalPlayer.Character==character
+                and not character:FindFirstChildOfClass("Tool") then
+                original.Parent=character
+            end
+        end)
+        release()
 
 		if not ok then
 			warn("[AutoStorage] Error: " .. tostring(result))
@@ -351,7 +298,6 @@ local function v67()
         if not ok then warn("[PLY Storage] "..err)end
     end)
 end
--- Match a single recognized event, even when its display includes a countdown.
 local function selectedEvent(label, selected)
     if type(label)~="string" or type(selected)~="table" then return nil end
     local text=label:lower():gsub("<[^>]*>",""):gsub("%s+"," ")
@@ -430,7 +376,6 @@ local function v68()
                         end)
                     end)
                 elseif ended then
-                    -- Missing GUI or changed selections must not rearm a sale.
                     u8=nil
                 end
 

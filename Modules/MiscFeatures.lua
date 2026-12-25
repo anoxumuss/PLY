@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -383,7 +381,6 @@ local function v41(value)
             change(terrain,property,0)
         end
         change(Lighting,"GlobalShadows",false)
-        -- Fog is owned by the separate Remove Fog toggle.
         connection4=workspace.DescendantAdded:Connect(v40)
         lightingConnection=Lighting.DescendantAdded:Connect(v40)
         for _,object in ipairs(workspace:GetDescendants())do v40(object)end

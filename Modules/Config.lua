@@ -110,8 +110,6 @@ _G.__var = {
     lastSkipTime = os.time()
 }
 
--- One profile service, installed by Main after the local UI is initialized.
--- Keep legacy module method names so callers use the same validated format.
 local Integration = require(script.Parent.Parent:FindFirstChild("Integration"))
 local function environment()
     if type(getgenv) == "function" then

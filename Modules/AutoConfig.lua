@@ -1,4 +1,3 @@
--- Local profile compatibility adapter. All profile I/O uses the local namespace.
 local Integration = require(script.Parent.Parent:FindFirstChild("Integration"))
 local folder = "NewFishLocalConfigs/"
 local function getConfigs()

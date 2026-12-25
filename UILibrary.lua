@@ -1,5 +1,3 @@
--- PLY compatibility facade for the user-supplied ReferenceGUI module.
--- Only local GUI instances are involved. Programmatic updates are silent.
 local Integration=require(script.Parent:FindFirstChild("Integration"))
 local Original=require(script.Parent:FindFirstChild("ReferenceGUI"))
 local Library={Name="PLY",Unloaded=true}
@@ -19,14 +17,106 @@ end
 local function alive(w)
     return w.Instance and w.Instance.Parent~=nil
 end
-local function emit(w,callback,value,check)
-    if type(callback)~="function" or not alive(w) then return end
-    local safe=clone(value)
+local function dispatcher(window,notify)
+    local active={}
+    local function blocker(entry,internal)
+        local needs=entry.needs
+        if not needs then return end
+        if (needs.movement or needs.dialog or needs.tool) and window.BackgroundOwner then
+            local holder=window.BackgroundOwner()
+            if holder then return holder end
+        end
+        if needs.tool and needs.tool~="rod" and window.ToolBusy and window.ToolBusy() then
+            return "fishing or crate opening"
+        end
+        if not internal and (needs.movement or needs.dialog) and window.ShopBusy and window.ShopBusy() then
+            return "a shop transaction"
+        end
+        for _,owner in ipairs(active) do
+            if owner~=entry and (owner.running or (owner.hold and owner.control.Value)) then
+                for key,mode in pairs(needs) do
+                    local held=owner.needs[key]
+                    if held and (held~=mode or mode==true) then return owner.title end
+                end
+            end
+        end
+    end
+    local shop={needs={movement="shop",dialog="shop"}}
+    local maintenance={needs={movement=true,dialog=true,tool="rod"}}
+    function window.BackgroundConflict()
+        return blocker(maintenance,false)
+    end
+    local bait={needs={tool="rod"}}
+    function window.BaitConflict()
+        return blocker(bait,true)
+    end
+    function window.ShopConflict()
+        return blocker(shop,true)
+    end
+    function window.SyncActivity()
+        if not alive(window) or not _G.Config then return end
+        for _,entry in ipairs(active) do
+            if entry.key and entry.control.Value and not entry.running and _G.Config[entry.key]==false then
+                entry.control:Set(false)
+                notify(entry.title.." turned off. Its task stopped.")
+            end
+        end
+    end
     task.spawn(function()
-        if not alive(w) or (check and not check()) then return end
-        local ok,err=pcall(callback,safe)
-        if not ok then warn("[PLY GUI] callback failed: "..tostring(err)) end
+        while alive(window) and task.wait(.75) do window.SyncActivity() end
     end)
+    return function(kind,control,config,permitted)
+        local callback=config.Callback
+        local entry={key=config.StateKey,hold=kind=="Toggle" and not config.Momentary,title=config.Title,control=control,needs=config.Resources,group=config.SwitchGroup}
+        if entry.needs or entry.group then
+            entry.needs=entry.needs or {}
+            active[#active+1]=entry
+        end
+        local revision=0
+        local function invalidate() revision=revision+1 end
+        local function submit(value,previous)
+            if type(callback)~="function" then return end
+            local stopping=kind=="Toggle" and value==false
+            if kind=="Button" and entry.running then return end
+            local other=not stopping and blocker(entry)
+            if other then
+                if kind~="Button" then control:Set(previous) end
+                local verb=kind=="Toggle" and " stayed off because " or " was skipped because "
+                notify(entry.title..verb..other.." is active.")
+                return
+            end
+            local switched
+            if entry.group and value==true then
+                for _,peer in ipairs(active) do
+                    if peer~=entry and peer.group==entry.group and peer.control.Value then switched=peer end
+                end
+            end
+            invalidate()
+            local token=revision
+            local safe=clone(value)
+            entry.running=token
+            task.spawn(function()
+                local ok,err=true,nil
+                if token==revision and alive(window) then
+                    if stopping or permitted() then
+                        ok,err=pcall(callback,safe)
+                    elseif kind~="Button" then
+                        control:Set(previous)
+                    end
+                end
+                if entry.running==token then entry.running=nil end
+                if not alive(window) then return end
+                if not ok then
+                    if kind=="Toggle" and token==revision then control:Set(previous) end
+                    notify(entry.title.." could not finish. Check its status before retrying.")
+                    warn("[PLY GUI] callback failed: "..tostring(err))
+                elseif switched and not switched.control.Value and control.Value then
+                    notify(switched.title.." turned off because "..entry.title.." is on.")
+                end
+            end)
+        end
+        return submit,invalidate
+    end
 end
 local function numeric(v,fallback)
     local n=tonumber(v)
@@ -41,6 +131,9 @@ function Library:CreateWindow(cfg)
         Image="6340513838",Icon="rbxassetid://6340513838",Version=3,
     })
     local w={Instance=original.Instance,Body=original.Body,Header=original.Header,Search=original.Search}
+    local dispatch=dispatcher(w,function(message)
+        Library:SetNotification({Title="PLY",Description="Activity",Content=message,Delay=5})
+    end)
     local function clear()
         if Library.ActiveWindow==w then Library.ActiveWindow=nil;Library.Unloaded=true end
     end
@@ -60,8 +153,6 @@ function Library:CreateWindow(cfg)
             function tab:Lock() self.Locked=true end
             function tab:Unlock() self.Locked=false end
             function tab:AddSection(title,open,side,locked)
-                -- Reference UI uses a single scrolling column; side is accepted for
-                -- existing callers, intentionally not used to redraw its original layout.
                 title=type(title)=="table" and title.Title or title
                 local native=nativeTab:AddSection(Integration.displayText(title),open~=false)
                 local section=setmetatable({Instance=native.Instance,Header=native.Header,Locked=locked==true},{
@@ -77,10 +168,10 @@ function Library:CreateWindow(cfg)
                     return alive(w) and not (tab.Locked or section.Locked or control.Locked)
                 end
                 local function make(kind,config,normalize)
-                    local callback=config.Callback
                     local control={Locked=false,Value=nil}
                     local raw
                     config.CanInteract=function()return permitted(control)end
+                    local submit,invalidate=dispatch(kind,control,config,config.CanInteract)
                     local function display(value)
                         if kind=="Toggle" then raw:Set(value,true,true)
                         elseif kind~="Button" then raw:Set(value,true)
@@ -92,11 +183,12 @@ function Library:CreateWindow(cfg)
                             if kind~="Button" then display(control.Value) end
                             return
                         end
+                        local previous=control.Value
                         if kind~="Button" then
                             control.Value=clone(normalize(value))
                         end
                         local out=kind=="Button" and nil or control.Value
-                        emit(w,callback,out,function()return permitted(control)end)
+                        submit(out,previous)
                     end
                     raw=native["Add"..kind](native,config)
                     assert(type(raw)=="table","Original GUI did not return "..kind)
@@ -105,11 +197,13 @@ function Library:CreateWindow(cfg)
                     control.Track=raw.Track
                     function control:Set(value)
                         if kind=="Button" then display(value);return end
+                        invalidate()
                         local result=normalize(value,self.Value)
                         self.Value=clone(result)
                         display(result)
                         self.Value=clone(raw.Value)
                     end
+                    control.CancelPending=invalidate
                     control.SetValue=control.Set
                     function control:GetValue()return clone(self.Value)end
                     function control:Lock()
@@ -127,8 +221,6 @@ function Library:CreateWindow(cfg)
                 end
                 function section:AddToggle(config)
                     config=opts(config);config.Default=config.Default==true
-                    -- Existing project uses toggle callbacks only, not the reference's
-                    -- separate keybind/color persistence. Avoid importing parallel config.
                     config.Keybind=false;config.Colorpicker=false
                     return make("Toggle",config,function(v)return v==true end)
                 end
@@ -165,6 +257,7 @@ function Library:CreateWindow(cfg)
                     config.Options=options;config.Default=normalize(config.Default)
                     local control=make("Dropdown",config,normalize)
                     function control:Refresh(values,selection)
+                        self.CancelPending()
                         options=Integration.normalizeOptions(values)
                         local chosen=selection
                         if chosen==nil then chosen=self.Value end

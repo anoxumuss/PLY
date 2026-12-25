@@ -1,4 +1,3 @@
--- Local-only integration utilities; no Roblox game APIs or external requests.
 local M = {}
 
 function M.newLoader(allowed, findModule, requireLocal, report)
@@ -43,8 +42,6 @@ function M.newLoader(allowed, findModule, requireLocal, report)
     return get, cache, status
 end
 
--- A partially initialized client can hold live connections. Do not blindly
--- start another copy or reset its shared configuration in the same session.
 function M.claimSession(env)
     if type(env) ~= "table" or env.NewFishLocalSession ~= nil then return nil end
     local entry = {state = "initializing"}
@@ -82,8 +79,6 @@ function M.copyJSON(value, ancestors, depth)
     return out
 end
 
--- Import validation is stricter than export copying: don't silently truncate
--- malformed input or accept arrays where settings dictionaries are expected.
 local function jsonTree(value, ancestors, depth, budget)
     budget.left = budget.left - 1
     if budget.left < 0 or depth > 24 then return false end
@@ -115,7 +110,6 @@ local function dictionary(value)
     return true
 end
 
--- Session state must neither replace a running worker nor survive a restart.
 local transient = {
     AutoPotionRunning=true, AutoTotemRunning=true, InfSundialRunning=true,
     TotemLock=true, TotemSummoned=true, LastCycle=true, isFishing=true,
@@ -139,8 +133,6 @@ function M.validateProfile(data, current)
     if p ~= nil and (type(p) ~= "table" or not M.finite(p.x) or not M.finite(p.y) or not M.finite(p.z)) then
         return nil
     end
-    -- Loading a profile must not introduce unknown setting keys or change
-    -- the type of an existing setting. SavedPosition is the nullable exception.
     if current ~= nil then
         if type(current) ~= "table" then return nil end
         for k, v in pairs(result) do
@@ -156,8 +148,6 @@ function M.validateProfile(data, current)
     return result, M.copyJSON(data.Var or {})
 end
 
--- File adapters may return nil on success; an explicit false or exception is
--- a failure. Keep callers from recording false success metadata.
 function M.tryStorage(op, ...)
     if type(op) ~= "function" then return false, "storage operation unavailable" end
     local ok, result, detail = pcall(op, ...)
@@ -174,7 +164,6 @@ function M.listProfiles(files, includeDefault)
             if M.profileName(name) then candidates[#candidates + 1] = name end
         end
     end
-    -- Process actual filenames in a deterministic order before deduplication.
     table.sort(candidates)
     for _, name in ipairs(candidates) do
         local folded = name:lower()

@@ -46,7 +46,7 @@ check(user.SavedQualityLevel==1,"overlapping boost keeps low quality")
 funcs.boost(false)
 check(user.SavedQualityLevel==7 and render.QualityLevel==8,"last override restores quality")
 local autos=read("Modules/Autos.lua")
-a=assert(autos:find("    local repairBusy=false",1,true));b=assert(autos:find("-- Removed unsolicited",a,true))
+a=assert(autos:find("    local repairBusy=false",1,true));b=assert(autos:find('p4:AddButton({\n\t\tTitle = "Collect Treasure"',a,true))
 local callbacks={}
 local tool={Name="Treasure Map",IsA=function(_,name)return name=="Tool"end}
 local character={FindFirstChild=function(_,name)if name=="Treasure Map"then return tool end end}

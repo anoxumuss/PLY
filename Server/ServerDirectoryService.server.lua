@@ -1,4 +1,3 @@
--- For authorized use in the trusted server code of your own game.
 local RunService = game:GetService("RunService")
 assert(RunService:IsServer(), "ServerDirectoryService must run on a game server")
 local Players = game:GetService("Players")

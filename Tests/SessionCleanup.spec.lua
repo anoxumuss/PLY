@@ -1,4 +1,3 @@
--- Exercise delayed callbacks without a running game.
 local n=0
 local function check(ok,label) assert(ok,label); n=n+1 end
 local function section(path,a,b)
@@ -80,7 +79,6 @@ opened,equipped=simulate(true,function(c) c.AutoBuyBait=false end)
 check(opened==0 and equipped==0,"cancelled during delay")
 check(simulate(true,function(c) c.AutoOpenBaitCrate=false end)==0,"disabled during delay")
 check(simulate(true,function(c) c.AutoOpenBait=true end)==0,"inventory opener takes ownership of purchases")
--- Each release must survive failures in earlier cleanup handlers.
 local restored={}
 local function track(name)
     return function(on)

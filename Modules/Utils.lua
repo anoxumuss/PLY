@@ -1,8 +1,24 @@
 local Utils = {}
 
--- The character has one equipped-tool slot. A queued opening may delay the
--- next cast, but must never interrupt an existing cast or block its updates.
 local toolOwner, waiting, nextTurn = nil, nil, 0
+local background
+function Utils.BackgroundOwner()
+    return background
+end
+function Utils.ReserveBackground(name)
+    local reason=background or (Utils.BackgroundConflict and Utils.BackgroundConflict())
+    if not reason and (toolOwner or waiting) then reason="crate opening" end
+    if not reason and ((Utils.CastActive and Utils.CastActive()) or _G.IsReeling) then reason="fishing" end
+    if reason then
+        if Utils.ActivityNotice then Utils.ActivityNotice(name.." skipped this turn because "..reason.." is active.") end
+        return nil
+    end
+    background=name
+    local released=false
+    return function()
+        if not released then background=nil;released=true end
+    end
+end
 function Utils.BaitToolBusy()
     return toolOwner ~= nil
 end
@@ -19,14 +35,14 @@ local function catchActive(player, character)
     return tool and (tool:FindFirstChild("bobber") or tool:FindFirstChild("Bobber"))
 end
 function Utils.WithBaitTurn(player, character, valid, run)
-    if waiting or toolOwner or os.clock()<nextTurn then return false,"busy" end
+    if background or waiting or toolOwner or os.clock()<nextTurn then return false,"busy" end
     local ticket={}
     waiting=ticket
     local function allowed()
         return player.Character==character and valid()
     end
     local function safe()
-        return allowed() and not catchActive(player,character)
+        return allowed() and not (Utils.BaitConflict and Utils.BaitConflict()) and not catchActive(player,character)
     end
     local ok,result=pcall(function()
         while allowed() do
@@ -42,14 +58,12 @@ function Utils.WithBaitTurn(player, character, valid, run)
     if waiting==ticket then waiting=nil end
     if toolOwner==ticket then
         toolOwner=nil
-        -- Let the rod regain the slot before accepting another request.
         nextTurn=os.clock()+.5
     end
     if not ok then warn("[PLY] Bait tool cleanup: "..tostring(result));return false,"error" end
     return result==true
 end
 
--- Catalogs may contain named entries, array entries, or both.
 function Utils.CatalogNames(entries)
     local names, seen = {}, {}
     if type(entries) ~= "table" then return names end
@@ -68,8 +82,6 @@ end
 function Utils.DetectExecutor()
     return "Local"
 end
--- Copy data graphs, including cycles and shared references. A plain copy is
--- intentional: protected or executable metatables are not transported.
 function Utils.DeepCopy(original)
     if type(original) ~= "table" then return original end
     local seen, pending = {}, {original}
@@ -140,8 +152,6 @@ function Utils.FormatSeconds(secs)
         return unit(num, "second")
     end
 end
--- Prompt-host positions in the supplied place snapshot. These are display
--- anchors, not safe landing points or guarantees that a vendor is available.
 local shopAnchors = {
     ["Basic Diving Gear"] = {369.17,132.51,249.74},
     ["Fast Rod"] = {447.18,148.23,220.19},
@@ -162,8 +172,6 @@ function Utils.ShopAnchor(name)
     if p then return Vector3.new(p[1],p[2],p[3]) end
 end
 
--- Match whole labels. A model-hosted prompt belongs to that model, not
--- the first arbitrary part of a larger shop or a similarly named tool.
 function Utils.ShopDisplay(world, player, name)
     if type(name) ~= "string" or name == "" then return nil, nil end
     local folder = world and world:FindFirstChild("interactables")
@@ -197,8 +205,6 @@ function Utils.ShopDisplay(world, player, name)
     end
     return best, prompt
 end
--- Published locations are navigation hints only. Do not feed them into
--- ShopAnchor: an island entrance is not proof that an item is on sale.
 local guideLocations = {
     ["Advanced Diving Gear"] = {-787,133,-3104, "Vendor", "Desolate Deep buoy"},
     ["Advanced Glider"] = {19939,1142,5544, "Vendor", "Northern Summit tent"},

@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalPlayer = game:GetService("Players").LocalPlayer
 
@@ -183,8 +181,6 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 				local prompt = over:FindFirstChild("prompt") or over:FindFirstChild("rodprompt")
 
 				if prompt then
-                    -- A pending game confirmation belongs to the game.
-                    -- Do not cancel it or destroy it when a purchase is unconfirmed.
                     return
                 end
 			end
@@ -309,8 +305,23 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
         return string.format("%s • %s  (%.1f, %.1f, %.1f)",kind,label,point.X,point.Y,point.Z)
     end
     local travelling, purchaseBusy = false, false
+    local window=Speed_Library and Speed_Library.ActiveWindow
+    if window then
+        window.ShopBusy=function() return travelling or purchaseBusy end
+    end
+    local blockedBy,blockedAt=nil,-math.huge
+    local function shopBlocked()
+        local reason=window and window.ShopConflict and window.ShopConflict()
+        if reason and (blockedBy~=reason or os.clock()-blockedAt>30) then
+            blockedBy,blockedAt=reason,os.clock()
+            Speed_Library:SetNotification({Title="PLY",Description="Activity",
+                Content="Shop actions paused because "..reason.." is active.",Delay=5})
+        end
+        if not reason then blockedBy=nil end
+        return reason
+    end
     local function travelButton(section, title, selection, refresh)
-        section:AddButton({Title=title,Content="Travel only. Use the normal prompt on arrival.",Callback=function()
+        section:AddButton({Title=title,Resources={movement="shop",dialog="shop",checkout=true},Content="Travel only. Use the normal prompt on arrival.",Callback=function()
             local function notify(message)
                 if Speed_Library then
                     Speed_Library:SetNotification({Title="Shop travel",Content=message,Delay=6})
@@ -349,15 +360,13 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
             notify(ok and message or "Could not complete travel. Check the location and try again.")
         end})
     end
-    -- Single-click trips use the live vendor's native dialog. Navigation
-    -- coordinates are never a substitute for an actual matching display.
     local function buyTrip(name, amount)
         local function notify(message)
             if Speed_Library then
                 Speed_Library:SetNotification({Title="Shop",Content=message,Delay=6})
             else warn(message) end
         end
-        if travelling or purchaseBusy then return nil,"busy" end
+        if travelling or purchaseBusy or shopBlocked() then return nil,"busy" end
         if type(name)~="string" or name=="" then notify("Select an item first."); return false end
         amount=tonumber(amount)
         if not amount or amount%1~=0 or amount<1 or amount>1000 then
@@ -458,7 +467,6 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
             if quantity and quantity:IsA("TextBox") and quantity.Visible then
                 quantity.Text=tostring(amount)
             end
-            -- The game attaches Activated after parenting the dialog.
             task.wait(.15)
             local function stillMatches()
                 if not same() or dialog()~=window or window:FindFirstChild("question")~=question
@@ -488,7 +496,6 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
                 if #handlers==1 then trigger=handlers[1] end
             end
             if not trigger then return "Runtime cannot activate the game confirmation." end
-            -- Dispatch only once. An unknown result must never cause a retry.
             task.spawn(function()
                 if stillMatches() and window:FindFirstChild("confirm")==confirm and confirm.Active and confirm.Visible then
                     local ok,err=pcall(trigger)
@@ -543,9 +550,8 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
             if not ok then warn("[PLY Shop] "..tostring(err)) end
         end)
     end
-    -- NPC checkouts use their existing game-specific remote contracts.
     local function vendorAction(point, action)
-        if travelling or purchaseBusy then return nil,"busy" end
+        if travelling or purchaseBusy or shopBlocked() then return nil,"busy" end
         local char=LocalPlayer.Character
         local root=char and char:FindFirstChild("HumanoidRootPart")
         if not point or not root or root.Anchored then return false,"Vendor location unavailable." end
@@ -644,6 +650,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
             return false,"Invalid purchase."
         end
         category=purchaseCategory(name,category)
+        if travelling or purchaseBusy or (shopBlocked and shopBlocked()) then return false,"Shop is busy." end
         purchaseBusy=true
         local completed=0
         local ok,reason=xpcall(function()
@@ -663,7 +670,6 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
                 end
                 return total
             end
-            -- Check the game's own current requirements, not guessed price/type rules.
             local allowed,message,metadata=utils.CanPurchase(LocalPlayer,category,name)
             if not allowed then error(message or "The game does not allow this purchase.",0)end
             if type(metadata)~="table" then error("Purchase metadata unavailable.",0)end
@@ -770,12 +776,12 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 	})
 	p2:AddButton({
-		Title = "Buy Bait Crate",
+		Title = "Buy Bait Crate", Resources={movement="shop",dialog="shop",checkout=true},
 		Content = "Visit the vendor, automatically confirm once, then return.",
         Callback = function() buyTrip(u15,n1) end
 	})
 	p2:AddButton({
-		Title = "Open Prompt (Dialog)",
+		Title = "Open Prompt (Dialog)", Resources={movement="shop",dialog="shop",checkout=true},
 		Content = "Open the standard purchase dialog.",
 		Callback = function()
 			if u15 then
@@ -789,7 +795,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		Title = "Auto Buy Bait (NPC)"
 	})
 	p2:AddToggle({
-		Title = "Enable Auto Buy Bait",
+		Title = "Enable Auto Buy Bait", StateKey="AutoBuyBait", Resources={movement="shop",dialog="shop"}, Momentary=true,
 		Default = _G.Config.AutoBuyBait or false,
 		Callback = function(p19)
 			_G.Config.AutoBuyBait = p19
@@ -967,12 +973,12 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 	})
 	p3:AddButton({
-		Title = "Buy Selected Item",
+		Title = "Buy Selected Item", Resources={movement="shop",dialog="shop",checkout=true},
 		Content = "Visit the vendor, automatically confirm once, then return.",
         Callback = function() buyTrip(s2,n7) end
 	})
 	p3:AddButton({
-		Title = "Open Prompt (Selected Item)",
+		Title = "Open Prompt (Selected Item)", Resources={movement="shop",dialog="shop",checkout=true},
 		Content = "Open the standard purchase dialog.",
 		Callback = function()
 			if not s2 then
@@ -983,7 +989,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 	})
 	p3:AddToggle({
-		Title = "Auto Buy Selected Item",
+		Title = "Auto Buy Selected Item", StateKey="AutoBuySelectedItem", Resources={movement="shop",dialog="shop"}, Momentary=true,
 		Content = "Automatically purchase selected item repeatedly",
 		Default = _G.Config.AutoBuySelectedItem or false,
 		Callback = function(p27)
@@ -1026,19 +1032,19 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 	})
 	cageSection:AddButton({
-		Title = "Buy Crab Cage",
+		Title = "Buy Crab Cage", Resources={movement="shop",dialog="shop",checkout=true},
 		Content = "Visit the vendor, automatically confirm once, then return.",
         Callback = function() buyTrip("Crab Cage",n8) end
 	})
 	cageSection:AddButton({
-		Title = "Open Prompt (Crab Cage)",
+		Title = "Open Prompt (Crab Cage)", Resources={movement="shop",dialog="shop",checkout=true},
 		Content = "Open the standard Crab Cage dialog.",
 		Callback = function()
 			v56("Crab Cage", "Item", 45)
 		end
 	})
 	cageSection:AddToggle({
-		Title = "Auto Buy Crab Cage",
+		Title = "Auto Buy Crab Cage", StateKey="AutoBuyCrabCage", Resources={movement="shop",dialog="shop"}, Momentary=true,
 		Content = "Automatically buy Crab Cages when toggled",
 		Default = _G.Config.AutoBuyCrabCage or false,
 		Callback = function(p29)
@@ -1064,7 +1070,6 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 			end
 		end
 	})
-    -- The market GUI is seasonal and may only be created when opened.
     local function marketChild(parent, path)
         for _, name in ipairs(path) do
             parent = parent and parent:FindFirstChild(name)
@@ -1137,7 +1142,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 	})
 	marketSection:AddToggle({
-		Title = "Auto buy market item",
+		Title = "Auto buy market item", Resources={movement="shop",dialog="shop"}, Momentary=true,
 		Content = "Automatically buy selected item repeatedly",
 		Default = false,
 		Callback = function(p31)
@@ -1169,7 +1174,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	})
     local carrotWorker=false
     p3:AddToggle({
-        Title="Auto Buy Carrot",
+        Title="Auto Buy Carrot", StateKey="AutoBuyCarrot", Resources={movement="shop",dialog="shop"}, Momentary=true,
         Default=_G.Config.AutoBuyCarrot or false,
         Callback=function(value)
             _G.Config.AutoBuyCarrot=value
@@ -1313,12 +1318,12 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 	})
     travelButton(p4,"Travel to rod location",function()return u157 end,v159)
 	p4:AddButton({
-		Title = "Buy Selected Rod (TP Method)",
+		Title = "Buy Selected Rod (TP Method)", Resources={movement="shop",dialog="shop",checkout=true},
 		Content = "Visit the vendor, automatically confirm once, then return.",
         Callback = function() buyTrip(u157,1) end
 	})
 	p4:AddButton({
-		Title = "Open Prompt (Selected Rod)",
+		Title = "Open Prompt (Selected Rod)", Resources={movement="shop",dialog="shop",checkout=true},
 		Content = "Open the standard rod purchase dialog (manual purchase).",
 		Callback = function()
 			if not u157 then
@@ -1335,12 +1340,12 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 	})
     p4:AddButton({
-        Title="Buy Selected Rod (Direct)",
+        Title="Buy Selected Rod (Direct)", Resources={movement="shop",dialog="shop",checkout=true},
         Content="Uses the same confirmed vendor trip.",
         Callback=function() buyTrip(u157,1) end
     })
 	p4:AddToggle({
-		Title = "Auto Buy All Rods (TP Method)",
+		Title = "Auto Buy All Rods (TP Method)", StateKey="AutoBuyAllRods", Resources={rodBuyer=true},
 		Content = "Automatically teleports to buy all available rods",
 		Default = _G.Config.AutoBuyAllRods or false,
 		Callback = function(p35)
@@ -1358,7 +1363,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 	})
     p4:AddToggle({
-        Title="Auto Buy All Rods (Direct Remote)",
+        Title="Auto Buy All Rods (Direct Remote)", StateKey="AutoBuyAllRodsDirect", Resources={rodBuyer=true},
         Content="Uses the same confirmed vendor trips.",
         Default=_G.Config.AutoBuyAllRodsDirect or false,
         Callback=function(value)
@@ -1394,7 +1399,6 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 	end
 
-	-- Removed external dialog tracker loader; its source was not supplied.
 
 	local t6 = {
 		relic = {
@@ -1613,7 +1617,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		end
 	})
 	p5:AddToggle({
-		Title = "Auto Buy Relic (Spam)",
+		Title = "Auto Buy Relic (Spam)", StateKey="AutoBuyMerlin", Resources={movement="shop",dialog="shop"}, Momentary=true,
 		Default = _G.Config.AutoBuyMerlin or false,
 		Callback = function(p44)
 			_G.Config.AutoBuyMerlin = p44
@@ -1657,7 +1661,7 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 		local v211 = "AutoBuyMerlin_" .. v.Key
 
 		p5:AddToggle({
-			Title = v.Title,
+			Title = v.Title, StateKey=v211, Resources={movement="shop",dialog="shop"}, Momentary=true,
 			Default = _G.Config[v211] or false,
 			Callback = function(p45)
 				_G.Config[v211] = p45

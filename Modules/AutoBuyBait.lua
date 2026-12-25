@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local LocalPlayer = game:GetService("Players").LocalPlayer
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local t1 = {
@@ -51,7 +49,6 @@ local function isContainer(tool, selected)
     if not tool or not tool:IsA("Tool") then return false end
     if selected and tool.Name~=selected then return false end
     local name=tool.Name:lower()
-    -- A rod with "Bait" in its name is never a container.
     if name:find("rod",1,true) then return false end
     return name:find("crate",1,true) or name:find("geode",1,true)
         or name:find("present",1,true) or name:find("barrel",1,true) or name:find("bait",1,true)
@@ -84,8 +81,6 @@ local function openOne(item, character, pack, valid)
             task.wait(.65)
             return true
         end)
-        -- Only release tools we moved. Never replace a manual selection or
-        -- transfer a tool to the next character after a respawn.
         pcall(function()
             if item.Parent==character or item.Parent==pack then
                 item.Enabled=originalEnabled
@@ -183,8 +178,6 @@ local function v44()
 			local prompt = over:FindFirstChild("prompt") or over:FindFirstChild("rodprompt")
 
 			if prompt then
-                    -- A pending game confirmation belongs to the game.
-                    -- Do not cancel it or destroy it when a purchase is unconfirmed.
                     return
                 end
 		end
@@ -395,7 +388,6 @@ local function v78()
                         local function shouldOpen()
                             return stillSelected() and _G.Config.AutoOpenBaitCrate~=false and not _G.Config.AutoOpenBait
                         end
-                        -- The inventory loop already covers this purchase when enabled.
                         if shouldOpen() then v5(SelectedBait,shouldOpen,true) end
                     end
                     if stillSelected() and _G.Config.AutoEquipBait then

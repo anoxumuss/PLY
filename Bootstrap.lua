@@ -1,5 +1,3 @@
--- For authorized use only.
--- PLY GitHub bootstrapper. Source version pinned for consistent dependencies.
 local env = (type(getgenv) == "function" and getgenv()) or _G
 local previous = env.PLYBootstrap
 if previous then
@@ -82,7 +80,6 @@ local function run()
         state.files[path] = "compiled"
         task.wait()
     end
-    -- Only project imports use these lightweight nodes. Game imports retain native require.
     local owned = {}
     local function node(name, class, parent, path)
         local n = {Name = name, ClassName = class, Parent = parent, Path = path, children = {}}
@@ -139,7 +136,6 @@ if not ok then
     stopWorkers()
     state.state, state.error = "failed", tostring(err)
     warn("[PLY] " .. state.error)
-    -- Retrying is safe only before any project code has started executing.
     if not env.NewFishLocalSession then env.PLYBootstrap = nil end
 end
 return state

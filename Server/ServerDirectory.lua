@@ -1,5 +1,3 @@
--- For authorized use in the server code of an experience you control.
--- No custom external backend, client executor, or automatic farming logic.
 local RunService = game:GetService("RunService")
 assert(RunService:IsServer(), "ServerDirectory must run on a game server")
 local Players = game:GetService("Players")
@@ -110,8 +108,6 @@ function Directory.List()
     return copyRows(cache)
 end
 
--- A trusted server handler may call this once when a player requests a move.
--- Omit serverId to automatically choose a listed server with free slots.
 function Directory.Join(player, serverId)
     if not running then return false, "Directory is not running" end
     if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then

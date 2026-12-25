@@ -1,4 +1,3 @@
--- Exercises exact cleanup helper bodies without running gameplay modules.
 local checks=0
 local function check(ok,label)assert(ok,label);checks=checks+1 end
 local function read(path)local f=assert(io.open(path));local s=f:read("*a");f:close();return s end

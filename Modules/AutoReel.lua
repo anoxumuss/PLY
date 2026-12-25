@@ -248,7 +248,6 @@ task.spawn(function()
                                 _G.LocalPerfectCatches = (_G.LocalPerfectCatches or 0) + 1
                             end
 
-                            -- Auto Lullaby / Metronome Passive (Zenith Hub Style)
                             pcall(function()
                                 local tool = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Tool")
                                 local isLullaby = tool and tool.Name:lower():find("lullaby")

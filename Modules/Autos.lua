@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local function geniter(f, s, c)
 	if type(f) ~= "function" then
 		local mt = getmetatable(f)
@@ -762,7 +760,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 	local v182
 
 	v182 = p7:AddToggle({
-		Title = "Auto Appraise on held",
+		Title = "Auto Appraise on held", Resources={dialog=true,movement=true,tool=true,inventory=true},
 		Default = false,
 		Callback = function(p30)
 			u181 = p30
@@ -1133,7 +1131,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 	local v250
 
 	v250 = p7:AddToggle({
-		Title = "Auto Appraise All Selected Fisch",
+		Title = "Auto Appraise All Selected Fisch", Resources={dialog=true,movement=true,tool=true,inventory=true},
 		Default = false,
 		Callback = function(p36)
 			u181 = p36
@@ -1640,7 +1638,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 		end
 	})
 	p8:AddToggle({
-		Title = "Auto Enchant",
+		Title = "Auto Enchant", Resources={movement=true,dialog=true,tool=true},
 		Default = false,
 		Callback = function(p40)
 			u290 = p40
@@ -1743,7 +1741,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 		end
 	})
 	p4:AddButton({
-		Title = "Teleport to Jack Marrow",
+		Title = "Teleport to Jack Marrow", Resources={movement=true},
 		Callback = function()
 			if LocalPlayer.Character then
 				if LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
@@ -1754,7 +1752,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 	})
     local repairBusy=false
     p4:AddButton({
-        Title = "Repair Map",
+        Title = "Repair Map", Resources={tool=true,movement=true,dialog=true},
         Callback = function()
             if repairBusy then return end
             local function report(message)
@@ -1804,9 +1802,8 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
         end
     })
 
-	-- Removed unsolicited staff monitoring, reporting and forced shutdown.
 	p4:AddButton({
-		Title = "Collect Treasure",
+		Title = "Collect Treasure", Resources={tool=true,movement=true,dialog=true},
 		Callback = function()
 			for _, descendant in ipairs(workspace:GetDescendants()) do
 				if descendant.ClassName == "ProximityPrompt" then
@@ -1990,7 +1987,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 		end
 	})
 	p6:AddToggle({
-		Title = "Auto Treasure Appraise",
+		Title = "Auto Treasure Appraise", Resources={dialog=true,movement=true,tool=true,inventory=true},
 		Default = false,
 		Callback = function(p53)
 			u394 = p53
@@ -2337,7 +2334,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 	end
 
 	p3:AddToggle({
-		Title = "Auto Angler",
+		Title = "Auto Angler", Resources={movement=true,quest=true,dialog=true,inventory=true},
 		Default = false,
 		Callback = function(p65)
 			u438 = p65
@@ -3979,7 +3976,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 		end
 	})
 	p10:AddToggle({
-		Title = "Auto Sell On Held",
+		Title = "Auto Sell On Held", Resources={sale=true,inventory="sell",tool=true},
 		Default = _G.Config.AutoSellOnHeld,
 		Callback = function(p68)
 			_G.Config.AutoSellOnHeld = p68
@@ -4128,7 +4125,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 
 	v656()
 	p10:AddToggle({
-		Title = "Auto Open Bait",
+		Title = "Auto Open Bait", Resources={tool="rod"},
 		Default = _G.Config.AutoOpenBait or false,
 		Content = "Opens one container between catches and returns your equipped tool.",
         Callback = function(enabled)
@@ -4332,7 +4329,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 	_G.Config.AutoTotemRunning = false
 	_G.Config.InfSundialRunning = false
 	p11:AddToggle({
-		Title = "Auto Multi Totem",
+		Title = "Auto Multi Totem", Resources={totem=true},
 		Default = _G.Config.AutoTotemToggle or false,
 		Callback = function(p79)
 			_G.Config.AutoTotemToggle = p79
@@ -4507,7 +4504,7 @@ local function v17(p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 	local v721
 
 	v721 = p11:AddToggle({
-		Title = "Auto Buy Aurora",
+		Title = "Auto Buy Aurora", Resources={dialog=true},
 		Default = false,
 		Callback = function(p80)
 			_G.Config.AutoBuyAurora = p80

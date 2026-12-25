@@ -1,4 +1,3 @@
--- Offline tests: only pure local helpers are executed. No gameplay code runs.
 local M = dofile("Integration.lua")
 local total = 0
 local function check(condition, name)

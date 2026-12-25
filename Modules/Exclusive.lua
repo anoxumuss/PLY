@@ -116,16 +116,10 @@ local function createFishNotification(fishName, mutation, fishWeight, estimatedP
     createDot(Color3.fromRGB(255, 95, 87), UDim2.new(0, 8, 0, 8))
     createDot(Color3.fromRGB(255, 189, 46), UDim2.new(0, 20, 0, 8))
     createDot(Color3.fromRGB(40, 201, 64), UDim2.new(0, 32, 0, 8))
-    local icon = Instance.new("ImageLabel")
-    icon.Size = UDim2.new(0, 32, 0, 32)
-    icon.Position = UDim2.new(0, 10, 0, 25)
-    icon.BackgroundTransparency = 1
-    icon.Image = "rbxassetid://18820698114"
-    icon.Parent = frame
     local title = Instance.new("TextLabel")
     title.Text = fishName
-    title.Size = UDim2.new(1, -55, 0, 18)
-    title.Position = UDim2.new(0, 48, 0, 22)
+    title.Size = UDim2.new(1, rarity and -78 or -20, 0, 18)
+    title.Position = UDim2.new(0, 10, 0, 22)
     title.BackgroundTransparency = 1
     title.Font = Enum.Font.GothamBold
     title.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -164,7 +158,7 @@ local function createFishNotification(fishName, mutation, fishWeight, estimatedP
     local weightLabel = Instance.new("TextLabel")
     weightLabel.Text = "⚖️ " .. string.format("%.1f kg", fishWeight or 0)
     weightLabel.Size = UDim2.new(0.5, -25, 0, 14)
-    weightLabel.Position = UDim2.new(0, 48, 0, 42)
+    weightLabel.Position = UDim2.new(0, 10, 0, 42)
     weightLabel.BackgroundTransparency = 1
     weightLabel.Font = Enum.Font.Gotham
     weightLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
@@ -182,8 +176,8 @@ local function createFishNotification(fishName, mutation, fishWeight, estimatedP
     priceLabel.TextXAlignment = Enum.TextXAlignment.Left
     priceLabel.Parent = frame
     local badgeContainer = Instance.new("Frame")
-    badgeContainer.Size = UDim2.new(1, -48, 0, 18)
-    badgeContainer.Position = UDim2.new(0, 48, 0, 60)
+    badgeContainer.Size = UDim2.new(1, -20, 0, 18)
+    badgeContainer.Position = UDim2.new(0, 10, 0, 60)
     badgeContainer.BackgroundTransparency = 1
     badgeContainer.Parent = frame
     local listLayout = Instance.new("UIListLayout")
@@ -295,7 +289,7 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
         end
     })
     ExclusiveSection:AddToggle({
-        Title = "Auto Potion",
+        Title = "Auto Potion", Resources={potion=true},
         Default = _G.Config.AutoPotionEnabled or false,
         Callback = function(isEnabled)
             _G.Config.AutoPotionEnabled = isEnabled
@@ -414,7 +408,7 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
         end
     })
     ExclusiveSection:AddToggle({
-        Title = "Auto Fish Storage",
+        Title = "Auto Fish Storage", Resources={inventory=true,storage=true},
         Description = "Automatically move fish on interval",
         Default = _G.Config.AutoStorageEnabled or false,
         Callback = function(value)
@@ -447,7 +441,7 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
         end
     })
     ExclusiveSection:AddToggle({
-        Title = "Auto Sell Storage (Admin Event)",
+        Title = "Auto Sell Storage (Admin Event)", Resources={storage=true},
         Description = "Sell all storage elements whenever an admin event occurs.",
         Default = _G.Config.AutoSellStorage or false,
         Callback = function(value)
@@ -781,7 +775,7 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
         end
     })
     AutoSaveSection:AddButton({
-        Title = "Save Config",
+        Title = "Save Config", Resources={profiles=true},
         Callback = function()
             local player = game.Players.LocalPlayer
             local char = player and player.Character
@@ -795,7 +789,7 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
         end
     })
     AutoSaveSection:AddButton({
-        Title = "Load Config",
+        Title = "Load Config", Resources={profiles=true},
         Callback = function()
             if not getgenv().loadConfig or not getgenv().loadConfig(selectedConfig) then
                 warn("[Config] Load unavailable or failed")
@@ -803,7 +797,7 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
         end
     })
     AutoSaveSection:AddButton({
-        Title = "Load Only",
+        Title = "Load Only", Resources={profiles=true},
         Description = "No teleport",
         ClipsDescendants = true,
         Callback = function()
@@ -813,7 +807,7 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
         end
     })
     AutoSaveSection:AddButton({
-        Title = "Teleport Now",
+        Title = "Teleport Now", Resources={movement=true},
         Description = "Go to saved position",
         ClipsDescendants = true,
         Callback = function()
@@ -825,7 +819,7 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
         end
     })
     AutoSaveSection:AddButton({
-        Title = "Delete Config",
+        Title = "Delete Config", Resources={profiles=true},
         Callback = function()
             local deleting = selectedConfig
             if AutoConfig and AutoConfig.DeleteConfig(deleting) then

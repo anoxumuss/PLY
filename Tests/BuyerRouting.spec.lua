@@ -27,7 +27,7 @@ inventory={}
 check(not owns("Rod") and owns("Super Rod"),"substring ownership rejected")
 local shop=read("Modules/Shop.lua")
 local tasks={}
-local workerSource=fragment(shop,"    local shopWorkers={}","    -- NPC checkouts")
+local workerSource=fragment(shop,"    local shopWorkers={}","    local function vendorAction(")
 local start=assert(load(workerSource.."return worker","worker","t",setmetatable({
  task={spawn=function(fn)tasks[#tasks+1]=fn end},warn=function()end},{__index=_G})))()
 local runs=0
@@ -39,13 +39,11 @@ start("market",true,function()runs=runs+1 end)
 check(#tasks==2 and runs==1,"worker released after error")
 tasks[2]()
 check(runs==2,"worker can restart")
--- Same captured transaction is installed into each gameplay module.
 local installed={}
 local install=shop:sub(assert(shop:find("    local function installBuyer",1,true)),assert(shop:find('\nend\n\nreturn v13',1,true))-1)
 local checkout=function()end
 assert(load("local v3,buyTrip=...\n"..install))(function(name)return {SetBuyer=function(fn)installed[name]=fn end}end,checkout)
 check(installed.AutoBuyRod==checkout and installed.AutoBuyBait==checkout,"single shared checkout installed")
--- Exercise the relic amount dropdown callback rather than repeating its arithmetic.
 local first=assert(shop:find('\tp5:AddDropdown({\n\t\tTitle = "Relic Buy Amount"',1,true))
 local last=assert(shop:find('\tp5:AddToggle({',first,true))
 local selectAmount

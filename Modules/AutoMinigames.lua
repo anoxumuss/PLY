@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
 local LocalPlayer = Players.LocalPlayer

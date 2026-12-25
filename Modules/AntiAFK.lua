@@ -1,5 +1,3 @@
--- Only restore listeners this session actually paused. Never disconnect a
--- listener, or enable one that was already disabled by another script.
 local Players = game:GetService("Players")
 local paused = {}
 local generation = 0

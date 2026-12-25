@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local LocalPlayer = Players.LocalPlayer
@@ -263,7 +261,7 @@ local function v58(rod)
 
 	local v60 = v45()
 
-	if not v60 or tools.BaitTurnPending() or n1~=1 or not _G.Config or not _G.Config.AutoCast
+	if not v60 or tools.BackgroundOwner() or tools.BaitTurnPending() or n1~=1 or not _G.Config or not _G.Config.AutoCast
         or _G.IsReeling or not LocalPlayer.Character or rod.Parent~=LocalPlayer.Character then
 		return
 	end
@@ -330,7 +328,7 @@ task.spawn(function()
 			return
 		end
 
-		if tools.BaitToolBusy() or (n1==1 and tools.BaitTurnPending()) then return end
+		if tools.BackgroundOwner() or tools.BaitToolBusy() or (n1==1 and tools.BaitTurnPending()) then return end
         local v69 = v49(Character)
 
 		if not v69 then

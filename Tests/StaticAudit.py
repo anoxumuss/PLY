@@ -54,7 +54,6 @@ for f in files:
     if run.returncode == 0:
         direct += 1
         continue
-    # Structural approximation only, not executable code or compiler validation.
     src = re.sub(r"\bcontinue\b", "do end", src)
     src = re.sub(r"(?<![=])(?:\+|-|\*|/|%|\^|\.\.)=", "=", src)
     with tempfile.TemporaryDirectory() as tmp:

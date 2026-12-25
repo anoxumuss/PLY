@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalPlayer = game:GetService("Players").LocalPlayer
 local t1 = {
@@ -359,8 +357,6 @@ local function v51()
 			local prompt = over:FindFirstChild("prompt") or over:FindFirstChild("rodprompt")
 
 			if prompt then
-                    -- A pending game confirmation belongs to the game.
-                    -- Do not cancel it or destroy it when a purchase is unconfirmed.
                     return
                 end
 		end

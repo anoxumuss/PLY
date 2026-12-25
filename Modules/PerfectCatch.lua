@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 game:GetService("ReplicatedStorage")
 
 local Players = game:GetService("Players")

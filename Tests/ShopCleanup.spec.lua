@@ -1,4 +1,3 @@
--- Offline cleanup tests. No remote or live player is used.
 local count=0
 local function check(value,msg)assert(value,msg);count=count+1 end
 local function fragment(path,a,b)

@@ -1,5 +1,3 @@
--- Local-only source assembly. No external HTTP fetching or arbitrary code execution.
--- Reviewed source modules must be local ModuleScripts under the sibling Modules folder.
 local Players = game:GetService("Players")
 local env = _G
 if type(getgenv) == "function" then
@@ -246,7 +244,17 @@ local function setupGUI()
         Visible = false
     })
 
-    -- Show dashboard directly
+    if Utils then
+        Window.ToolBusy=function()
+            return Utils.BaitToolBusy() or (Utils.CastActive and Utils.CastActive()) or _G.IsReeling
+        end
+        Utils.BaitConflict=Window.BaitConflict
+        Window.BackgroundOwner=Utils.BackgroundOwner
+        Utils.BackgroundConflict=Window.BackgroundConflict
+        Utils.ActivityNotice=function(msg)
+            Speed_Library:SetNotification({Title="PLY",Description="Activity",Content=msg})
+        end
+    end
     if Window and Window.SetVisible then
         Window:SetVisible(true)
     end
@@ -293,7 +301,6 @@ local function setupGUI()
     local Main          = AreaTab:AddSection('Locations', true, "Left")
     local SAVEPOSTION   = AreaTab:AddSection('Saved locations', false, "Right")
     local NPCSection    = AreaTab:AddSection('NPC locations', false, "Left")
-    local BallonSection = AreaTab:AddSection('Balloons', false, "Right")
     local MiscPlayerSection = Misc:AddSection("Movement", true)
     local MiscSection = Misc:AddSection("Environment", false)
     local GraphicsSection = Misc:AddSection("Graphics and performance", false)
@@ -423,7 +430,7 @@ local function setupGUI()
         if AutoReel then AutoReel(v ~= "Manual") end
     end)
     local _tBobber = MainSection:AddToggle({
-        Title = "Instant Bobber",
+        Title = "Instant Bobber", Resources={tool="rod"},
         Default = _G.Config.AutoCast or false,
         Callback = function(value)
             _G.Config.AutoCast = value
@@ -439,7 +446,7 @@ local function setupGUI()
         if InstantBobber then InstantBobber(v) end
     end)
     local _tAutoEquip = MainSection:AddToggle({
-        Title = "Auto Equip Rod",
+        Title = "Auto Equip Rod", Resources={tool="rod"},
         Default = _G.Config.isEquipRpd or false,
         Callback = function(value)
             _G.Config.isEquipRpd = value
@@ -723,12 +730,12 @@ local function setupGUI()
         end
     })
     local _tZoneTp = FishingZone:AddToggle({
-        Title = "Auto Fishing Teleport",
+        Title = "Auto Fishing Teleport", Resources={movement=true}, Momentary=true,
         Content = "Enable/Disable Teleport to Fishing Zone",
         Default = _G.Config.selectedZoneADS or false,
         Callback = function(Value)
-            task.spawn(function()
                 _G.Config.selectedZoneADS = Value
+                if not Value and Window.ShopBusy and Window.ShopBusy() then return end
                 local TeleportArea = getMod("TeleportArea")
                 if TeleportArea and TeleportArea.TeleportToZone then
                     if _G.Config.selectedZoneADS then
@@ -737,7 +744,6 @@ local function setupGUI()
                         TeleportArea.TeleportToZone("None")
                     end
                 end
-            end)
         end
     })
     _regToggle(_tZoneTp, "selectedZoneADS", function(v)
@@ -803,7 +809,7 @@ local function setupGUI()
         end
     end)
     local _tSpearCatch = FishingZone:AddToggle({
-        Title = "Spear Auto Catch",
+        Title = "Spear Auto Catch", Resources={movement=true,tool=true},
         Content = "Auto catch roaming fish with spear",
         Default = _G.Config.EnableSpearCatch or false,
         Callback = function(val)
@@ -845,11 +851,14 @@ local function setupGUI()
             end
         end
     })
+    local eventVersion=0
     FishingEventZone:AddToggle({
-        Title = "Auto Zone Event",
+        Title = "Auto Zone Event", Resources={movement=true},
         Default = _G.__var and _G.__var.Hunting_Enabled or false,
         Callback = function(Value)
             if not _G.__var then return end
+            eventVersion=eventVersion+1
+            local version=eventVersion
             if Value then
                 _G.__var.Hunting_Enabled = true
                 local lp = Players.LocalPlayer
@@ -860,8 +869,9 @@ local function setupGUI()
                     end
                 end
                 task.spawn(function()
-                    while _G.__var and _G.__var.Hunting_Enabled do
+                    while version==eventVersion and _G.__var and _G.__var.Hunting_Enabled do
                         task.wait(1)
+                        if version~=eventVersion or not _G.__var or not _G.__var.Hunting_Enabled then return end
                         pcall(function()
                             local fishingZone = workspace:FindFirstChild("zones") and workspace.zones:FindFirstChild("fishing")
                             if not fishingZone then return end
@@ -913,7 +923,7 @@ local function setupGUI()
                             end
                         end)
                     end
-                    if _G.__var and _G.__var.savedPosition then
+                    if version==eventVersion and _G.__var and _G.__var.savedPosition then
                         local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
                         if root then
                             root.CFrame = _G.__var.savedPosition
@@ -934,7 +944,7 @@ local function setupGUI()
         end
     })
     local _t = AutosSection:AddToggle({
-        Title = "Auto Sell",
+        Title = "Auto Sell", Resources={sale=true,inventory="sell"},
         Default = _G.Config.AutoSell or false,
         Callback = function(value)
             if AutoSell then AutoSell(value) end
@@ -980,7 +990,6 @@ local function setupGUI()
         if configName == nil then configName = getgenv().currentConfigFile end
         configName = Integration.profileName(configName)
         if not configName then warn("[Config] Invalid profile name"); return false end
-        -- Never infer a movement action from imported settings.
         autoTeleport = autoTeleport == true
         local filePath = profileFolder .. configName .. ".json"
         if type(readfile) == "function" and type(isfile) == "function" then
@@ -994,8 +1003,6 @@ local function setupGUI()
             local loadedConfig
             if success then loadedConfig = Integration.validateProfile(result, _G.Config) end
             if loadedConfig then
-                -- Prepare the optional saved-position value before committing
-                -- any settings. Missing positions must not inherit old ones.
                 local newPosition
                 if loadedConfig.SavedPosition ~= nil then
                     local p = loadedConfig.SavedPosition
@@ -1009,7 +1016,6 @@ local function setupGUI()
                 _G.Config.SavedPosition = newPosition
                 profileRevision = profileRevision + 1
                 local revision = profileRevision
-                -- Runtime-only state (connections, counters, running flags) is never restored.
                 getgenv().currentConfigFile = configName
                 getgenv().lastSaveTime = os.time()
                 task.defer(function()
@@ -1026,7 +1032,6 @@ local function setupGUI()
                                         entry.ref:SetValue(val)
                                     end
                                 end)
-                                -- Profile synchronization is display-only; do not fire callbacks.
                             end
                         end
                     end
@@ -1075,7 +1080,6 @@ local function setupGUI()
             Config = configCopy,
             Var = {}
         }
-        -- Do not persist live process state. Var remains empty for format compatibility.
         if not Integration.validateProfile(data) then
             warn("[Config] Settings contain invalid or oversized data")
             return false
@@ -1107,7 +1111,6 @@ local function setupGUI()
     end)
     if listOK and type(files) == "table" then
         getgenv().savedConfigsList = Integration.listProfiles(files, false)
-        -- Never load old profiles or teleport automatically at startup.
     end
 
     local InitExclusive = getMod("Exclusive")
@@ -1163,7 +1166,6 @@ local function setupGUI()
         patchUI(ExclusiveSection)
         patchUI(AutoSaveSection)
         patchUI(NPCSection)
-        patchUI(BallonSection)
         patchUI(EspCharacterSection)
         patchUI(EspEventSection)
         initializeGroup("Exclusive", InitExclusive, ExclusiveSection, nil, AutoSaveSection, EspCharacterSection, EspEventSection, nil)
@@ -1208,7 +1210,7 @@ local function setupGUI()
                 end)
             end
             AutosQuest:AddToggle({
-                Title = "Auto Quest Shady Rod",
+                Title = "Auto Quest Shady Rod", StateKey="AutoQuestShady", Resources={movement=true,dialog=true,quest=true},
                 Default = _G.Config.AutoQuestShady or false,
                 Callback = function(value)
                     if AutoQuestShady then
@@ -1261,7 +1263,7 @@ local function setupGUI()
                 end)
             end
             AutosQuest:AddButton({
-                Title = "Force Open Bazaar Hatch",
+                Title = "Force Open Bazaar Hatch", Resources={movement=true,dialog=true},
                 Callback = function()
                     pcall(function()
                         if AutoQuestShady and AutoQuestShady.ForceOpenHatch then
@@ -1274,7 +1276,7 @@ local function setupGUI()
                 end
             })
             AutosQuest:AddButton({
-                Title = "Shady fishing spot",
+                Title = "Shady fishing spot", Resources={movement=true},
                 Callback = function()
                     pcall(function()
                         local char = game.Players.LocalPlayer.Character
@@ -1286,10 +1288,10 @@ local function setupGUI()
                 end
             })
         end)
-        initializeGroup("AreaTP", InitAreaTP, Main, SAVEPOSTION, NPCSection, BallonSection)
+        initializeGroup("AreaTP", InitAreaTP, Main, SAVEPOSTION, NPCSection)
     end
     AutoSaveSection:AddButton({
-        Title = "Save current profile",
+        Title = "Save current profile", Resources={profiles=true},
         Callback = function()
             if not (writefile and isfolder and makefolder) then
                 warn("[Local Features] Local config storage unavailable")
@@ -1344,7 +1346,6 @@ local function setupGUI()
             end
         end
     end
-    -- Heartbeat already follows the current character, including after respawn.
     local _tInfJump = MiscPlayerSection:AddToggle({
         Title = "Infinity Jump",
         Default = _G.Config.InfinityJump or false,
@@ -1362,7 +1363,7 @@ local function setupGUI()
         end
     end)
     local _tFreeze = MiscPlayerSection:AddToggle({
-        Title = "Freeze Character",
+        Title = "Freeze Character", Resources={movement=true},
         Default = _G.Config.FreezeCharacter or false,
         Callback = function(value)
             SetFreezeCharacter(value)
@@ -1427,7 +1428,7 @@ local function setupGUI()
     end
     local function addScreen(color)
         screenControls[color] = ScreenSection:AddToggle({
-            Title = color.." screen", Default = false,
+            Title = color.." screen", SwitchGroup="screen", Default = false,
             Callback = function(enabled)
                 if not enabled and not _G.Config[color.."Screen"] then return end
                 local misc = getMod("MiscFeatures")
@@ -1444,7 +1445,6 @@ local function setupGUI()
     addScreen("Black")
     addScreen("White")
     Window.Instance.Destroying:Connect(function()
-        -- Each restore is independent so a lost character cannot block graphics cleanup.
         local function restore(fn)
             if fn then pcall(fn,false) end
         end
@@ -1454,6 +1454,9 @@ local function setupGUI()
             restore(misc.SetRemoveFog)
             restore(misc.SetBoostFPS)
             restore(misc.SetLowGraphics)
+        end
+        if Utils and Utils.BaitConflict==Window.BaitConflict then
+            Utils.BaitConflict,Utils.BackgroundConflict,Utils.ActivityNotice=nil,nil,nil
         end
         restore(AntiAFK)
         restore(SetFreezeCharacter)
@@ -1481,6 +1484,7 @@ local function setupGUI()
     local function addEspToggle(section,title,category)
         espControls[category] = section:AddToggle({
             Title = title, Default = false,
+            SwitchGroup = (category=="Zones" or category=="ZonesAll") and "zoneLabels" or nil,
             Callback = function(value)
                 local espMod = getMod("ESP") or ESP
                 if not espMod then return end
@@ -1504,7 +1508,14 @@ local function setupGUI()
         Callback = function()
             local espMod = getMod("ESP") or ESP
             if espMod then espMod.PurgeAll() end
-            for _,control in pairs(espControls) do control:Set(false) end
+            local any=false
+            for _,control in pairs(espControls) do
+                if control.Value then any=true end
+                control:Set(false)
+            end
+            if any and Speed_Library then
+                Speed_Library:SetNotification({Title="PLY",Description="Activity",Content="ESP turned off because you cleared visual labels."})
+            end
         end
     })
 

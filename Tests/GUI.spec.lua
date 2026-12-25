@@ -1,5 +1,3 @@
--- Offline test double exercises the actual reference GUI and compatibility facade.
--- No game export, game-specific logic, network, or live Roblox rendering is run.
 local Integration=dofile("Integration.lua")
 local count=0
 local function check(value,label) assert(value,label);count=count+1 end
@@ -204,7 +202,6 @@ win:Toggle();check(not win.Body.Visible,"toggle window")
 win:SetFilter("test");check(win.Search.Text=="test","search text set")
 local uis=services.UserInputService
 check(uis.InputChanged:Count()>0 and uis.InputEnded:Count()>0,"reference listeners active")
--- Original global search locates controls and opens the matching page/section.
 win.Search.Text="Test toggle"
 win.Search:GetPropertyChangedSignal("Text"):Fire()
 local results=win.Body:FindFirstChild("SearchDropdown",true)
@@ -214,7 +211,6 @@ for _,v in ipairs(results:GetChildren()) do if v:IsA("TextButton") then chosen=v
 check(chosen~=nil,"search result click target")
 chosen.MouseButton1Click:Fire()
 check(win.Search.Text==""and win:GetActiveTab()~=nil,"search result navigates and clears")
--- Drag preview and release: updates display while firing one callback.
 slider.Native.TrackVisual.AbsoluteSize=v2(100,3)
 slider.Native.TrackVisual.AbsolutePosition=v2(10,0)
 local n=#calls
@@ -228,6 +224,103 @@ check(slider.Value==5.5 and #calls==n+1 and calls[#calls]==5.5,"single callback 
 slider:Lock();slider.Track.InputBegan:Fire(mouse);uis.InputEnded:Fire(mouse);flush()
 check(slider.Value==5.5 and slider.Native.Value==5.5 and #calls==n+1,"locked track ignores drag")
 slider:Unlock()
+do
+local footer=win.Body:FindFirstChild("PlayerFooter",true)
+local user=footer:FindFirstChild("PlayerName")
+check(footer.ClipsDescendants and user.TextTruncate==Enum.TextTruncate.AtEnd,"footer clips overflow")
+check(user.Text=="Welcome,\nTes***" and user.TextWrapped,"masked name on separate line")
+local room=120+footer.Size.X.Offset+user.Size.X.Offset
+check(footer.Position.X.Offset+user.Position.X.Offset+room<120,"footer ends before sidebar edge")
+local messages={}
+local nativeNotify=lib.SetNotification
+lib.SetNotification=function(_,notice)messages[#messages+1]=notice.Content end
+local invoked={}
+local function record(name)
+    return function(v)invoked[name]=(invoked[name] or 0)+1 end
+end
+local function toggleTest(name,needs,cb,group)
+    return sec:AddToggle({Title=name,Resources=needs,SwitchGroup=group,Default=false,Callback=cb or record(name)})
+end
+local function clickToggle(item)
+    item.Instance.Activated:Fire()
+    flush()
+end
+local freeze=toggleTest("Freeze Character",{movement=true})
+local zone=toggleTest("Auto Zone Event",{movement=true})
+clickToggle(freeze)
+clickToggle(zone)
+check(freeze.Value and not zone.Value and not invoked["Auto Zone Event"],"first active movement has priority")
+check(messages[#messages]=="Auto Zone Event stayed off because Freeze Character is active.","conflict names both")
+check(win.ShopConflict()=="Freeze Character","background shop sees conflicting movement")
+local rod=toggleTest("Rod",{tool="rod"})
+local crate=toggleTest("Crate",{tool="rod"})
+clickToggle(rod);clickToggle(crate)
+check(rod.Value and crate.Value and not win.BaitConflict(),"compatible equipment remains on")
+local held=toggleTest("Held item",{tool=true})
+clickToggle(held)
+check(not held.Value and not invoked["Held item"],"incompatible held tool blocked")
+clickToggle(rod);clickToggle(crate);clickToggle(held)
+check(held.Value and win.BaitConflict()=="Held item","opener respects existing item owner")
+win.ShopBusy=function()return true end
+clickToggle(freeze)
+check(not freeze.Value and invoked["Freeze Character"]==2,"stop works during transaction")
+clickToggle(zone)
+check(not zone.Value and messages[#messages]:find("shop transaction"),"active checkout protected")
+win.ShopBusy=nil
+clickToggle(zone)
+check(zone.Value and invoked["Auto Zone Event"]==1,"released lock can be claimed")
+clickToggle(zone)
+local one,two
+one=toggleTest("Regular",nil,function(v)if v then two:Set(false) end end,"zones")
+two=toggleTest("All",nil,function(v)if v then one:Set(false) end end,"zones")
+clickToggle(one);clickToggle(two)
+check(not one.Value and two.Value and messages[#messages]=="Regular turned off because All is on.","automatic switch explained")
+local start=sec:AddButton({Title="Start",Resources={profiles=true},Callback=record("Start")})
+local conflict=sec:AddButton({Title="Delete",Resources={profiles=true},Callback=record("Delete")})
+start.Instance.MouseButton1Click:Fire()
+start.Instance.MouseButton1Click:Fire()
+conflict.Instance.MouseButton1Click:Fire()
+flush()
+check(invoked.Start==1 and not invoked.Delete,"overlapping profile writes not queued")
+conflict.Instance.MouseButton1Click:Fire();flush()
+check(invoked.Delete==1,"completed action unlocked")
+local quick=toggleTest("Rapid",{})
+quick.Instance.Activated:Fire();quick.Instance.Activated:Fire();flush()
+check(not quick.Value and invoked.Rapid==1,"obsolete start discarded")
+local stopped=toggleTest("Locked",{})
+stopped.Instance.Activated:Fire();stopped:Lock();flush()
+check(not stopped.Value and not invoked.Locked,"late control lock rolls back")
+local savedConfig=_G.Config
+_G.Config={Buying=true}
+local buyer=sec:AddToggle({Title="Buy selected",StateKey="Buying",Resources={checkout=true},Callback=record("Buying")})
+clickToggle(buyer)
+_G.Config.Buying=false
+win.SyncActivity()
+check(not buyer.Value and messages[#messages]:find("Buy selected turned off",1,true),"stopped task clears control and explains")
+local length=#messages
+win.SyncActivity()
+check(#messages==length,"stopped task only reports once")
+_G.Config=savedConfig
+win.BackgroundOwner=function() return "Auto Fish Storage" end
+clickToggle(zone)
+check(not zone.Value and messages[#messages]:find("Auto Fish Storage",1,true),"active storage blocks movement")
+win.BackgroundOwner=nil
+local noticeText="Auto Appraise All Selected Fisch stayed off because Auto Sell On Held is active."
+lib.SetNotification=nativeNotify
+local previousWait=task.wait
+task.wait=coroutine.yield
+lib:SetNotification({Title="PLY",Description="Activity",Content=noticeText})
+local noticeJob=coroutine.create(table.remove(pending))
+check(coroutine.resume(noticeJob),"notice renders")
+local layout=playerGui:FindFirstChild("NotifyLayout",true)
+local frame=layout:FindFirstChild("NotifyFrame")
+local body=frame:FindFirstChild("ContentFrame",true)
+check(not frame:FindFirstChild("IconBox",true) and not frame:FindFirstChild("ImageLabel",true),"notification has no artwork")
+check(body.Position.X.Offset==12 and frame.Size.Y.Offset>=70,"long conflict text fits")
+check(layout:FindFirstChildOfClass("UIListLayout").VerticalAlignment==Enum.VerticalAlignment.Bottom,"mixed-height stack")
+check(coroutine.resume(noticeJob) and coroutine.resume(noticeJob),"notice closes")
+task.wait=previousWait
+end
 local before=#calls
 toggle.Instance.Activated:Fire()
 local another=lib:CreateWindow({})

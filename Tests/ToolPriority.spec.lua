@@ -1,4 +1,3 @@
--- Exercise the real local swap and heartbeat logic using a simulated clock.
 local checks=0
 local function check(ok,msg) assert(ok,msg);checks=checks+1 end
 local function fragment(file,start,stop)
@@ -135,8 +134,6 @@ local function fixture(mode)
     end
 end
 for _,mode in ipairs({"empty","queuedCancel","active","cancel","respawn","manual","reel","throw","consumed"}) do fixture(mode) end
--- Run the inventory switch with multiple suspended workers to verify that
--- turning it off and back on invalidates the old callback.
 local queue,enabled,visits={},nil,0
 local scope=setmetatable({
     _G={Config={}},task={spawn=function(fn)queue[#queue+1]=coroutine.create(fn)end,wait=coroutine.yield},
@@ -159,4 +156,24 @@ check(coroutine.resume(queue[1]) and coroutine.status(queue[1])=="dead","old loo
 check(coroutine.resume(queue[2]) and visits==12,"only newest activation commits")
 enabled(false)
 check(coroutine.resume(queue[2]) and coroutine.status(queue[2])=="dead","final worker exits")
+local shared=dofile("Modules/Utils.lua")
+local notices={}
+shared.ActivityNotice=function(msg)notices[#notices+1]=msg end
+shared.CastActive=function()return true end
+check(not shared.ReserveBackground("Auto Sell") and notices[1]:find("fishing"),"active cast protected")
+shared.CastActive=nil
+shared.BackgroundConflict=function()return "Freeze Character"end
+check(not shared.ReserveBackground("Storage") and notices[2]:find("Freeze Character"),"conflict reported")
+shared.BackgroundConflict=nil
+local release=shared.ReserveBackground("Storage")
+check(release and shared.BackgroundOwner()=="Storage","reserved during background work")
+check(not shared.ReserveBackground("Auto Sell"),"no simultaneous inventory work")
+local success,cause=shared.WithBaitTurn()
+check(not success and cause=="busy","bait waits during storage")
+release()
+local release2=shared.ReserveBackground("Auto Sell")
+release()
+check(shared.BackgroundOwner()=="Auto Sell","old cleanup cannot release new task")
+release2()
+check(not shared.BackgroundOwner(),"inventory released")
 print(checks.." tool priority assertions passed")

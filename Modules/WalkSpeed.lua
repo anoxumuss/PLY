@@ -12,7 +12,6 @@ local noClipConn = nil
 local noClipEnabled = false
 local lastJumpTime = 0
 local mobileJumpConns = {}
--- Each toggle owns only its own properties, including across respawns.
 local function snapshot()
     local saved = setmetatable({}, {__mode = "k"})
     local function remember(object, key)

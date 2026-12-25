@@ -1,4 +1,3 @@
--- Pure Lua regression tests. No gameplay or exported scripts are executed.
 local U=dofile("Modules/Utils.lua")
 local count=0
 local function check(ok,name) assert(ok,name);count=count+1 end

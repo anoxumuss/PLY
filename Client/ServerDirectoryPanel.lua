@@ -1,5 +1,3 @@
--- For authorized use in a normal game-owned client UI.
--- Attach to an existing GUI section exposing AddParagraph/AddDropdown/AddButton.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TeleportService = game:GetService("TeleportService")
 local Players = game:GetService("Players")
@@ -79,8 +77,6 @@ function Panel.Attach(section)
                 if row.id==previousId then retained=label end
             end
         end
-        -- Row numbers and counts can change while refreshing. Never silently
-        -- substitute a different destination for one that disappeared.
         destinations, selected = nextDestinations, retained
         if not previousId then selected=options[1] end
         dropdown:Refresh(options, selected)
@@ -93,13 +89,13 @@ function Panel.Attach(section)
         end
     end
     section:AddButton({Title = "Refresh servers", Callback = function() request("list") end})
-    section:AddButton({Title = "Join selected server", Callback = function()
+    section:AddButton({Title = "Join selected server", Resources={movement=true,transfer=true,dialog=true}, Callback = function()
         if destroyed then return end
         local id = selected and destinations[selected]
         if not id then status:SetContent("Refresh and select a server first."); return end
         request("join", id)
     end})
-    section:AddButton({Title = "Join another server", Callback = function() request("choose") end})
+    section:AddButton({Title = "Join another server", Resources={movement=true,transfer=true,dialog=true}, Callback = function() request("choose") end})
     return {
         Refresh = function() request("list") end,
         Destroy = function()

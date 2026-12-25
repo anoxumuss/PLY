@@ -1,4 +1,3 @@
--- Offline-only test doubles for the server directory; no real Roblox calls.
 local n=0
 local function check(ok, label) assert(ok,label);n=n+1 end
 local function signal()

@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local LocalPlayer = game:GetService("Players").LocalPlayer
 local u2 = false
 

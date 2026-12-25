@@ -1,12 +1,10 @@
--- User-supplied deobfuscated source
-
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 
 local tools = _G.getMod("Utils")
 local rodGeneration=0
 local function v7()
-    if tools.BaitToolBusy() then return end
+    if tools.BaitToolBusy() or tools.BackgroundOwner() then return end
     local stats=workspace:FindFirstChild("PlayerStats")
     local data=stats and stats:FindFirstChild(LocalPlayer.Name)
     local folder=data and data:FindFirstChild("T")

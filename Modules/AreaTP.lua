@@ -1,5 +1,4 @@
 local getgenv = getgenv or function() return _G end
--- User-supplied deobfuscated source
 
 local function geniter(f, s, c)
 	if type(f) ~= "function" then
@@ -34,7 +33,7 @@ local HttpService = game:GetService("HttpService")
 local function v7(p1)
 	return _G.getMod and _G.getMod(p1) or nil
 end
-local function v17(p2, p3, p4, p5)
+local function v17(p2, p3, p4)
 	local t1 = {}
 
 	for k, v in pairs({
@@ -101,7 +100,7 @@ local function v17(p2, p3, p4, p5)
 	})
 
 	p4:AddButton({
-		Title = "Teleport",
+		Title = "Teleport", Resources={movement=true},
 		Callback = function()
 			if not u30 then
 				return
@@ -111,7 +110,7 @@ local function v17(p2, p3, p4, p5)
 			local npcs = workspace:FindFirstChild("world") and workspace.world:FindFirstChild("npcs")
 			local v34 = npcs and npcs:FindFirstChild(u30)
 
-			if v34 then
+			if v34 and v34:IsA("Model") then
 				local HumanoidRootPart = v34:FindFirstChild("HumanoidRootPart") or v34:FindFirstChild("Head") or v34.PrimaryPart
 
 				if HumanoidRootPart then
@@ -440,7 +439,7 @@ local function v17(p2, p3, p4, p5)
 	end
 
 	p2:AddDropdown({
-		Title = "TP Area",
+		Title = "TP Area", Resources={movement=true},
 		Content = "Choose an area to teleport",
 		Options = v42(),
 		Default = "None",
@@ -525,7 +524,7 @@ local function v17(p2, p3, p4, p5)
 		end
 	})
 	p2:AddButton({
-		Title = "Teleport Coords",
+		Title = "Teleport Coords", Resources={movement=true},
 		Callback = function()
 			local Character = LocalPlayer.Character
 
@@ -768,13 +767,11 @@ local function v17(p2, p3, p4, p5)
 	end
 
 	p2:AddButton({
-		Title = "Teleport Zone",
+		Title = "Teleport Zone", Resources={movement=true},
 		Content = "Teleport to selected zone",
 		Callback = function()
 			if _G.Config.selectedZone and _G.Config.selectedZone ~= "None" then
-				task.spawn(function()
-					v109(_G.Config.selectedZone)
-				end)
+                v109(_G.Config.selectedZone)
 			end
 		end
 	})
@@ -878,119 +875,13 @@ local function v17(p2, p3, p4, p5)
 	end
 
 	p2:AddButton({
-		Title = "Teleport to player",
+		Title = "Teleport to player", Resources={movement=true},
 		Callback = function()
 			if s2 ~= "None" then
 				v136(s2)
 			end
 		end
 	})
-
-	local t11 = {
-		{
-			name = "Balon 1",
-			pos = Vector3.new(201.9, 162, -33.7)
-		},
-		{
-			name = "Balon 2",
-			pos = Vector3.new(1005, 131, -1234)
-		},
-		{
-			name = "Balon 3",
-			pos = Vector3.new(-2800, 260, 1550)
-		},
-		{
-			name = "Balon 4",
-			pos = Vector3.new(-1244, 131, 1594)
-		},
-		{
-			name = "Balon 5",
-			pos = Vector3.new(-2001, 190, 389)
-		},
-		{
-			name = "Balon 6",
-			pos = Vector3.new(-1129, 228, -1158)
-		},
-		{
-			name = "Balon 7",
-			pos = Vector3.new(1237, 140, 551)
-		},
-		{
-			name = "Balon 8",
-			pos = Vector3.new(2747, 142, -785)
-		},
-		{
-			name = "Balon 9",
-			pos = Vector3.new(-3881, 131, 326)
-		},
-		{
-			name = "Balon 10",
-			pos = Vector3.new(-1804, 188, 256)
-		},
-		{
-			name = "Balon 11",
-			pos = Vector3.new(-9.5, 157, -1079)
-		},
-		{
-			name = "Balon 12",
-			pos = Vector3.new(545, 295, -1887)
-		},
-		{
-			name = "Balon 13",
-			pos = Vector3.new(-2015, 224, -496)
-		},
-		{
-			name = "Balon 14",
-			pos = Vector3.new(506, 172, 220)
-		},
-		{
-			name = "Balon 15",
-			pos = Vector3.new(1742, 141, -2481)
-		},
-		{
-			name = "Balon 16",
-			pos = Vector3.new(1742, 141, -2481)
-		},
-		{
-			name = "Balon 17",
-			pos = Vector3.new(106, 184, 2074)
-		},
-		{
-			name = "Balon 18",
-			pos = Vector3.new(3019, -130, 2451)
-		},
-		{
-			name = "Balon 19",
-			pos = Vector3.new(5934, 259, 216)
-		},
-		{
-			name = "Balon 20",
-			pos = Vector3.new(-1520, 130, 2194)
-		}
-	}
-
-	p5:AddSeperator({
-		Title = "Balloon locations"
-	})
-
-	local function v143(p19)
-		local Character = LocalPlayer.Character
-
-		if Character then
-			if Character:FindFirstChild("HumanoidRootPart") then
-				Character.HumanoidRootPart.CFrame = CFrame.new(p19)
-			end
-		end
-	end
-
-	for _, v in ipairs(t11) do
-		p5:AddButton({
-			Title = "Visit " .. (v.name:gsub("^Balon ", "Balloon ")),
-			Callback = function()
-				v143(v.pos)
-			end
-		})
-	end
 
 	local t12 = {}
 	local s3 = "SHIELD"
@@ -1073,7 +964,7 @@ local function v17(p2, p3, p4, p5)
 	end
 
 	p3:AddButton({
-		Title = "Save Position",
+		Title = "Save Position", Resources={positions=true},
 		Callback = function()
 			if s3 then
 				if s3 ~= "" then
@@ -1096,7 +987,7 @@ local function v17(p2, p3, p4, p5)
 		end
 	})
 	p3:AddButton({
-		Title = "Teleport to position",
+		Title = "Teleport to position", Resources={movement=true},
 		Callback = function()
 			if s4 ~= "None" then
 				if t12[s4] then
@@ -1113,7 +1004,7 @@ local function v17(p2, p3, p4, p5)
 		end
 	})
 	p3:AddButton({
-		Title = "Delete Selected Position",
+		Title = "Delete Selected Position", Resources={positions=true},
 		Callback = function()
 			if s4 ~= "None" and t12[s4] then
 				t12[s4] = nil

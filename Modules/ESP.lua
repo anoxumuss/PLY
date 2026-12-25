@@ -1,5 +1,3 @@
--- User-supplied deobfuscated source
-
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 local u6 = false
@@ -37,10 +35,7 @@ local function v13(p1)
 
 	return v16
 end
--- Keep ownership by reference. Object names are shared with other overlays.
 local custom = {}
--- A model can leave its folder while its root is still parented to it.
--- Track which automatic labels were actually visited this refresh.
 local refresh = 0
 local function current(record)
     if record and record.bill and record.bill.Parent then

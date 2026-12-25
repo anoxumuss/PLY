@@ -30,6 +30,9 @@ check(tabs.Shop[1][1]=="Items and special cages" and tabs.Shop[1][2],"item picke
 check(tabs.Shop[2][1]=="Regular crab cages" and tabs.Shop[5][1]=="Black market","separate shop categories")
 check(tabs.Player[1][1]=="Movement" and tabs.Player[3][1]=="Graphics and performance","player order")
 check(tabs.Home[2][1]=="Public servers","server browser next to overview")
+check(#tabs.Travel==3 and tabs.Travel[3][1]=="NPC locations","only permanent travel groups")
+local npc=read("Modules/TeleportNPC.lua")
+check(npc:find("TeleportToCoords",1,true) and npc:find("GetTpSpotList",1,true),"permanent travel exports kept")
 local shop=read("Modules/Shop.lua")
 local utils=dofile("Modules/Utils.lua")
 Vector3={new=function(x,y,z)return {X=x,Y=y,Z=z} end}
