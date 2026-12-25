@@ -6,10 +6,10 @@ Explicit external request/remote execution/forced shutdown pattern scan: no matc
 Alternate explicit transport, disk code execution, and literal remote/module-ID requires: no matches
 70 offline reference GUI assertions passed
 76 offline integration assertions passed
-21 offline profile adapter assertions passed
-20 pure utility assertions passed
-187 offline assertions total.
-44 checked-in files matched the GitHub baseline byte-for-byte before this audit.
-All 31 original module files retained; 30 registered, volleyball archived.
-The 12 approximated checks are not a native Luau compiler test.
+25 offline profile adapter assertions passed
+24 pure utility assertions passed
+195 offline assertions total.
+30 active modules individually checked; see Active-module-review.md.
+The newer supplied export passed ZIP CRC verification.
+12 approximated checks are not a native Luau compiler test.
 No live game behavior, remote execution or server-side compatibility tested.

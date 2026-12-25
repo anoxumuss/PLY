@@ -25,6 +25,11 @@ check(AutoConfig.SaveConfig("Sample") == true and saved=="Sample")
 check(AutoConfig.LoadConfig("Sample") == true and loaded=="Sample")
 check(AutoConfig.SaveConfig("../other") == false and saved=="Sample")
 check(AutoConfig.LoadConfig("a/b") == false and loaded=="Sample")
+check(Config.SaveConfig(false)==false and saved=="Sample")
+check(Config.LoadConfig(false)==false and loaded=="Sample")
+check(Config.SaveConfig()==true and saved=="Sample")
+check(Config.LoadConfig()==true and loaded=="Sample")
+
 check(#AutoConfig.GetConfigs()==1)
 isfolder = function(path) return path=="NewFishLocalConfigs/" end
 listfiles = function()

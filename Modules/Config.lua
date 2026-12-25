@@ -126,7 +126,12 @@ end
 ConfigModule.DeepCopy = Integration.copyJSON
 function ConfigModule.SaveConfig(configName)
     local env = environment()
-    local name = Integration.profileName(configName or env.currentConfigFile or ConfigModule.CurrentConfigFile)
+    local candidate = configName
+    if candidate == nil then
+        candidate = env.currentConfigFile
+        if candidate == nil then candidate = ConfigModule.CurrentConfigFile end
+    end
+    local name = Integration.profileName(candidate)
     if not name or type(env.saveConfig) ~= "function" then return false end
     local ok, saved = pcall(env.saveConfig, name)
     if ok and saved == true then ConfigModule.CurrentConfigFile = name; return true end
@@ -134,7 +139,12 @@ function ConfigModule.SaveConfig(configName)
 end
 function ConfigModule.LoadConfig(configName)
     local env = environment()
-    local name = Integration.profileName(configName or env.currentConfigFile or ConfigModule.CurrentConfigFile)
+    local candidate = configName
+    if candidate == nil then
+        candidate = env.currentConfigFile
+        if candidate == nil then candidate = ConfigModule.CurrentConfigFile end
+    end
+    local name = Integration.profileName(candidate)
     if not name or type(env.loadConfig) ~= "function" then return false end
     local ok, loaded = pcall(env.loadConfig, name, false)
     if ok and loaded == true then ConfigModule.CurrentConfigFile = name; return true end

@@ -56,17 +56,22 @@ function Utils.FormatSeconds(secs)
         mins = math.floor(num / 60)
         num = num - (mins * 60)
     end
+    local function unit(value, singular)
+        return tostring(value) .. " " .. singular .. (value == 1 and "" or "s")
+    end
     if years > 0 then
-        if months > 0 then return years .. " Tahun " .. months .. " Bulan" end
-        return years .. " Tahun"
+        if months > 0 then return unit(years, "year") .. " " .. unit(months, "month") end
+        return unit(years, "year")
     elseif months > 0 then
-        return months .. " Bulan " .. days .. " Hari"
+        return unit(months, "month") .. " " .. unit(days, "day")
     elseif days > 0 then
-        return days .. " Hari " .. hours .. " Jam " .. mins .. " Mnt"
+        return unit(days, "day") .. " " .. unit(hours, "hour") .. " " .. unit(mins, "minute")
     elseif hours > 0 then
-        return hours .. " Jam " .. mins .. " Mnt"
+        return unit(hours, "hour") .. " " .. unit(mins, "minute")
+    elseif mins > 0 then
+        return unit(mins, "minute")
     else
-        return mins .. " Mnt"
+        return unit(num, "second")
     end
 end
 return Utils
