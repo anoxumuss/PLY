@@ -1299,40 +1299,7 @@ local function setupGUI()
         Title = "Anti AFK",
         Default = (_G.Config and _G.Config.AntiAFK) ~= false,
         Callback = function(value)
-            _G.Config.AntiAFK = value
-            local LocalPlayer = game:GetService("Players").LocalPlayer
-            getgenv().disabledAfkConnections = getgenv().disabledAfkConnections or {}
-            if value then
-                task.spawn(function()
-                    for i = 1, 30 do
-                        local found = false
-                        pcall(function()
-                            local conns = getconnections(LocalPlayer.Idled)
-                            if #conns > 0 then
-                                for _, conn in pairs(conns) do
-                                    if conn.Disable then
-                                        conn:Disable()
-                                        table.insert(getgenv().disabledAfkConnections, conn)
-                                    elseif conn.Disconnect then
-                                        conn:Disconnect()
-                                        table.insert(getgenv().disabledAfkConnections, conn)
-                                    end
-                                end
-                                found = true
-                            end
-                        end)
-                        if found then break end
-                        task.wait(1)
-                    end
-                end)
-            else
-                for _, conn in ipairs(getgenv().disabledAfkConnections) do
-                    pcall(function()
-                        if conn.Enable then conn:Enable() end
-                    end)
-                end
-                getgenv().disabledAfkConnections = {}
-            end
+            if AntiAFK then AntiAFK(value) end
         end
     })
     MiscPlayerSection:AddSlider({
@@ -1474,9 +1441,29 @@ local function setupGUI()
     addScreen("Black")
     addScreen("White")
     Window.Instance.Destroying:Connect(function()
+        -- Each restore is independent so a lost character cannot block graphics cleanup.
+        local function restore(fn)
+            if fn then pcall(fn,false) end
+        end
         local misc = getMod("MiscFeatures")
-        if misc then misc.SetScreenSaver(false) end
+        if misc then
+            restore(misc.SetScreenSaver)
+            restore(misc.SetRemoveFog)
+            restore(misc.SetBoostFPS)
+            restore(misc.SetLowGraphics)
+        end
+        restore(AntiAFK)
+        restore(SetFreezeCharacter)
+        if WalkSpeed then
+            restore(WalkSpeed.SetSpeed)
+            restore(WalkSpeed.SetJumpPower)
+            restore(WalkSpeed.SetInfJump)
+            restore(WalkSpeed.SetNoClip)
+        end
+        if DisableOxygen then restore(DisableOxygen.SetEnabled) end
+        if ESP then restore(ESP.Shutdown) end
         _G.Config.BlackScreen, _G.Config.WhiteScreen = false, false
+        _G.Config.LowGraphics, _G.Config.BoostFPS, _G.Config.RemoveFog = false,false,false
     end)
     GraphicsSection:AddToggle({
         Title = "Low graphics",

@@ -867,23 +867,13 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 
 	local t2 = {}
 	local ok, result = pcall(function()
-		return require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("modules"):WaitForChild("library"):WaitForChild("items"))
+		return require(ReplicatedStorage:WaitForChild("shared", 3):WaitForChild("modules", 3):WaitForChild("library", 3):WaitForChild("items", 3))
 	end)
 
 	if ok and typeof(result) == "table" then
 		local Items = result.Items or result.items or result
 
-		if typeof(Items) == "table" then
-			for k, Item in pairs(Items) do
-				if typeof(k) ~= "string" or k:find("Template") or k:find("__") then
-					if typeof(Item) == "table" and Item.Name then
-						table.insert(t2, Item.Name)
-					end
-				else
-					table.insert(t2, k)
-				end
-			end
-		end
+        t2 = locations.CatalogNames(Items)
 	end
 
 	for _, v in ipairs({
@@ -1196,18 +1186,12 @@ local function v13(p2, p3, p4, p5, cageSection, marketSection, Speed_Library)
 
 	local t5 = {}
 	local ok2, result2 = pcall(function()
-		return require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("modules"):WaitForChild("library"):WaitForChild("rods"))
+		return require(ReplicatedStorage:WaitForChild("shared", 3):WaitForChild("modules", 3):WaitForChild("library", 3):WaitForChild("rods", 3))
 	end)
 
-	if ok2 and result2 then
-		local Rods = result2.Rods or result2
-
-		if typeof(Rods) == "table" then
-			for k in pairs(Rods) do
-				table.insert(t5, k)
-			end
-		end
-	end
+    if ok2 and type(result2)=="table" then
+        t5 = locations.CatalogNames(result2.Rods or result2.rods or result2)
+    end
 
 	local function v152()
 		return v3("AutoBuyRod")

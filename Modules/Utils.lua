@@ -1,4 +1,20 @@
 local Utils = {}
+-- Catalogs may contain named entries, array entries, or both.
+function Utils.CatalogNames(entries)
+    local names, seen = {}, {}
+    if type(entries) ~= "table" then return names end
+    for key,entry in pairs(entries) do
+        local name = key
+        if type(key) ~= "string" or key:find("Template",1,true) or key:find("__",1,true) then
+            name = type(entry)=="table" and entry.Name or entry
+        end
+        if type(name)=="string" and name:find("%S") and not seen[name] then
+            seen[name]=true
+            names[#names+1]=name
+        end
+    end
+    return names
+end
 function Utils.DetectExecutor()
     return "Local"
 end

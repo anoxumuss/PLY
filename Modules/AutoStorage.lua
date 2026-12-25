@@ -80,7 +80,7 @@ local function v14()
 		return result
 	end
 
-	return "None"
+	return "None", v17 == "none"
 end
 local function v18()
 	if u4 then
@@ -351,73 +351,96 @@ local function v67()
         if not ok then warn("[PLY Storage] "..err)end
     end)
 end
+-- Match a single recognized event, even when its display includes a countdown.
+local function selectedEvent(label, selected)
+    if type(label)~="string" or type(selected)~="table" then return nil end
+    local text=label:lower():gsub("<[^>]*>",""):gsub("%s+"," ")
+    local event
+    if text:find("%f[%w]buffed goldstorm%f[%W]") then
+        event="buffed goldstorm"
+    elseif text:find("%f[%w]goldstorm%f[%W]") then
+        event="goldstorm"
+    end
+    if text:find("%f[%w]blackout%f[%W]") then
+        if event then return nil end
+        event="blackout"
+    end
+    if not event then return nil end
+    for k,v in pairs(selected) do
+        local name=type(k)=="number" and v or (v==true and k)
+        if type(name)=="string" and name:lower()==event then return event end
+    end
+end
+local function activeEvent()
+    local config=_G.Config
+    if config and config.AutoSellStorage then
+        local label, ended=v14()
+        return selectedEvent(label,config.AutoSellEvents),ended
+    end
+end
 local function v68()
-	if u7 then
+	if u7 or not (_G.Config and _G.Config.AutoSellStorage) then
 		return
 	end
 
 	u7 = true
 	task.spawn(function()
-		local npcs = Workspace:FindFirstChild("world") and Workspace.world:FindFirstChild("npcs")
-		local MarcMerchant = npcs and npcs:FindFirstChild("Marc Merchant") or Workspace:FindFirstChild("Marc Merchant")
-		local idle = MarcMerchant and MarcMerchant:FindFirstChild("description") and MarcMerchant.description:FindFirstChild("idle")
+        local temporary
+        local ok,err=pcall(function()
+            if not (_G.Config and _G.Config.AutoSellStorage) then return end
+            local npcs = Workspace:FindFirstChild("world") and Workspace.world:FindFirstChild("npcs")
+            local MarcMerchant = npcs and npcs:FindFirstChild("Marc Merchant") or Workspace:FindFirstChild("Marc Merchant")
+            local idle = MarcMerchant and MarcMerchant:FindFirstChild("description") and MarcMerchant.description:FindFirstChild("idle")
 
-		if not MarcMerchant or not idle then
-			local Model = Instance.new("Model")
+            if not MarcMerchant or not idle then
+                local Model = Instance.new("Model")
+                temporary=Model
 
-			Model.Name = "Marc Merchant"
+                Model.Name = "Marc Merchant"
 
-			local Folder = Instance.new("Folder")
+                local Folder = Instance.new("Folder")
 
-			Folder.Name = "description"
-			Folder.Parent = Model
-			idle = Instance.new("Animation")
-			idle.Name = "idle"
-			idle.Parent = Folder
-			Model.Parent = Workspace
-			MarcMerchant = Model
-		end
+                Folder.Name = "description"
+                Folder.Parent = Model
+                idle = Instance.new("Animation")
+                idle.Name = "idle"
+                idle.Parent = Folder
+                Model.Parent = Workspace
+                MarcMerchant = Model
+            end
 
-		local t4 = { {
-			voice = 12,
-			uid = "merchant_moosewood",
-			npc = MarcMerchant,
-			idle = idle
-		} }
+            local t4 = { {
+                voice = 12,
+                uid = "merchant_moosewood",
+                npc = MarcMerchant,
+                idle = idle
+            } }
 
-		while _G.Config and _G.Config.AutoSellStorage do
-			local v75 = v14()
-			local AutoSellEvents = _G.Config.AutoSellEvents or {}
-			local v77 = false
+            while _G.Config and _G.Config.AutoSellStorage do
+                local event,ended=activeEvent()
+                if event and event~=u8 then
+                    u8=event
+                    task.spawn(function()
+                        pcall(function()
+                            local events=ReplicatedStorage:WaitForChild("events",5)
+                            local sell=events and events:WaitForChild("SellAllStorage",5)
+                            if sell and u8==event and activeEvent()==event then
+                                sell:InvokeServer(unpack(t4))
+                            end
+                        end)
+                    end)
+                elseif ended then
+                    -- Missing GUI or changed selections must not rearm a sale.
+                    u8=nil
+                end
 
-			if v75 ~= "None" then
-				local v78 = v75:lower()
+                task.wait(5)
+            end
 
-				for _, AutoSellEvent in pairs(AutoSellEvents) do
-					if v78:find(AutoSellEvent) then
-						v77 = true
-
-						break
-					end
-				end
-			end
-
-			if v77 and v75 ~= u8 then
-				u8 = v75
-
-				local events = ReplicatedStorage:WaitForChild("events")
-
-				task.spawn(function()
-					pcall(function()
-						events:WaitForChild("SellAllStorage"):InvokeServer(unpack(t4))
-					end)
-				end)
-			end
-
-			task.wait(5)
-		end
-
-		u7 = false
+        end)
+        if temporary then pcall(function() temporary:Destroy() end) end
+        u7 = false
+        if not ok then warn("[PLY Storage] "..tostring(err)) end
 	end)
 end
 

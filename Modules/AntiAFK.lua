@@ -1,59 +1,44 @@
--- User-supplied deobfuscated source
-
+-- Only restore listeners this session actually paused. Never disconnect a
+-- listener, or enable one that was already disabled by another script.
 local Players = game:GetService("Players")
-local t1 = {}
-
-local function v3()
-	local LocalPlayer = Players.LocalPlayer
-
-	if LocalPlayer then
-		pcall(function()
-			for _, v in pairs(getconnections(LocalPlayer.Idled)) do
-				if v.Disable then
-					v:Disable()
-					table.insert(t1, v)
-				elseif v.Disconnect then
-					v:Disconnect()
-					table.insert(t1, v)
-				end
-			end
-		end)
-
-		return
-	end
-
-	task.spawn(function()
-		while not Players.LocalPlayer do
-			task.wait(0.5)
-		end
-
-		v3()
-	end)
+local paused = {}
+local generation = 0
+local active = false
+local function setEnabled(_, value)
+    local enabled = value == true
+    if _G.Config then _G.Config.AntiAFK = enabled end
+    if enabled == active then return end
+    active = enabled
+    generation = generation + 1
+    if not enabled then
+        local previous = paused
+        paused = {}
+        for conn in pairs(previous) do
+            pcall(function() conn:Enable() end)
+        end
+        return
+    end
+    local token = generation
+    task.spawn(function()
+        for _ = 1,30 do
+            if token ~= generation then return end
+            local ok, listeners = pcall(function()
+                return getconnections(Players.LocalPlayer.Idled)
+            end)
+            if token ~= generation then return end
+            if ok and type(listeners) == "table" and next(listeners) then
+                for _,conn in pairs(listeners) do
+                    if token ~= generation then return end
+                    pcall(function()
+                        if not paused[conn] and conn.Enabled == true and conn.Enable and conn.Disable then
+                            if conn:Disable() ~= false then paused[conn] = true end
+                        end
+                    end)
+                end
+                return
+            end
+            task.wait(1)
+        end
+    end)
 end
-local function v7()
-	for _, v in ipairs(t1) do
-		pcall(function()
-			if v.Enable then
-				v:Enable()
-			end
-		end)
-	end
-
-	t1 = {}
-end
-
-local t2 = {}
-
-setmetatable(t2, {
-	__call = function(p1, p2)
-		_G.Config.AntiAFK = p2
-
-		if p2 then
-			v3()
-		else
-			v7()
-		end
-	end
-})
-
-return t2
+return setmetatable({}, {__call=setEnabled})

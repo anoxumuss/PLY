@@ -264,17 +264,11 @@ end
 
 local t3 = {}
 local ok, result = pcall(function()
-	return require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("modules"):WaitForChild("library"):WaitForChild("rods"))
+	return require(ReplicatedStorage:WaitForChild("shared", 3):WaitForChild("modules", 3):WaitForChild("library", 3):WaitForChild("rods", 3))
 end)
 
-if ok and result then
-	local Rods = result.Rods or result
-
-	if typeof(Rods) == "table" then
-		for k in pairs(Rods) do
-			table.insert(t3, k)
-		end
-	end
+if ok and type(result)=="table" then
+    t3 = locations.CatalogNames(result.Rods or result.rods or result)
 end
 
 for k in pairs(t1) do

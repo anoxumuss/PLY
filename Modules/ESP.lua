@@ -1,29 +1,5 @@
 -- User-supplied deobfuscated source
 
-local function geniter(f, s, c)
-	if type(f) ~= "function" then
-		local mt = getmetatable(f)
-
-		if type(mt) == "table" and mt.__iter then
-			f, s, c = mt.__iter(f)
-		elseif type(f) == "table" then
-			f, s, c = next, f, nil
-		end
-	end
-
-	return function()
-		local r = table.pack(f(s, c))
-
-		if r[1] == nil then
-			return false
-		end
-
-		c = r[1]
-
-		return true, table.unpack(r, 1, r.n)
-	end
-end
-
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 local u6 = false
@@ -61,119 +37,34 @@ local function v13(p1)
 
 	return v16
 end
-local function v17(p2)
-	if not t1[p2] then
-		return
-	end
-
-	for k, v in pairs(t1[p2]) do
-		pcall(function()
-			if v.bill and v.bill.Parent then
-				v.bill:Destroy()
-			end
-
-			if v.highlight and v.highlight.Parent then
-				v.highlight:Destroy()
-			end
-		end)
-
-		if k and k.Parent then
-			pcall(function()
-				for _, child in ipairs(k:GetChildren()) do
-					if child.Name == "BF_ESP" or child.Name == "BF_Highlight" then
-						child:Destroy()
-					end
-				end
-			end)
-		end
-	end
-
-	t1[p2] = {}
+-- Keep ownership by reference. Object names are shared with other overlays.
+local custom = {}
+local function release(group, target)
+    local record = group[target]
+    if not record then return end
+    group[target] = nil
+    if record.bill then pcall(function() record.bill:Destroy() end) end
+    if record.highlight then pcall(function() record.highlight:Destroy() end) end
+end
+local function clear(group)
+    for target in pairs(group) do release(group,target) end
+end
+local function v17(category)
+    if t1[category] then clear(t1[category]) end
 end
 local function v22()
-	local v23, v24, v25 = pairs(t1)
-	local v26 = geniter(v23, v24, v25)
-	local v27 = table.pack(v26())
-
-	if v27[1] then
-		local v28 = v27[2]
-
-		while true do
-			v17(v28)
-
-			local v29 = table.pack(v26())
-
-			if not v29[1] then
-				break
-			end
-
-			v28 = v29[2]
-		end
-	end
-
-	pcall(function()
-		for _, descendant in ipairs(workspace:GetDescendants()) do
-			if descendant.Name == "BF_ESP" or descendant.Name == "BF_Highlight" then
-				pcall(function()
-					descendant:Destroy()
-				end)
-			end
-		end
-	end)
-	pcall(function()
-		local CoreGui = game:GetService("CoreGui")
-
-		for _, child in ipairs(CoreGui:GetChildren()) do
-			if child.Name == "BF_ESP" then
-				pcall(function()
-					child:Destroy()
-				end)
-			end
-		end
-	end)
+    for _,group in pairs(t1) do clear(group) end
+    clear(custom)
+end
+local function removeTarget(target)
+    for _,group in pairs(t1) do release(group,target) end
+    release(custom,target)
 end
 local function v35(p3, p4, p5, p6, p7, p8)
 	if p3 then
 		if p3.Parent then
-			pcall(function()
-				local v36, v37, v38 = ipairs(p3:GetChildren())
-				local v39 = geniter(v36, v37, v38)
-				local v40
-
-				repeat
-					local v41 = table.pack(v39())
-
-					if not v41[1] then
-						return
-					end
-
-					v40 = v41[3]
-				until v40.Name == "BF_ESP" or v40.Name == "BF_Highlight"
-
-				local exitTo
-
-				repeat
-					v40:Destroy()
-					exitTo = nil
-
-					while true do
-						local v43 = table.pack(v39())
-
-						if not v43[1] then
-							break
-						end
-
-						v40 = v43[3]
-
-						if v40.Name == "BF_ESP" or v40.Name == "BF_Highlight" then
-							exitTo = 1
-
-							break
-						end
-					end
-				until exitTo ~= 1
-			end)
-
+            local group = t1[p6] or custom
+            release(group,p3)
 			local ok, result = pcall(function()
 				local BillboardGui = Instance.new("BillboardGui")
 
@@ -229,13 +120,7 @@ local function v35(p3, p4, p5, p6, p7, p8)
 
 			local TextLabel = result:FindFirstChildWhichIsA("TextLabel")
 
-			if p6 and t1[p6] then
-				t1[p6][p3] = {
-					bill = result,
-					highlight = Highlight,
-					label = TextLabel
-				}
-			end
+            group[p3] = {bill=result,highlight=Highlight,label=TextLabel}
 
 			return
 		end
@@ -1677,32 +1562,11 @@ local t6 = {
 	PurgeAll = v22,
 	ClearAll = v22,
 	AddEsp = v35,
-	RemoveEsp = function(p15)
-		for _, v in pairs(t1) do
-			if v[p15] then
-				pcall(function()
-					if v[p15].bill then
-						v[p15].bill:Destroy()
-					end
-
-					if v[p15].highlight then
-						v[p15].highlight:Destroy()
-					end
-				end)
-				v[p15] = nil
-			end
-		end
-
-		if p15 and p15.Parent then
-			pcall(function()
-				for _, child in ipairs(p15:GetChildren()) do
-					if child.Name == "BF_ESP" or child.Name == "BF_Highlight" then
-						child:Destroy()
-					end
-				end
-			end)
-		end
-	end
+    RemoveEsp = removeTarget,
+    Shutdown = function()
+        u6,u7,u8,u9,u10,u11=false,false,false,false,false,false
+        v22()
+    end
 }
 
 setmetatable(t6, {

@@ -11,18 +11,9 @@ local connection2
 local u9 = false
 local f = 1
 
-local function v11(p1)
-	if p1 then
-		pcall(function()
-			for _, v in pairs(getconnections(LocalPlayer.Idled)) do
-				if v.Disable then
-					v:Disable()
-				elseif v.Disconnect then
-					v:Disconnect()
-				end
-			end
-		end)
-	end
+local function v11(enabled)
+    local controller = _G.getMod and _G.getMod("AntiAFK")
+    if controller then controller(enabled) end
 end
 local function v14(p2)
 	return p2:FindFirstChild("HumanoidRootPart") or p2:FindFirstChild("UpperTorso")

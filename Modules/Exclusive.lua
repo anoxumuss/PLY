@@ -435,16 +435,13 @@ local function Init(ExclusiveSection, _unused, AutoSaveSection, EspCharacterSect
         Default = _G.Config.AutoSellEvents or {},
         Callback = function(value)
             local t = {}
-            if type(value) == 'table' then
-                for k, v in pairs(value) do
-                    if type(k) == "number" then
-                        table.insert(t, v:lower())
-                    else
-                        table.insert(t, k:lower())
-                    end
+            if type(value) == "table" then
+                for k,v in pairs(value) do
+                    local name=type(k)=="number" and v or (v==true and k)
+                    if type(name)=="string" then table.insert(t,name:lower()) end
                 end
-            elseif type(value) == 'string' then
-                table.insert(t, value:lower())
+            elseif type(value) == "string" then
+                table.insert(t,value:lower())
             end
             _G.Config.AutoSellEvents = t
         end
