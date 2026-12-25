@@ -392,7 +392,7 @@ task.spawn(function()
 					local forMeta = getmetatable(forIter)
 
 					if type(forMeta) == 'table' and forMeta['__iter'] then
-						forIter, forState, forControl = (forMeta['__iter'](forIter))
+						forIter, forState, forControl = forMeta['__iter'](forIter)
 					else
 						forIter, forState, forControl = next, forIter, nil
 					end
@@ -421,7 +421,7 @@ task.spawn(function()
 					local forMeta2 = getmetatable(forIter2)
 
 					if type(forMeta2) == 'table' and forMeta2['__iter'] then
-						forIter2, forState2, forControl2 = (forMeta2['__iter'](forIter2))
+						forIter2, forState2, forControl2 = forMeta2['__iter'](forIter2)
 					else
 						forIter2, forState2, forControl2 = next, forIter2, nil
 					end
@@ -509,7 +509,7 @@ task.spawn(function()
 					local forMeta3 = getmetatable(forIter3)
 
 					if type(forMeta3) == 'table' and forMeta3['__iter'] then
-						forIter3, forState3, forControl3 = (forMeta3['__iter'](forIter3))
+						forIter3, forState3, forControl3 = forMeta3['__iter'](forIter3)
 					else
 						forIter3, forState3, forControl3 = next, forIter3, nil
 					end
@@ -559,7 +559,7 @@ task.spawn(function()
 					local forMeta4 = getmetatable(forIter4)
 
 					if type(forMeta4) == 'table' and forMeta4['__iter'] then
-						forIter4, forState4, forControl4 = (forMeta4['__iter'](forIter4))
+						forIter4, forState4, forControl4 = forMeta4['__iter'](forIter4)
 					else
 						forIter4, forState4, forControl4 = next, forIter4, nil
 					end
@@ -586,7 +586,7 @@ task.spawn(function()
 					local forMeta5 = getmetatable(forIter5)
 
 					if type(forMeta5) == 'table' and forMeta5['__iter'] then
-						forIter5, forState5, forControl5 = (forMeta5['__iter'](forIter5))
+						forIter5, forState5, forControl5 = forMeta5['__iter'](forIter5)
 					else
 						forIter5, forState5, forControl5 = next, forIter5, nil
 					end
@@ -662,7 +662,7 @@ task.spawn(function()
 					local forMeta6 = getmetatable(forIter6)
 
 					if type(forMeta6) == 'table' and forMeta6['__iter'] then
-						forIter6, forState6, forControl6 = (forMeta6['__iter'](forIter6))
+						forIter6, forState6, forControl6 = forMeta6['__iter'](forIter6)
 					else
 						forIter6, forState6, forControl6 = next, forIter6, nil
 					end
@@ -691,7 +691,7 @@ task.spawn(function()
 					local forMeta7 = getmetatable(forIter7)
 
 					if type(forMeta7) == 'table' and forMeta7['__iter'] then
-						forIter7, forState7, forControl7 = (forMeta7['__iter'](forIter7))
+						forIter7, forState7, forControl7 = forMeta7['__iter'](forIter7)
 					else
 						forIter7, forState7, forControl7 = next, forIter7, nil
 					end
@@ -866,7 +866,7 @@ task.spawn(function()
 					local forMeta8 = getmetatable(forIter8)
 
 					if type(forMeta8) == 'table' and forMeta8['__iter'] then
-						forIter8, forState8, forControl8 = (forMeta8['__iter'](forIter8))
+						forIter8, forState8, forControl8 = forMeta8['__iter'](forIter8)
 					else
 						forIter8, forState8, forControl8 = next, forIter8, nil
 					end
@@ -893,7 +893,7 @@ task.spawn(function()
 					local forMeta9 = getmetatable(forIter9)
 
 					if type(forMeta9) == 'table' and forMeta9['__iter'] then
-						forIter9, forState9, forControl9 = (forMeta9['__iter'](forIter9))
+						forIter9, forState9, forControl9 = forMeta9['__iter'](forIter9)
 					else
 						forIter9, forState9, forControl9 = next, forIter9, nil
 					end
@@ -946,7 +946,7 @@ task.spawn(function()
 					local forMeta10 = getmetatable(forIter10)
 
 					if type(forMeta10) == 'table' and forMeta10['__iter'] then
-						forIter10, forState10, forControl10 = (forMeta10['__iter'](forIter10))
+						forIter10, forState10, forControl10 = forMeta10['__iter'](forIter10)
 					else
 						forIter10, forState10, forControl10 = next, forIter10, nil
 					end
@@ -975,7 +975,7 @@ task.spawn(function()
 					local forMeta11 = getmetatable(forIter11)
 
 					if type(forMeta11) == 'table' and forMeta11['__iter'] then
-						forIter11, forState11, forControl11 = (forMeta11['__iter'](forIter11))
+						forIter11, forState11, forControl11 = forMeta11['__iter'](forIter11)
 					else
 						forIter11, forState11, forControl11 = next, forIter11, nil
 					end
@@ -1022,7 +1022,7 @@ task.spawn(function()
 					local forMeta12 = getmetatable(forIter12)
 
 					if type(forMeta12) == 'table' and forMeta12['__iter'] then
-						forIter12, forState12, forControl12 = (forMeta12['__iter'](forIter12))
+						forIter12, forState12, forControl12 = forMeta12['__iter'](forIter12)
 					else
 						forIter12, forState12, forControl12 = next, forIter12, nil
 					end
@@ -1426,7 +1426,7 @@ task.spawn(function()
 					local forMeta13 = getmetatable(forIter13)
 
 					if type(forMeta13) == 'table' and forMeta13['__iter'] then
-						forIter13, forState13, forControl13 = (forMeta13['__iter'](forIter13))
+						forIter13, forState13, forControl13 = forMeta13['__iter'](forIter13)
 					else
 						forIter13, forState13, forControl13 = next, forIter13, nil
 					end

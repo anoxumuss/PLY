@@ -1131,12 +1131,17 @@ local function v70(p5)
 	return v105, v106
 end
 
+local rodWorkerRunning=false
 return {
 	BuyRod = v65,
 	BuyRodTP = v70,
 	OpenPrompt = v59,
-	StartLoop = function()
-		task.spawn(function()
+    StartLoop = function()
+        if rodWorkerRunning then return end
+        if not _G.Config or not _G.Config.AutoBuyAllRods then return end
+        rodWorkerRunning=true
+        task.spawn(function()
+            local ok,err=xpcall(function()
 			while _G.Config do
 				if not _G.Config.AutoBuyAllRods then
 					break
@@ -1156,8 +1161,11 @@ return {
 				end)
 				task.wait(2)
 			end
-		end)
-	end,
+            end,function(err)return tostring(err)end)
+            rodWorkerRunning=false
+            if not ok then warn("[PLY Rods] "..err)end
+        end)
+    end,
 	GetRodList = function()
 		return t3
 	end,

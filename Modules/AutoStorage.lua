@@ -322,15 +322,20 @@ local function v18()
 		u4 = false
 	end)
 end
+local storageWorkerRunning=false
 local function v67()
-	task.spawn(function()
+    if storageWorkerRunning then return end
+    if not _G.Config or not _G.Config.AutoStorageEnabled then return end
+    storageWorkerRunning=true
+    task.spawn(function()
+        local ok,err=xpcall(function()
 		while _G.Config and _G.Config.AutoStorageEnabled do
 			if u4 then
 				task.wait(1)
 			else
 				v18()
 
-				while u4 and _G.Config.AutoStorageEnabled do
+				while u4 and _G.Config and _G.Config.AutoStorageEnabled do
 					task.wait(0.5)
 				end
 
@@ -341,7 +346,10 @@ local function v67()
 				end
 			end
 		end
-	end)
+        end, function(err)return tostring(err)end)
+        storageWorkerRunning=false
+        if not ok then warn("[PLY Storage] "..err)end
+    end)
 end
 local function v68()
 	if u7 then

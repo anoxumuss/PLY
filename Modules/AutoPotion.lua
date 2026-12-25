@@ -288,16 +288,17 @@ local function v26(p4)
 
 	return false
 end
+local potionWorkerRunning=false
 local function v47()
-	if _G.Config and _G.Config.AutoPotionRunning then
+	if potionWorkerRunning then
 		return
 	end
 
-	if _G.Config then
-		_G.Config.AutoPotionRunning = true
-	end
-
-	task.spawn(function()
+    if not _G.Config or not _G.Config.AutoPotionEnabled then return end
+    potionWorkerRunning=true
+    _G.Config.AutoPotionRunning=true
+    task.spawn(function()
+        local ok,err=xpcall(function()
 		while _G.Config do
 			if not _G.Config.AutoPotionEnabled then
 				break
@@ -367,10 +368,11 @@ local function v47()
 			task.wait(2)
 		end
 
-		if _G.Config then
-			_G.Config.AutoPotionRunning = false
-		end
-	end)
+        end,function(err)return tostring(err)end)
+        potionWorkerRunning=false
+        if _G.Config then _G.Config.AutoPotionRunning=false end
+        if not ok then warn("[PLY Potion] "..err)end
+    end)
 end
 local function v58()
 	if _G.Config then
