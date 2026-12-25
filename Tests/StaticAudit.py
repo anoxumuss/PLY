@@ -14,13 +14,20 @@ files = [ROOT / "Main.client.lua", ROOT / "UILibrary.lua", ROOT / "Integration.l
 main = files[0].read_text()
 loader = main.split("local ModulePaths = {", 1)[1].split("}", 1)[0]
 names = set(re.findall(r"^\s*(\w+)\s*=", loader, re.M))
-assert len(names) == 31
-assert names == {p.stem for p in files[3:]}
-print(f"Module inventory: {len(names)}/{len(names)} local names and files matched")
+inactive = {"AutoMinigames"}
+inventory = {p.stem for p in files[3:]}
+assert len(inventory) == 31
+assert names.isdisjoint(inactive)
+assert names | inactive == inventory
+assert not any(not f.read_bytes().strip() or b"\0" in f.read_bytes() for f in files)
+print(f"Module inventory: {len(inventory)} source files, {len(names)} active registrations, {len(inactive)} archived module")
 for f in files:
     for name in re.findall(r'\bgetMod\(\s*"([^"]+)"', f.read_text()):
         assert name in names, f"{f.name}: undeclared local module {name}"
 print("Literal local module references: all declared")
+bootstrap = ROOT / "Bootstrap.lua"
+subprocess.run(["texluac", "-p", str(bootstrap)], check=True)
+print("Bootstrap: standard Lua parser accepted; remote execution not tested")
 files.append(ROOT / "ReferenceGUI.lua")
 blocked = re.compile(r"https?://|\b(?:loadstring|HttpGet(?:Async)?|HttpPost(?:Async)?|http_request|queue_on_teleport|setclipboard)\b|\bsyn\.request\b|\brequest\s*\(|:(?:Kick|Shutdown)\s*\(", re.I)
 direct = normalized = 0

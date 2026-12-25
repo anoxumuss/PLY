@@ -1947,11 +1947,16 @@ t2.Window = function(p22, p23)
 
 							local function v262()
                         if closed then return end
-								local v263 = TextLabel9.TextBounds.Y + 33
+                                local textHeight = TextLabel9.TextBounds.Y
+                                if TextLabel9.Size.Y.Offset ~= textHeight then
+                                    TextLabel9.Size = UDim2.new(1, -16, 0, textHeight)
+                                end
+                                local v263 = textHeight + 33
 
-								if TextButton6 then
-									v263 = v263 + TextButton6.Size.Y.Offset + 5
-								end
+                                if TextButton6 then
+                                    TextButton6.Position = UDim2.new(0, 10, 0, textHeight + 29)
+                                    v263 = v263 + TextButton6.Size.Y.Offset + 5
+                                end
 
 								if Frame21.Size.Y.Offset ~= v263 then
                                     Frame21.Size = UDim2.new(1, 0, 0, v263)

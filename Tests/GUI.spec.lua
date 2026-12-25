@@ -163,6 +163,16 @@ calls[#calls][1]="mutated";check(multi.Value[1]=="A","callback copy")
 local para=sec:AddParagraph({Title="Title",Content=false,Description="fallback"})
 check(para.Instance:FindFirstChild("ParagraphContent").Text=="false","false content preserved")
 para:Set({Title="Updated",Content="Value"});check(para.Instance:FindFirstChild("ParagraphTitle").Text=="Updated"and para.Instance:FindFirstChild("ParagraphContent").Text=="Value","paragraph update")
+local paragraphText=para.Instance:FindFirstChild("ParagraphContent")
+local oldSectionHeight=sec.Instance.Size.Y.Offset
+paragraphText.TextBounds=v2(60,75)
+paragraphText:GetPropertyChangedSignal("TextBounds"):Fire()
+check(paragraphText.Size.Y.Offset==75,"paragraph text area grows")
+check(para.Instance.Size.Y.Offset==108 and sec.Instance.Size.Y.Offset>oldSectionHeight,"paragraph and section expand together")
+paragraphText.TextBounds=v2(60,15)
+paragraphText:GetPropertyChangedSignal("TextBounds"):Fire()
+check(paragraphText.Size.Y.Offset==15 and para.Instance.Size.Y.Offset==48,"paragraph shrinks again")
+
 local button=sec:AddButton({Title="Run",Callback=function()calls[#calls+1]="button"end})
 button.Instance.MouseButton1Click:Fire();flush();check(calls[#calls]=="button","native action button")
 button:Lock();local earlier=#calls;button.Instance.MouseButton1Click:Fire();flush();check(#calls==earlier,"button lock")
@@ -170,6 +180,16 @@ check(sec:AddSeparator({Title="Group"}).Name=="SubSection","separator alias")
 local folded=tab:AddSection("Hidden",false);check(folded.Collapsed,"initial collapsed")
 folded.Header.Activated:Fire();check(not folded.Collapsed,"expand native section")
 folded:SetCollapsed(true);check(folded.Collapsed,"programmatic collapse")
+folded:AddParagraph({Title="Unique hidden result",Content="Test"})
+win.Search.Text="Unique hidden result"
+win.Search:GetPropertyChangedSignal("Text"):Fire()
+local hiddenResults=win.Body:FindFirstChild("SearchDropdown",true)
+local hiddenResult
+for _,v in ipairs(hiddenResults:GetChildren()) do if v:IsA("TextButton") then hiddenResult=v;break end end
+check(hiddenResult~=nil,"collapsed section appears in search")
+hiddenResult.MouseButton1Click:Fire()
+check(not folded.Collapsed,"search expansion updates facade state")
+
 local other=g:CreateTab({"Other"});local othersec=other:AddSection("Another",true)
 local duplicate=othersec:AddToggle({Title="Test toggle",Default=true})
 check(duplicate.Value==true and toggle.Value==false,"same-title controls independent")

@@ -64,16 +64,15 @@ function Library:CreateWindow(cfg)
                 -- existing callers, intentionally not used to redraw its original layout.
                 title=type(title)=="table" and title.Title or title
                 local native=nativeTab:AddSection(Integration.displayText(title),open~=false)
-                local section={Instance=native.Instance,Header=native.Header,Locked=locked==true,Collapsed=open==false}
+                local section=setmetatable({Instance=native.Instance,Header=native.Header,Locked=locked==true},{
+                    __index=function(_,key)
+                        if key=="Collapsed" then return native:IsCollapsed() end
+                    end,
+                })
                 function section:Lock() self.Locked=true end
                 function section:Unlock() self.Locked=false end
-                function section:SetCollapsed(v)
-                    native:SetCollapsed(v==true);self.Collapsed=v==true
-                end
+                function section:SetCollapsed(v) native:SetCollapsed(v==true) end
                 function section:Toggle() self:SetCollapsed(not native:IsCollapsed()) end
-                if native.Header and native.Header.Activated then native.Header.Activated:Connect(function()
-                    section.Collapsed=native:IsCollapsed()
-                end) end
                 local function permitted(control)
                     return alive(w) and not (tab.Locked or section.Locked or control.Locked)
                 end
