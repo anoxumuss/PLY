@@ -1699,6 +1699,25 @@ local function setupGUI()
         end
     })
 
+    local serverSection = Info:AddSection("Servers", false)
+    local clientFolder = root:FindFirstChild("Client")
+    local serverPanelSource = clientFolder and clientFolder:FindFirstChild("ServerDirectoryPanel")
+    if serverPanelSource then
+        local loaded, panel = pcall(require, serverPanelSource)
+        if loaded and type(panel)=="table" and type(panel.Attach)=="function" then
+            local attached, controller = pcall(panel.Attach, serverSection)
+            if attached then
+                Window.Instance.Destroying:Connect(function() controller:Destroy() end)
+            else
+                serverSection:AddParagraph({Title="Server finder", Content=tostring(controller)})
+            end
+        else
+            serverSection:AddParagraph({Title="Server finder", Content="Panel could not load."})
+        end
+    else
+        serverSection:AddParagraph({Title="Server finder", Content="Client panel source is missing."})
+    end
+
     local diagnosticSection = SettingsTab:AddSection("Diagnostics", false)
     local diagnosticParagraph = diagnosticSection:AddParagraph({Title = "Module status", Content = "Checking..."})
     local function refreshDiagnostics()

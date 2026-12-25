@@ -15,13 +15,13 @@ local revision = "bb1c9db27f42b3cd10c6167bfb06a7467bb25266"
 local base = "https://raw.githubusercontent.com/anoxumuss/PLY/" .. revision .. "/"
 local names = {
     "AntiAFK", "AreaTP", "AutoBuyBait", "AutoBuyRod", "AutoCast", "AutoConfig",
-    "AutoCosmic", "AutoHop", "AutoMinigames", "AutoPotion", "AutoQuest",
+    "AutoCosmic", "AutoHop", "AutoPotion", "AutoQuest",
     "AutoQuestShady", "AutoReel", "AutoSell", "AutoShake", "AutoStorage", "Autos",
     "Config", "DisableOxygen", "ESP", "Exclusive", "InstantBobber", "MiscFeatures",
     "MiscFishing", "PerfectCatch", "Shop", "TeleportArea", "TeleportNPC",
     "TeleportZone", "Utils", "WalkSpeed",
 }
-local paths = {"Integration.lua", "ReferenceGUI.lua", "UILibrary.lua", "Main.client.lua"}
+local paths = {"Integration.lua", "ReferenceGUI.lua", "UILibrary.lua", "Main.client.lua", "Client/ServerDirectoryPanel.lua"}
 for _, name in ipairs(names) do paths[#paths + 1] = "Modules/" .. name .. ".lua" end
 local sources, compiled, workers = {}, {}, {}
 local function stopWorkers()
@@ -99,9 +99,10 @@ local function run()
     end
     local root = node("PLY", "Folder")
     local modules = node("Modules", "Folder", root)
+    local client = node("Client", "Folder", root)
     local byPath, cache, loading = {}, {}, {}
     for _, path in ipairs(paths) do
-        local parent = path:match("^Modules/") and modules or root
+        local parent = path:match("^Modules/") and modules or (path:match("^Client/") and client or root)
         local name = path:match("([^/]+)%.lua$")
         if name == "Main.client" then name = "Main" end
         byPath[path] = node(name, path == "Main.client.lua" and "LocalScript" or "ModuleScript", parent, path)

@@ -3,12 +3,16 @@ local checks=0
 local function check(ok,label) assert(ok,label);checks=checks+1 end
 local players={PlayerRemoving={Connect=function()end}}
 local player={UserId=10,Parent=players}
+players.LocalPlayer=player
+local failureHandler, disconnected
+local delayed={}
+task={delay=function(_,fn)delayed[#delayed+1]=fn end}
 local endpoint=nil
 local rs={}
 function rs:FindFirstChild() return endpoint and endpoint.Parent==self and endpoint or nil end
 local now=0
 os.clock=function()return now end
-local services={RunService={IsServer=function()return true end},Players=players,ReplicatedStorage=rs}
+local services={RunService={IsServer=function()return true end},Players=players,ReplicatedStorage=rs,TeleportService={TeleportInitFailed={Connect=function(_,fn) failureHandler=fn;return {Disconnect=function()disconnected=true end} end}}}
 game={GetService=function(_,name)return services[name]end}
 Instance={new=function()
     endpoint={IsA=function(_,class)return class=="RemoteFunction"end,
@@ -52,4 +56,19 @@ check(choose==1,"automatic choice is one user action")
 endpoint.Parent=nil
 now=9;panel.Refresh()
 check(section.status:match("not been deployed") and list==1,"missing deployment reported")
+endpoint.Parent=rs
+now=12
+failureHandler(player)
+check(section.status:match("Transfer failed"),"asynchronous teleport failure visible")
+endpoint.InvokeServer=function()coroutine.yield();return {ok=true,servers={}}end
+local co=coroutine.create(panel.Refresh)
+check(coroutine.resume(co),"request yields")
+delayed[#delayed]()
+check(section.status:match("timed out"),"request timeout visible")
+local timeoutStatus=section.status
+check(coroutine.resume(co) and section.status==timeoutStatus,"late response ignored")
+panel.Destroy()
+check(disconnected,"panel listener cleaned up")
+panel.Refresh()
+check(section.status==timeoutStatus,"destroyed panel ignores refresh")
 print(checks.." offline server-panel assertions passed")

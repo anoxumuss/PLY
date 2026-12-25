@@ -1,26 +1,44 @@
 -- For authorized use in a normal game-owned client UI.
 -- Attach to an existing GUI section exposing AddParagraph/AddDropdown/AddButton.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TeleportService = game:GetService("TeleportService")
+local Players = game:GetService("Players")
 local Panel = {}
 local ENDPOINT = "PLYServerDirectoryRequest"
 function Panel.Attach(section)
     assert(type(section) == "table", "GUI section required")
     local status = section:AddParagraph({Title = "Public servers", Content = "Choose Refresh to view available servers."})
     local selected, destinations, busy = nil, {}, false
+    local destroyed, requestId = false, 0
+    local failureConnection = TeleportService.TeleportInitFailed:Connect(function(player)
+        if not destroyed and player == Players.LocalPlayer then
+            status:SetContent("Transfer failed. Refresh servers and try again.")
+        end
+    end)
     local dropdown = section:AddDropdown({
         Title = "Available servers", Options = {}, Default = nil,
         Callback = function(value) selected = value end,
     })
     local function request(action, id)
-        if busy then return end
+        if busy or destroyed then return end
         local endpoint = ReplicatedStorage:FindFirstChild(ENDPOINT)
         if not endpoint or not endpoint:IsA("RemoteFunction") then
             status:SetContent("Server directory has not been deployed in this game.")
             return
         end
         busy = true
+        requestId = requestId + 1
+        local token = requestId
+        task.delay(15, function()
+            if not destroyed and busy and token == requestId then
+                busy = false
+                requestId = requestId + 1
+                status:SetContent("Request timed out. Try again.")
+            end
+        end)
         status:SetContent(action == "list" and "Refreshing servers…" or "Requesting transfer…")
         local ok, result = pcall(function() return endpoint:InvokeServer(action, id) end)
+        if destroyed or token ~= requestId then return end
         busy = false
         if not ok or type(result) ~= "table" or not result.ok then
             status:SetContent(type(result) == "table" and type(result.message) == "string" and result.message or "Request failed.")
@@ -34,7 +52,9 @@ function Panel.Attach(section)
         for index, row in ipairs(type(result.servers) == "table" and result.servers or {}) do
             if index > 100 then break end
             if type(row) == "table" and type(row.id) == "string"
-                and type(row.players) == "number" and type(row.capacity) == "number" then
+                and type(row.players) == "number" and type(row.capacity) == "number"
+                and row.players >= 0 and row.players % 1 == 0
+                and row.capacity > row.players and row.capacity % 1 == 0 then
                 local label = string.format("Server %d · %d/%d players", index, row.players, row.capacity)
                 options[#options + 1] = label
                 nextDestinations[label] = row.id
@@ -51,6 +71,14 @@ function Panel.Attach(section)
         request("join", id)
     end})
     section:AddButton({Title = "Find a server for me", Callback = function() request("choose") end})
-    return {Refresh = function() request("list") end}
+    return {
+        Refresh = function() request("list") end,
+        Destroy = function()
+            if destroyed then return end
+            destroyed = true
+            requestId = requestId + 1
+            failureConnection:Disconnect()
+        end,
+    }
 end
 return Panel
