@@ -48,6 +48,7 @@ function Panel.Attach(section)
         busy = false
         if action ~= "list" and previousFailure ~= failureVersion then return end
         if not ok or type(result) ~= "table" or result.ok ~= true then
+            if action == "list" then clearList() end
             status:SetContent(type(result) == "table" and type(result.message) == "string" and result.message or "Request failed.")
             return
         end
@@ -90,7 +91,7 @@ function Panel.Attach(section)
     end
     section:AddButton({Title = "Refresh servers", Callback = function() request("list") end})
     section:AddButton({Title = "Join selected server", Resources={movement=true,transfer=true,dialog=true}, Callback = function()
-        if destroyed then return end
+        if destroyed or busy then return end
         local id = selected and destinations[selected]
         if not id then status:SetContent("Refresh and select a server first."); return end
         request("join", id)
