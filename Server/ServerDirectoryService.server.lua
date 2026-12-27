@@ -2,14 +2,16 @@ local RunService = game:GetService("RunService")
 assert(RunService:IsServer(), "ServerDirectoryService must run on a game server")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Directory = require(script.Parent:WaitForChild("ServerDirectory", 10))
+local directoryModule = script.Parent:WaitForChild("ServerDirectory", 10)
+assert(directoryModule and directoryModule:IsA("ModuleScript"), "Install ServerDirectory beside ServerDirectoryService")
+local Directory = require(directoryModule)
 
 local NAME = "PLYServerDirectoryRequest"
 assert(not ReplicatedStorage:FindFirstChild(NAME), "Directory endpoint already exists")
 local started, startError = Directory.Start()
 local endpoint = Instance.new("RemoteFunction")
 endpoint.Name = NAME
-local lastRequest, inFlight = {}, {}
+local lastList, lastTransfer, inFlight = {}, {}, {}
 local function response(ok, message, servers)
     return {ok = ok, message = message, servers = servers}
 end
@@ -27,6 +29,8 @@ local function dispatch(player, action, destination)
         return response(false, "Unexpected request parameter.")
     end
     local userId = player.UserId
+    -- A refresh should never consume the player's transfer allowance.
+    local lastRequest = action == "list" and lastList or lastTransfer
     local now = os.clock()
     if inFlight[userId] or (lastRequest[userId] and now - lastRequest[userId] < 2) then
         return response(false, "Please wait before trying again.")
@@ -53,5 +57,5 @@ end
 endpoint.OnServerInvoke = dispatch
 endpoint.Parent = ReplicatedStorage
 Players.PlayerRemoving:Connect(function(player)
-    lastRequest[player.UserId], inFlight[player.UserId] = nil, nil
+    lastList[player.UserId], lastTransfer[player.UserId], inFlight[player.UserId] = nil, nil, nil
 end)
