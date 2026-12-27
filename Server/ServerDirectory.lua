@@ -96,7 +96,7 @@ function Directory.List()
             and type(v) == "table" and type(v.players) == "number" and type(v.capacity) == "number"
             and type(v.updated) == "number" and v.updated <= now + 5 and now - v.updated < TTL
             and v.players >= 0 and v.players % 1 == 0 and v.capacity > v.players
-            and v.capacity % 1 == 0 then
+            and v.capacity <= 2147483647 and v.capacity % 1 == 0 then
             found[#found + 1] = {id = item.key, players = v.players, capacity = v.capacity, updated = v.updated}
         end
     end
